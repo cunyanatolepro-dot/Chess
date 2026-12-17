@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Échecs">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script>window.SF_WORKER = 'sf-worker.js';</script>
+<script src="firebase-config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -3789,7 +3790,7 @@ function mergeState(a, b) {
       const before = JSON.stringify(S);
       S = mergeState(S, r);
       try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
-      if (JSON.stringify(S) !== before && !session) (view === 'parcours' ? parcours : view === 'stats' ? stats : home)();
+      if (JSON.stringify(S) !== before && !session && view !== 'dist') (view === 'parcours' ? parcours : view === 'stats' ? stats : home)();
       if (JSON.stringify(S) !== JSON.stringify(r)) pushRemote();
     } else pushRemote();
   } catch (e) {}
@@ -4105,6 +4106,7 @@ function home() {
   document.getElementById('h-next').onclick = () => { S.focus = (S.focus + 1) % cs.length; save(); home(); };
   document.getElementById('h-free').onclick = () => startFree(f.c.color, null);
   const he = document.getElementById('h-err'); if (he) he.onclick = startErrors;
+  distBanner();
   window.scrollTo(0, 0);
 }
 function notesModal(c, id) {
@@ -4539,10 +4541,11 @@ function parcours() {
     <div class="seg" id="seg-c" style="margin-bottom:8px"><button data-v="w">Blancs</button><button data-v="b">Noirs</button></div>
     <div class="seg multi" id="seg-l">${Object.entries(LEVELS).map(([k, v]) => `<button data-v="${k}">${v.label}</button>`).join('')}</div>
     <div class="rec" id="lvrec">${levelRecord(level)}</div>
-    <button class="cta" id="fgo">Jouer contre l'ordi</button><button class="cta ghost" id="duo">Jouer à deux sur ce téléphone</button><button class="cta ghost" id="mygames">Mes parties et analyses${(S.hist || []).length ? ` (${S.hist.length})` : ''}</button></div>`;
+    <button class="cta" id="fgo">Jouer contre l'ordi</button><button class="cta ghost" id="duo">Jouer à deux sur ce téléphone</button><button class="cta ghost" id="dist">Jouer à distance${distTurns ? ` (à toi : ${distTurns})` : ''}</button><button class="cta ghost" id="mygames">Mes parties et analyses${(S.hist || []).length ? ` (${S.hist.length})` : ''}</button></div>`;
   app.innerHTML = h; showNav(true);
   document.getElementById('mygames').onclick = gamesView;
   document.getElementById('duo').onclick = startDuo;
+  document.getElementById('dist').onclick = distHome;
   app.querySelectorAll('.item:not(.locked):not(.testbtn):not(.mixbtn):not(.notabtn)').forEach(b => b.onclick = () => startLine(b.dataset.c, b.dataset.id));
   app.querySelectorAll('.notabtn').forEach(b => b.onclick = () => b.dataset.k === 'lesson' ? notaLesson() : notaDrill(b.dataset.k));
   app.querySelectorAll('.testbtn').forEach(b => b.onclick = () => startTest(b.dataset.test));
@@ -4751,7 +4754,7 @@ function bindWdlTips(root) {
   });
 }
 let statTab = 'ov', statSrc = 'all';
-const SRC_LBL = { all: 'Toutes', app: "Contre l'ordi", pgn: 'En ligne' };
+const SRC_LBL = { all: 'Toutes', app: "Contre l'ordi", pgn: 'En ligne', dist: 'À distance' };
 function stats() {
   view = 'stats';
   try { if (logBackfill()) save(); } catch (e) {}
@@ -5467,7 +5470,7 @@ function renderReview(gm, D, R) {
   const worst = keys.slice().sort((a, b) => R.J[b].delta - R.J[a].delta)[0];
   let k = worst !== undefined ? worst + 1 : 0, showBest = false;
   const duo = gm.src === 'duo', myName = duo ? (me === 'w' ? gm.wn : gm.bn) : '';
-  const opp = gm.src === 'pgn' ? 'Adversaire' : duo ? esc(me === 'w' ? gm.bn : gm.wn) : 'Ordi';
+  const opp = gm.src === 'pgn' ? 'Adversaire' : duo ? esc(me === 'w' ? gm.bn : gm.wn) : gm.src === 'dist' ? esc(gm.on || 'Adversaire') : 'Ordi';
   app.innerHTML = `<div class="bar"><button class="round sm" id="back" aria-label="Retour">${I.back}</button><div class="title"><b>Analyse de la partie</b><small>${gm.names ? esc(gm.names) + ' · ' : ''}${dateFr(gm.id)} · ${an.eng}</small></div><button class="round sm" id="flip" aria-label="Retourner">${I.flip}</button></div>
     <div class="revsum"><div class="acc"><b>${R.acc[me] != null ? R.acc[me] + ' %' : '–'}</b><span>${duo ? esc(myName) : 'Ta précision'}</span></div><div class="acc"><b>${R.acc[me === 'w' ? 'b' : 'w'] != null ? R.acc[me === 'w' ? 'b' : 'w'] + ' %' : '–'}</b><span>${opp}</span></div></div>
     <div class="cnts"><span><span class="jb blunder">??</span>${pl(cnt('blunder'), 'gaffe')}</span><span><span class="jb mistake">?</span>${pl(cnt('mistake'), 'erreur')}</span><span><span class="jb inacc">?!</span>${pl(cnt('inacc'), 'imprécision')}</span><span><span class="jb best">★</span>${pl(cnt('best'), 'meilleur coup').replace('meilleur coups', 'meilleurs coups')}</span></div>
@@ -5586,7 +5589,7 @@ function gamesView() {
   let h = `<div class="ptop"><button class="round sm" id="gback" aria-label="Retour">${I.back}</button><h1 style="margin-left:6px">Mes parties</h1></div>
     <p class="lead">Le moteur analyse chaque partie : ta précision, tes erreurs et le meilleur coup à chaque moment. Tes erreurs rejoignent ensuite « Mes erreurs ».</p>`;
   if (!list.length) h += `<div class="chap"><p style="margin:0;color:var(--mute)">Aucune partie pour l'instant. Joue contre l'ordi, ou colle plus bas une partie jouée en ligne.</p></div>`;
-  else h += `<div class="chap">${list.map(gm => `<button class="item gitem" data-g="${gm.id}"><span class="st">${resIcon(gm)}</span><span class="t">${gm.names ? esc(gm.names) : ('Contre l\'ordi ' + (LEVELS[gm.lv] ? LEVELS[gm.lv].label : ''))}<small>${dateFr(gm.id)} · ${gm.src === 'duo' ? 'à deux' : gm.color === 'w' ? 'Blancs' : 'Noirs'} · ${Math.ceil(gm.moves.length / 2)} coups${gm.acc && gm.acc[gm.color] != null ? ` · précision ${gm.acc[gm.color]} %` : ' · à analyser'}</small></span></button>`).join('')}</div>`;
+  else h += `<div class="chap">${list.map(gm => `<button class="item gitem" data-g="${gm.id}"><span class="st">${resIcon(gm)}</span><span class="t">${gm.names ? esc(gm.names) : ('Contre l\'ordi ' + (LEVELS[gm.lv] ? LEVELS[gm.lv].label : ''))}<small>${dateFr(gm.id)} · ${gm.src === 'duo' ? 'à deux' : (gm.src === 'dist' ? 'à distance · ' : '') + (gm.color === 'w' ? 'Blancs' : 'Noirs')} · ${Math.ceil(gm.moves.length / 2)} coups${gm.acc && gm.acc[gm.color] != null ? ` · précision ${gm.acc[gm.color]} %` : ' · à analyser'}</small></span></button>`).join('')}</div>`;
   h += `<div class="chap"><div class="head"><div class="ic">♟</div><div><h2>Analyser une partie en ligne</h2><div class="sub">Lichess ou Chess.com : copie la partie (PGN) et colle-la ici</div></div></div>
     <textarea id="pgn" class="pgn" rows="5" placeholder="1. d4 d5 2. Bf4 Nf6 3. e3 ..."></textarea>
     <div class="seg" id="seg-pc" style="margin-top:8px"><button data-v="w">J'avais les Blancs</button><button data-v="b">J'avais les Noirs</button></div>
@@ -5780,6 +5783,252 @@ function duoReview(gm) {
   function go(c) { gm.color = c; gm.r = gm.rw == null ? null : c === 'w' ? gm.rw : (gm.rw === .5 ? .5 : 1 - gm.rw); upsertGame(gm); save(); reviewGame(gm); }
 }
 
+// ---------- parties à distance (connexion Google via Firebase) ----------
+const DIST_URL = 'https://cunyanatolepro-dot.github.io/Chess/';
+const CAD = [[0, 'Sans limite'], [1, '1 jour par coup'], [3, '3 jours par coup'], [7, '7 jours par coup']];
+const ODDS = { q: ['Sans ma dame', 'd'], r: ['Sans une tour', 'a'], n: ['Sans un cavalier', 'b'] };
+let FB = null, FBp = null, distUser = null, distUnsub = null, distTurns = 0;
+function fbLoad() {
+  if (FB) return Promise.resolve(FB);
+  if (!window.FB_CONFIG) return Promise.reject(new Error('nocfg'));
+  return FBp = FBp || (async () => {
+    const V = '10.14.1', u = m => `https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
+    const [A, Au, F] = await Promise.all([import(u('app')), import(u('auth')), import(u('firestore'))]);
+    const fapp = A.initializeApp(window.FB_CONFIG), auth = Au.getAuth(fapp), db = F.getFirestore(fapp);
+    try { await Au.setPersistence(auth, Au.indexedDBLocalPersistence); } catch (e) {}
+    try { await Au.getRedirectResult(auth); } catch (e) {}
+    distUser = await new Promise(r => { const un = Au.onAuthStateChanged(auth, x => { un(); r(x); }); });
+    Au.onAuthStateChanged(auth, x => { distUser = x; try { localStorage.setItem(KEY + '-fb', x ? '1' : ''); } catch (e) {} });
+    return FB = { Au, F, auth, db };
+  })().catch(e => { FBp = null; throw e; });
+}
+async function distSignIn() {
+  const { Au, auth } = await fbLoad(), p = new Au.GoogleAuthProvider();
+  p.setCustomParameters({ prompt: 'select_account' });
+  try { await Au.signInWithPopup(auth, p); }
+  catch (e) {
+    if (/popup-blocked|operation-not-supported|web-storage-unsupported/.test(e.code || '')) return Au.signInWithRedirect(auth, p);
+    if (/popup-closed|cancelled-popup/.test(e.code || '')) return;
+    throw e;
+  }
+  distUser = auth.currentUser;
+  const { F, db } = FB; try { await F.setDoc(F.doc(db, 'users', distUser.uid), { name: distUser.displayName || '', photo: distUser.photoURL || '', seen: Date.now() }, { merge: true }); } catch (e) {}
+}
+const myName = () => (distUser && (distUser.displayName || '').split(' ')[0]) || 'Moi';
+const dColor = (G, uid) => G.w === uid ? 'w' : G.b === uid ? 'b' : null;
+function dGame(G) { const g = new Chess(G.fen0 || undefined); for (const m of G.moves || []) { try { if (!g.move(m)) break; } catch (e) { break; } } return g; }
+const dLeft = G => G.cad && G.status === 'active' ? G.last + G.cad * 864e5 - Date.now() : null;
+function dLeftTxt(ms) { if (ms == null) return ''; if (ms <= 0) return 'temps dépassé'; const h = Math.floor(ms / 36e5); return h >= 48 ? `${Math.floor(h / 24)} j` : h >= 1 ? `${h} h` : `${Math.max(1, Math.round(ms / 6e4))} min`; }
+function distShare(G, txt) {
+  const url = DIST_URL + '#j=' + G.id;
+  if (navigator.share) navigator.share({ text: txt, url }).catch(() => {});
+  else { try { navigator.clipboard.writeText(txt + ' ' + url); toast('Lien copié : envoie-le par message'); } catch (e) { prompt('Copie ce lien', url); } }
+}
+function distErr(e) {
+  console.error(e);
+  const c = (e && e.code) || '', m = (e && e.message) || '';
+  toast(/permission/.test(c) ? 'Accès refusé par Firebase (vérifie les règles Firestore)' : /unauthorized-domain/.test(c) ? 'Domaine non autorisé dans Firebase Authentication' : /offline|unavailable|network/.test(c + m) ? 'Pas de connexion' : 'Erreur : ' + (c || m).slice(0, 80));
+}
+function distShell(title, sub, back) {
+  if (session) session.dead = true; session = null; view = 'dist'; showNav(false);
+  if (distUnsub) { distUnsub(); distUnsub = null; }
+  app.innerHTML = `<div class="bar"><button class="round sm" id="back" aria-label="Retour">${I.back}</button><div class="title"><b>${title}</b><small>${sub}</small></div><span style="width:46px"></span></div><div id="dbody"><p class="mute" style="text-align:center;margin-top:40px">Chargement…</p></div>`;
+  document.getElementById('back').onclick = back || parcours;
+  window.scrollTo(0, 0);
+  return document.getElementById('dbody');
+}
+async function distHome() {
+  const body = distShell('À distance', 'Défis et parties en différé');
+  if (window.FB_CONFIG === null) { body.innerHTML = `<div class="chap"><p class="lead" style="margin:0">La connexion Google n'est pas encore configurée : il manque le projet Firebase.</p></div>`; return; }
+  if (!window.FB_CONFIG) {
+    body.innerHTML = `<div class="chap"><p class="lead" style="margin-top:0">Les parties à distance passent par la connexion Google. Elles marchent dans l'appli installée sur ton écran d'accueil, pas dans cette version.</p><a class="cta" href="${DIST_URL}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Ouvrir l'appli installée</a></div>`;
+    return;
+  }
+  try { await fbLoad(); } catch (e) { body.innerHTML = `<div class="chap"><p style="margin:0">Impossible de charger la connexion. Vérifie ta connexion internet.</p><button class="cta" id="re">Réessayer</button></div>`; document.getElementById('re').onclick = distHome; return; }
+  if (!distUser) return distLogin(body, null);
+  body.innerHTML = `<div class="chap" style="display:flex;align-items:center;gap:12px">${distUser.photoURL ? `<img src="${esc(distUser.photoURL)}" alt="" style="width:40px;height:40px;border-radius:50%">` : ''}<div style="flex:1;min-width:0"><b>${esc(distUser.displayName || 'Connecté')}</b><div class="mute" style="font-size:13px;overflow:hidden;text-overflow:ellipsis">${esc(distUser.email || '')}</div></div><button class="chip" id="out">Déconnexion</button></div>
+    <button class="cta" id="new">Lancer un défi</button><div id="dlist"><p class="mute" style="text-align:center">Chargement de tes parties…</p></div>`;
+  document.getElementById('new').onclick = () => distNew(null);
+  document.getElementById('out').onclick = async () => { await FB.Au.signOut(FB.auth); distUser = null; distHome(); };
+  const { F, db } = FB, uid = distUser.uid;
+  distUnsub = F.onSnapshot(F.query(F.collection(db, 'games'), F.where('players', 'array-contains', uid)), snap => {
+    const el = document.getElementById('dlist'); if (!el) return;
+    const L = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.updated || 0) - (a.updated || 0));
+    const turn = G => G.status === 'active' && dGame(G).turn() === dColor(G, uid);
+    distTurns = L.filter(turn).length;
+    const grp = (t, list) => list.length ? `<h3 class="grp">${t}</h3><div class="chap">${list.map(G => { const c = dColor(G, uid), on = c === 'w' ? G.bn : G.wn, l = dLeft(G);
+      const st = G.status === 'over' ? (G.result === '1/2-1/2' ? 'Nulle' : (G.result === '1-0') === (c === 'w') ? 'Gagnée' : 'Perdue') : G.status === 'open' ? 'En attente de réponse' : G.status === 'declined' ? 'Défi refusé' : turn(G) ? 'À toi de jouer' : 'À son tour';
+      return `<button class="item ditem" data-g="${G.id}"><span class="st" style="font-size:22px">${c === 'w' ? '♔' : '♚'}</span><span class="t">${esc(on || 'Adversaire à venir')}<small>${st}${G.chal ? ' · ' + esc(G.chal) : ''} · ${Math.ceil((G.moves || []).length / 2)} coups${l != null ? ' · reste ' + dLeftTxt(l) : ''}</small></span></button>`; }).join('')}</div>` : '';
+    el.innerHTML = L.length ? grp('À toi de jouer', L.filter(turn)) + grp('Au tour de ton adversaire', L.filter(G => G.status === 'active' && !turn(G))) + grp('Défis envoyés', L.filter(G => G.status === 'open')) + grp('Terminées', L.filter(G => G.status === 'over' || G.status === 'declined').slice(0, 15))
+      : `<div class="chap"><p style="margin:0;color:var(--mute)">Aucune partie pour l'instant. Lance un défi et envoie le lien à ton adversaire.</p></div>`;
+    el.querySelectorAll('.ditem').forEach(b => b.onclick = () => distGame(b.dataset.g));
+  }, distErr);
+}
+function distLogin(body, then, intro) {
+  body.innerHTML = `<div class="chap">${intro || ''}<p class="lead" style="margin-top:0">Connecte-toi avec Google : ton nom s'affiche dans les parties, et tu retrouves tes parties sur n'importe quel appareil.</p><button class="cta" id="gin">Se connecter avec Google</button><p class="mute" style="font-size:13px;line-height:1.4">Si rien ne se passe dans l'appli installée sur l'écran d'accueil, ouvre ${esc(DIST_URL)} dans Safari, connecte-toi, puis reviens.</p></div>`;
+  document.getElementById('gin').onclick = async () => { try { await distSignIn(); if (distUser) (then || distHome)(); } catch (e) { distErr(e); } };
+}
+// Défi : couleur, cadence et type (partie normale, ouverture imposée, handicap)
+function distNew(rematch) {
+  const body = distShell('Lancer un défi', rematch ? 'Revanche' : 'Envoie le lien à ton adversaire', distHome);
+  const ops = CHAPTERS.filter(c => c.group !== 'f');
+  const pref = Object.assign({ col: 'r', cad: 3, typ: 'std', op: ops[0] && ops[0].id, odd: 'q' }, rematch || {});
+  body.innerHTML = `<div class="chap">
+    <label class="dlab">Ta couleur</label><div class="seg" id="s-col"><button data-v="w">Blancs</button><button data-v="b">Noirs</button><button data-v="r">Au hasard</button></div>
+    <label class="dlab">Rythme</label><div class="seg multi" id="s-cad">${CAD.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div>
+    <label class="dlab">Défi</label><div class="seg multi" id="s-typ"><button data-v="std">Partie normale</button><button data-v="op">Ouverture imposée</button><button data-v="odd">Avec handicap</button></div>
+    <div id="x-op"><label class="dlab" for="op">Ouverture</label><select class="din" id="op">${ops.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join('')}</select></div>
+    <div id="x-odd"><label class="dlab">Ton handicap</label><div class="seg" id="s-odd">${Object.entries(ODDS).map(([k, v]) => `<button data-v="${k}">${v[0]}</button>`).join('')}</div></div>
+    <label class="dlab" for="msg">Message (facultatif)</label><input class="din" id="msg" maxlength="80" placeholder="Prête pour la revanche ?" autocomplete="off">
+    <p class="mute" id="hint" style="font-size:14px;line-height:1.4;margin:12px 2px 0"></p>
+    <button class="cta" id="go">${rematch && rematch.opp ? 'Lancer la revanche' : 'Créer le défi et envoyer le lien'}</button></div>`;
+  const opSel = document.getElementById('op'); opSel.value = pref.op;
+  const upd = () => {
+    document.getElementById('x-op').style.display = pref.typ === 'op' ? '' : 'none';
+    document.getElementById('x-odd').style.display = pref.typ === 'odd' ? '' : 'none';
+    document.getElementById('hint').textContent = pref.cad ? `Chaque joueur a ${CAD.find(x => x[0] === pref.cad)[1].replace(' par coup', '')} pour jouer son coup ; au-delà, l'autre peut réclamer la victoire.` : 'Pas de limite de temps : chacun joue quand il veut.';
+  };
+  const seg = (id, key, num) => { const el = document.getElementById(id); const u = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(pref[key]))); el.querySelectorAll('button').forEach(b => b.onclick = () => { pref[key] = num ? +b.dataset.v : b.dataset.v; u(); upd(); }); u(); };
+  seg('s-col', 'col'); seg('s-cad', 'cad', true); seg('s-typ', 'typ'); seg('s-odd', 'odd'); upd();
+  opSel.onchange = () => pref.op = opSel.value;
+  document.getElementById('go').onclick = async e => {
+    e.currentTarget.disabled = true;
+    try {
+      await fbLoad(); if (!distUser) return distLogin(body, () => distNew(pref));
+      const col = pref.col === 'r' ? (Math.random() < .5 ? 'w' : 'b') : pref.col, uid = distUser.uid;
+      let moves = [], fen0 = null, chal = '';
+      if (pref.typ === 'op') {
+        const c = ops.find(x => x.id === pref.op), seqs = c.items.map(id => movesOf(LINES[id])).filter(x => x.length);
+        let n = 0; while (n < 10 && seqs.every(s => s[n] && s[n] === seqs[0][n])) n++;
+        moves = seqs[0].slice(0, Math.max(2, n)); chal = c.title;
+      } else if (pref.typ === 'odd') {
+        const [lab, file] = ODDS[pref.odd], rank = col === 'w' ? 1 : 8, g = new Chess(); g.remove(file + rank);
+        let f = g.fen().split(' '); if (pref.odd === 'r') f[2] = f[2].replace(col === 'w' ? 'Q' : 'q', '') || '-'; fen0 = f.join(' ');
+        chal = `${myName()} ${lab.toLowerCase().replace('ma dame', 'sa dame')}`;
+      }
+      const msg = document.getElementById('msg').value.trim().slice(0, 80), opp = rematch && rematch.opp;
+      const G = { w: col === 'w' ? uid : (opp ? opp.uid : null), b: col === 'b' ? uid : (opp ? opp.uid : null), wn: col === 'w' ? myName() : (opp ? opp.name : ''), bn: col === 'b' ? myName() : (opp ? opp.name : ''),
+        players: opp ? [uid, opp.uid] : [uid], by: uid, byn: myName(), fen0, moves, cad: pref.cad, chal, msg, status: opp ? 'active' : 'open', created: Date.now(), last: Date.now(), updated: Date.now(), result: null, why: '', draw: null };
+      const ref = await FB.F.addDoc(FB.F.collection(FB.db, 'games'), G); G.id = ref.id;
+      distShare(G, `${myName()} te ${opp ? 'propose une revanche' : 'lance un défi'} aux échecs${chal ? ' (' + chal + ')' : ''}${msg ? ' : « ' + msg + ' »' : ''}.`);
+      distGame(G.id);
+    } catch (err) { distErr(err); e.currentTarget && (e.currentTarget.disabled = false); }
+  };
+}
+async function distOpen(gid) {
+  const body = distShell('Défi', 'Partie à distance', distHome);
+  try { await fbLoad(); } catch (e) { body.innerHTML = `<div class="chap"><p style="margin:0">${window.FB_CONFIG ? 'Pas de connexion : réessaie dans un instant.' : 'Ouvre ce lien dans l\'appli installée.'}</p></div>`; return; }
+  if (!distUser) return distLogin(body, () => distOpen(gid), '<p style="margin-top:0"><b>On te défie aux échecs !</b></p>');
+  distGame(gid);
+}
+function distGame(gid) {
+  const body = distShell('Partie à distance', '', distHome);
+  const { F, db } = FB, ref = F.doc(db, 'games', gid), uid = distUser.uid;
+  let G = null, board = null, g = null, me = null, busy = false, first = true;
+  const say = (cls, t) => { const el = document.getElementById('dinfo'); if (el) el.innerHTML = msgHTML(cls, t); };
+  async function tx(fn) {
+    if (busy) return; busy = true;
+    try { await F.runTransaction(db, async t => { const s = await t.get(ref); const cur = { id: gid, ...s.data() }; const p = fn(cur); if (p) t.update(ref, Object.assign(p, { updated: Date.now() })); }); }
+    catch (e) { distErr(e); } finally { busy = false; }
+  }
+  const endPatch = (res, why) => ({ status: 'over', result: res, why, draw: null });
+  function play(m) {
+    if (!G || G.status !== 'active' || g.turn() !== me || busy) return;
+    const h = new Chess(g.fen()); let r = null; try { r = h.move(m); } catch (e) {}
+    if (!r) return;
+    g.move(r.san); board.lastMove = r; board.locked = true; board.render(g, r);
+    const n = (G.moves || []).length;
+    tx(cur => {
+      if ((cur.moves || []).length !== n || cur.status !== 'active') return null;
+      const p = { moves: [...cur.moves, r.san], last: Date.now(), draw: null };
+      if (h.isCheckmate()) Object.assign(p, endPatch(me === 'w' ? '1-0' : '0-1', 'Échec et mat.'));
+      else if (h.isStalemate()) Object.assign(p, endPatch('1/2-1/2', 'Pat.'));
+      else if (h.isThreefoldRepetition()) Object.assign(p, endPatch('1/2-1/2', 'Position répétée trois fois.'));
+      else if (h.isInsufficientMaterial()) Object.assign(p, endPatch('1/2-1/2', 'Plus assez de matériel pour mater.'));
+      else if (h.isDraw()) Object.assign(p, endPatch('1/2-1/2', 'Règle des 50 coups.'));
+      return p;
+    });
+  }
+  function saveLocal() {
+    const gm = { id: G.created || (hsh(gid) >>> 0), d: today(), lv: null, color: me, fen0: G.fen0 || null, moves: G.moves || [], r: G.result === '1/2-1/2' ? .5 : (G.result === '1-0') === (me === 'w') ? 1 : 0, src: 'dist', names: `${G.wn} – ${G.bn}`, on: me === 'w' ? G.bn : G.wn, end: /mat/.test(G.why) ? 'mat' : G.result === '1/2-1/2' ? 'nulle' : /temps/.test(G.why) ? 'temps' : 'abandon', ts: G.last };
+    const old = (S.hist || []).find(x => x.id === gm.id); if (old && old.an) return old;
+    upsertGame(gm); save(); return gm;
+  }
+  function render(anim) {
+    const opp = me === 'w' ? G.bn : G.wn, l = dLeft(G), myTurn = G.status === 'active' && g.turn() === me;
+    document.querySelector('.bar .title').innerHTML = `<b>${esc(G.wn || '?')} – ${esc(G.bn || '?')}</b><small>${G.chal ? esc(G.chal) + ' · ' : ''}${(CAD.find(x => x[0] === G.cad) || CAD[0])[1]}</small>`;
+    const pan = c => `<span class="dn">${G.status === 'active' && g.turn() === c ? '● ' : ''}${esc((c === 'w' ? G.wn : G.bn) || 'En attente')}</span>${G.status === 'active' && g.turn() === c && l != null ? `<span class="dc on${l < 6 * 36e5 ? ' low' : ''}">${dLeftTxt(l)}</span>` : ''}`;
+    document.getElementById('pl-top').innerHTML = pan(me === 'w' ? 'b' : 'w'); document.getElementById('pl-bot').innerHTML = pan(me);
+    board.locked = !myTurn; board.userColor = me; board.render(g, anim);
+    document.getElementById('dmoves').innerHTML = movesText(g, null);
+    const acts = document.getElementById('dacts');
+    if (G.status === 'open') { say('neu', `Défi envoyé. Dès que ton adversaire l'accepte, la partie commence.`); acts.innerHTML = `<button class="cta" id="a-sh">Renvoyer le lien</button>`; }
+    else if (G.status === 'declined') { say('neu', 'Défi refusé.'); acts.innerHTML = ''; }
+    else if (G.status === 'over') {
+      const won = G.result !== '1/2-1/2' && (G.result === '1-0') === (me === 'w');
+      say('neu', `${G.result === '1/2-1/2' ? 'Partie nulle' : won ? 'Tu as gagné !' : `Victoire ${deX(opp)}`}. ${esc(G.why || '')}`);
+      acts.innerHTML = `<button class="cta" id="a-an">Analyser la partie</button><button class="cta ghost" id="a-re">Revanche</button>`;
+    } else {
+      const late = l != null && l <= 0 && !myTurn;
+      say(myTurn ? 'ok' : 'neu', G.draw && G.draw !== uid ? `${esc(opp)} te propose la nulle.` : myTurn ? `À toi de jouer${g.inCheck() ? ' : tu es en échec' : ''}.` : late ? `${esc(opp)} a dépassé son temps : tu peux réclamer la victoire.` : `Au tour ${deX(opp)}.`);
+      acts.innerHTML = (G.draw && G.draw !== uid ? `<button class="cta" id="a-dy">Accepter la nulle</button><button class="cta ghost" id="a-dn">Refuser</button>` : '')
+        + (late ? `<button class="cta" id="a-cl">Réclamer la victoire</button>` : '')
+        + `<div class="acts" style="flex-wrap:wrap"><button class="chip" id="a-sh">${myTurn ? 'Partager la partie' : 'Prévenir ' + esc(opp)}</button><button class="chip" id="a-flip">⇅</button><button class="chip" id="a-dr"${G.draw === uid ? ' disabled' : ''}>${G.draw === uid ? 'Nulle proposée' : '½ Proposer nulle'}</button><button class="chip" id="a-rs" style="margin-left:auto">Abandon</button></div>`;
+    }
+    const on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };
+    on('a-sh', () => distShare(G, G.status === 'open' ? `${G.byn} te lance un défi aux échecs.` : myTurn ? `Notre partie d'échecs :` : `À toi de jouer aux échecs !`));
+    on('a-flip', () => { board.orient = board.orient === 'w' ? 'b' : 'w'; board.render(g); });
+    on('a-dr', () => tx(cur => cur.status === 'active' ? { draw: uid } : null));
+    on('a-dy', () => tx(cur => cur.status === 'active' && cur.draw && cur.draw !== uid ? endPatch('1/2-1/2', 'Nulle par accord mutuel.') : null));
+    on('a-dn', () => tx(cur => ({ draw: null })));
+    on('a-rs', () => modal(`<h3>Abandonner ?</h3><p>La victoire revient à ${esc(opp)}.</p><button class="cta" id="m-y">Oui, j'abandonne</button><button class="cta ghost" id="m-n">Continuer</button>`, { 'm-y': () => tx(cur => cur.status === 'active' ? endPatch(me === 'w' ? '0-1' : '1-0', `${myName()} abandonne.`) : null), 'm-n': () => {} }));
+    on('a-cl', () => tx(cur => { const c = { ...cur }; return dLeft(c) <= 0 && dGame(c).turn() !== me ? endPatch(me === 'w' ? '1-0' : '0-1', `Temps dépassé pour ${opp}.`) : null; }));
+    on('a-an', () => { const gm = saveLocal(); reviewGame(gm); });
+    on('a-re', () => distNew({ col: me === 'w' ? 'b' : 'w', cad: G.cad, opp: { uid: me === 'w' ? G.b : G.w, name: opp } }));
+  }
+  function joinView() {
+    const col = G.w ? 'b' : 'w';
+    body.innerHTML = `<div class="chap"><p class="lead" style="margin-top:0"><b>${esc(G.byn)}</b> te lance un défi${G.chal ? ` : <b>${esc(G.chal)}</b>` : ''}.</p>${G.msg ? `<p>« ${esc(G.msg)} »</p>` : ''}<p>Tu joues avec les <b>${col === 'w' ? 'Blancs' : 'Noirs'}</b> · ${(CAD.find(x => x[0] === G.cad) || CAD[0])[1].toLowerCase()}.</p><button class="cta" id="ok">Accepter le défi</button><button class="cta ghost" id="no">Refuser</button></div>`;
+    document.getElementById('ok').onclick = () => tx(cur => cur.status === 'open' && !cur[col] ? { [col]: uid, [col + 'n']: myName(), players: [...cur.players, uid], status: 'active', last: Date.now() } : null);
+    document.getElementById('no').onclick = () => tx(cur => cur.status === 'open' ? { status: 'declined', players: [...cur.players, uid] } : null).then(distHome);
+  }
+  distUnsub = F.onSnapshot(ref, snap => {
+    if (view !== 'dist') return;
+    if (!snap.exists()) { body.innerHTML = `<div class="chap"><p style="margin:0">Cette partie n'existe pas ou plus.</p></div>`; return; }
+    const prevN = G ? (G.moves || []).length : -1;
+    G = { id: gid, ...snap.data() };
+    me = dColor(G, uid);
+    if (!me) { if (G.status === 'open') return joinView(); body.innerHTML = `<div class="chap"><p style="margin:0">Cette partie se joue entre ${esc(G.wn)} et ${esc(G.bn)}.</p></div>`; return; }
+    g = dGame(G);
+    if (!board) {
+      body.innerHTML = `<div class="dpl" id="pl-top"></div><div class="board" id="board"></div><div class="dpl" id="pl-bot"></div><div class="moves" id="dmoves"></div><div id="dinfo"></div><div id="dacts"></div>`;
+      board = new Board(document.getElementById('board'), play); board.orient = me;
+    }
+    const h = g.history({ verbose: true }); board.lastMove = h.length ? h[h.length - 1] : null;
+    render(!first && (G.moves || []).length > prevN ? board.lastMove : null); first = false;
+    if (G.status === 'over') saveLocal();
+  }, distErr);
+}
+// Au démarrage : lien d'invitation et nombre de parties où c'est à toi de jouer
+async function distBoot() {
+  const m = location.hash.match(/^#j=([\w-]+)/);
+  if (m) { history.replaceState(null, '', location.pathname + location.search); return distOpen(m[1]); }
+  let on = ''; try { on = localStorage.getItem(KEY + '-fb'); } catch (e) {}
+  if (!window.FB_CONFIG || !on) return;
+  try {
+    await fbLoad(); if (!distUser) return;
+    const { F, db } = FB, s = await F.getDocs(F.query(F.collection(db, 'games'), F.where('players', 'array-contains', distUser.uid), F.where('status', '==', 'active')));
+    distTurns = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(G => dGame(G).turn() === dColor(G, distUser.uid)).length;
+    if (distTurns && view === 'home') distBanner();
+  } catch (e) {}
+}
+function distBanner() {
+  if (!distTurns || document.getElementById('dban')) return;
+  const b = document.createElement('button'); b.id = 'dban'; b.className = 'cta'; b.style.marginBottom = '14px';
+  b.textContent = distTurns > 1 ? `À toi de jouer dans ${distTurns} parties à distance` : 'À toi de jouer dans ta partie à distance';
+  b.onclick = distHome; app.prepend(b);
+}
+
 function startFree(color, fen, hist) {
   const s = session = { type: 'free', color, dead: false, id: Date.now(), fromPos: !!fen && !hist };
   const lv = LEVELS[level], lvKey = level;
@@ -5856,6 +6105,7 @@ function startFree(color, fen, hist) {
   if (g.turn() !== color) computer();
 }
 home();
+distBoot();
 setTimeout(() => SF.start(), 900);
 </script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>

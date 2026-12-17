@@ -1,6 +1,6 @@
 // Échecs : fonctionnement sans connexion (application, Stockfish et polices gardés en cache)
-const V = 'echecs-v2';
-const CORE = ['./', './index.html', './manifest.webmanifest', './sf-worker.js', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const V = 'echecs-v3';
+const CORE = ['./', './index.html', './manifest.webmanifest', './sf-worker.js', './firebase-config.js', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const SF = 'https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-asm.js';
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(V);
@@ -26,6 +26,10 @@ self.addEventListener('fetch', e => {
       } catch (err) {}
       return (await caches.match('./index.html')) || (await caches.match('./')) || Response.error();
     })());
+    return;
+  }
+  if (url.origin === self.location.origin && url.pathname.endsWith('firebase-config.js')) {
+    e.respondWith(fetch(req).then(r => { if (r.ok) keep(req, r.clone()); return r; }).catch(() => caches.match(req)));
     return;
   }
   const ours = url.origin === self.location.origin, cdn = /(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)$/.test(url.hostname);
