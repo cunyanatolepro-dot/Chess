@@ -1,5 +1,5 @@
 // Échecs : fonctionnement sans connexion (application, Stockfish et polices gardés en cache)
-const V = 'echecs-v3';
+const V = 'echecs-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './sf-worker.js', './firebase-config.js', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const SF = 'https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-asm.js';
 self.addEventListener('install', e => e.waitUntil((async () => {

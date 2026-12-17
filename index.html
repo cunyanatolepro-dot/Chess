@@ -3770,6 +3770,7 @@ function mergeState(a, b) {
   m.games = ((b.games || []).length >= (a.games || []).length ? b.games : a.games) || [];
   const hm = new Map(); [...(a.hist || []), ...(b.hist || [])].forEach(x => { const o = hm.get(x.id); if (!o || (x.an && !o.an) || (x.moves || []).length > (o.moves || []).length) hm.set(x.id, x); });
   m.hist = [...hm.values()].sort((x, y) => x.id - y.id).slice(-15);
+  if (a.pz || b.pz) m.pz = a.pz && b.pz ? (a.pz.pts >= b.pz.pts ? a.pz : b.pz) : a.pz || b.pz;
   const lm = new Map(); [...(a.log || []), ...(b.log || [])].forEach(x => { const o = lm.get(x.id); if (!o || (x.q && !o.q)) lm.set(x.id, x); });
   m.log = [...lm.values()].sort((x, y) => x.id - y.id).slice(-250);
   m.coord = {}; for (const o of [a.coord || {}, b.coord || {}]) for (const [k, v] of Object.entries(o)) m.coord[k] = Math.max(m.coord[k] || 0, v || 0);
@@ -3790,7 +3791,7 @@ function mergeState(a, b) {
       const before = JSON.stringify(S);
       S = mergeState(S, r);
       try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
-      if (JSON.stringify(S) !== before && !session && view !== 'dist') (view === 'parcours' ? parcours : view === 'stats' ? stats : home)();
+      if (JSON.stringify(S) !== before && !session && view !== 'dist' && view !== 'pz') (view === 'parcours' ? parcours : view === 'stats' ? stats : home)();
       if (JSON.stringify(S) !== JSON.stringify(r)) pushRemote();
     } else pushRemote();
   } catch (e) {}
@@ -4537,6 +4538,7 @@ function parcours() {
     h += `<button class="grp grpbtn" id="others"><span>Autres ouvertures (${others.length})</span><span style="color:var(--mute);font-family:var(--sans);font-size:15px">${showOthers ? 'Masquer' : 'Afficher'}</span></button>`;
     if (showOthers) others.forEach(c => h += chapterCard(c, t));
   }
+  h += `<div class="chap" style="margin-top:22px"><div class="head"><div class="ic" style="font-size:24px">🧩</div><div><h2>Puzzles</h2><div class="sub">${(S.pz && S.pz.pts) || 0} points · défis et classement</div></div></div><button class="cta" id="pzgo">Faire des puzzles</button></div>`;
   h += `<div class="chap" style="margin-top:22px"><div class="head"><div class="ic">${I.robot.replace('width="34" height="34"', 'width="26" height="26"')}</div><div><h2>Partie libre</h2><div class="sub">Choisis le niveau de l'ordi (Elo approximatif)</div></div></div>
     <div class="seg" id="seg-c" style="margin-bottom:8px"><button data-v="w">Blancs</button><button data-v="b">Noirs</button></div>
     <div class="seg multi" id="seg-l">${Object.entries(LEVELS).map(([k, v]) => `<button data-v="${k}">${v.label}</button>`).join('')}</div>
@@ -4546,6 +4548,7 @@ function parcours() {
   document.getElementById('mygames').onclick = gamesView;
   document.getElementById('duo').onclick = startDuo;
   document.getElementById('dist').onclick = distHome;
+  document.getElementById('pzgo').onclick = pzHome;
   app.querySelectorAll('.item:not(.locked):not(.testbtn):not(.mixbtn):not(.notabtn)').forEach(b => b.onclick = () => startLine(b.dataset.c, b.dataset.id));
   app.querySelectorAll('.notabtn').forEach(b => b.onclick = () => b.dataset.k === 'lesson' ? notaLesson() : notaDrill(b.dataset.k));
   app.querySelectorAll('.testbtn').forEach(b => b.onclick = () => startTest(b.dataset.test));
@@ -6013,6 +6016,8 @@ function distGame(gid) {
 async function distBoot() {
   const m = location.hash.match(/^#j=([\w-]+)/);
   if (m) { history.replaceState(null, '', location.pathname + location.search); return distOpen(m[1]); }
+  const pm = location.hash.match(/^#p=([\w-]+)/);
+  if (pm) { history.replaceState(null, '', location.pathname + location.search); return pzNeedLogin(() => pzDuelView(pm[1])); }
   let on = ''; try { on = localStorage.getItem(KEY + '-fb'); } catch (e) {}
   if (!window.FB_CONFIG || !on) return;
   try {
@@ -6027,6 +6032,210 @@ function distBanner() {
   const b = document.createElement('button'); b.id = 'dban'; b.className = 'cta'; b.style.marginBottom = '14px';
   b.textContent = distTurns > 1 ? `À toi de jouer dans ${distTurns} parties à distance` : 'À toi de jouer dans ta partie à distance';
   b.onclick = distHome; app.prepend(b);
+}
+
+// ---------- puzzles (Lichess), points, défis et classement ----------
+const PZ_DIFF = [['easier', 'Facile'], ['normal', 'Normal'], ['harder', 'Difficile']];
+let pzDiff = 'normal';
+const pzOnline = () => window.FB_CONFIG !== undefined; // version installée (GitHub) : Lichess est joignable
+const weekKey = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const pzS = () => (S.pz = S.pz || { pts: 0, wk: '', wpts: 0, ok: 0, ko: 0, run: 0, best: 0, day: '', seen: [] });
+function pzNorm(j) {
+  const P = j.puzzle, sans = String(j.game.pgn || '').trim().split(/\s+/).filter(t => t && !/^\d+\.+$/.test(t));
+  for (const cut of [sans.length, P.initialPly + 1, P.initialPly, sans.length - 1]) {
+    const g = new Chess(); let ok = true;
+    for (const s of sans.slice(0, cut)) { try { if (!g.move(s)) { ok = false; break; } } catch (e) { ok = false; break; } }
+    if (!ok) continue;
+    const u = P.solution[0];
+    try { if (new Chess(g.fen()).move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] })) { const h = g.history({ verbose: true }); return { id: P.id, fen: g.fen(), sol: P.solution, rating: P.rating, themes: (P.themes || []).slice(0, 4), last: h.length ? { from: h[h.length - 1].from, to: h[h.length - 1].to } : null }; } } catch (e) {}
+  }
+  throw new Error('Puzzle illisible');
+}
+async function pzFetch(daily) {
+  const r = await fetch(daily ? 'https://lichess.org/api/puzzle/daily' : `https://lichess.org/api/puzzle/next?difficulty=${pzDiff}`, { headers: { Accept: 'application/json' } });
+  if (!r.ok) throw new Error('Lichess ' + r.status);
+  return pzNorm(await r.json());
+}
+const pzValue = (p, mistakes, daily) => mistakes > 1 ? 0 : Math.round(Math.max(5, p.rating / 100) * (mistakes ? .5 : 1) * (daily ? 2 : 1));
+async function pzAddScore(pts, ok) {
+  const s = pzS(), wk = weekKey();
+  if (s.wk !== wk) { s.wk = wk; s.wpts = 0; }
+  s.pts += pts; s.wpts += pts; if (ok) { s.ok++; s.run++; s.best = Math.max(s.best, s.run); } else { s.ko++; s.run = 0; }
+  save();
+  if (!window.FB_CONFIG) return;
+  try {
+    await fbLoad(); if (!distUser) return;
+    const { F, db } = FB, ref = F.doc(db, 'scores', distUser.uid);
+    await F.runTransaction(db, async t => {
+      const c = (await t.get(ref)).data() || {};
+      t.set(ref, { name: myName(), photo: distUser.photoURL || '', pts: (c.pts || 0) + pts, wk, wpts: (c.wk === wk ? c.wpts || 0 : 0) + pts, ok: (c.ok || 0) + (ok ? 1 : 0), n: (c.n || 0) + 1, at: Date.now() });
+    });
+  } catch (e) { console.warn(e); }
+}
+function pzHome() {
+  if (session) session.dead = true; session = null; view = 'pz'; showNav(true);
+  if (typeof distUnsub === 'function') { distUnsub(); distUnsub = null; }
+  const s = pzS(), wk = weekKey(), wpts = s.wk === wk ? s.wpts : 0, dayDone = s.day === String(today());
+  app.innerHTML = `<div class="ptop"><h1>Puzzles</h1></div>
+    <div class="chap"><div class="stbig"><div><b>${s.pts}</b><span>points au total</span></div><div><b>${wpts}</b><span>points cette semaine</span></div></div>
+      <p class="stnote" style="margin:0">${s.ok} réussis · ${s.ko} ratés · meilleure série ${s.best}. Points d'un puzzle : son classement ÷ 100 (1 600 → 16 points), moitié s'il faut 2 essais, double pour le puzzle du jour.</p></div>
+    ${pzOnline() ? `<button class="cta" id="p-day"${dayDone ? ' disabled' : ''}>${dayDone ? 'Puzzle du jour réussi ou tenté ✓' : 'Puzzle du jour (points ×2)'}</button>
+    <div class="chap"><h2 class="sth">Série de puzzles</h2><div class="seg" id="p-diff">${PZ_DIFF.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div><button class="cta" id="p-run">Commencer</button></div>
+    <div class="chap"><h2 class="sth">Défi puzzles</h2><p class="lead" style="margin-top:0">Les mêmes 5 puzzles pour toi et ton adversaire : le plus de points gagne.</p><button class="cta" id="p-duel">Lancer un défi</button><button class="cta ghost" id="p-board">Classement</button><div id="p-duels"></div></div>`
+    : `<div class="chap"><p class="lead" style="margin-top:0">Les puzzles viennent de Lichess et le classement passe par ta connexion Google : ils marchent dans l'appli installée sur ton écran d'accueil.</p><a class="cta" href="${DIST_URL}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Ouvrir l'appli installée</a></div>`}`;
+  if (!pzOnline()) return;
+  const dsel = document.getElementById('p-diff'), u = () => dsel.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === pzDiff));
+  dsel.querySelectorAll('button').forEach(b => b.onclick = () => { pzDiff = b.dataset.v; u(); }); u();
+  if (!dayDone) document.getElementById('p-day').onclick = () => pzRun({ daily: true });
+  document.getElementById('p-run').onclick = () => pzRun({});
+  document.getElementById('p-duel').onclick = () => pzNeedLogin(pzDuelNew);
+  document.getElementById('p-board').onclick = () => pzNeedLogin(pzBoard);
+  pzDuelList();
+  window.scrollTo(0, 0);
+}
+async function pzNeedLogin(fn) {
+  if (window.FB_CONFIG === null) return toast("La connexion Google n'est pas encore configurée");
+  try { await fbLoad(); } catch (e) { return toast('Pas de connexion'); }
+  if (distUser) return fn();
+  const body = distShell('Connexion', 'Pour les défis et le classement', pzHome); distLogin(body, fn);
+}
+// Résout une suite de puzzles. opts: { daily, list (défi), onEnd(results) }
+function pzRun(opts) {
+  if (session) session.dead = true;
+  const s = session = { type: 'pz', dead: false }; view = 'pz'; showNav(false);
+  const list = opts.list ? opts.list.slice() : null, res = [];
+  app.innerHTML = `<div class="bar"><button class="round sm" id="back" aria-label="Retour">${I.back}</button><div class="title"><b id="p-t">${opts.daily ? 'Puzzle du jour' : list ? 'Défi puzzles' : 'Série de puzzles'}</b><small id="p-s"></small></div><span style="width:46px"></span></div>
+    <div class="board" id="board"></div><div id="pinfo"></div><div class="acts" id="pacts"></div>`;
+  const board = new Board(document.getElementById('board'), m => move(m)), info = document.getElementById('pinfo'), acts = document.getElementById('pacts');
+  const say = (c, t) => info.innerHTML = msgHTML(c, t);
+  let P = null, g = null, i = 0, mistakes = 0, me = 'w', idx = 0, done = false, total = 0;
+  document.getElementById('back').onclick = () => { s.dead = true; if (opts.onEnd && !done) opts.onEnd(res, true); else pzHome(); };
+  const sub = () => document.getElementById('p-s').textContent = `${list ? `Puzzle ${idx + 1}/${opts.list.length} · ` : ''}${P ? 'classement ' + P.rating : ''} · ${total} pts`;
+  async function next() {
+    if (s.dead) return;
+    if (list && idx >= list.length) return finish();
+    acts.innerHTML = ''; say('neu', 'Chargement du puzzle…');
+    try { P = list ? list[idx] : await pzFetch(opts.daily); } catch (e) { say('bad', "Impossible de charger un puzzle depuis Lichess. Vérifie ta connexion."); acts.innerHTML = `<button class="cta" id="pr">Réessayer</button>`; document.getElementById('pr').onclick = next; return; }
+    if (s.dead) return;
+    g = new Chess(P.fen); i = 0; mistakes = 0; me = g.turn(); board.orient = me; board.userColor = me; board.marks = {}; board.lastMove = P.last; board.locked = false; board.render(g);
+    sub(); say('neu', `${me === 'w' ? 'Les Blancs' : 'Les Noirs'} jouent : trouve le meilleur coup.${P.themes.length ? '' : ''}`);
+    acts.innerHTML = `<button class="chip" id="p-hint">Indice</button>${list ? '' : '<button class="chip" id="p-skip" style="margin-left:auto">Passer</button>'}`;
+    document.getElementById('p-hint').onclick = () => { mistakes = Math.max(mistakes, 1); board.marks = { [P.sol[i].slice(0, 2)]: 'hint' }; board.render(g); say('neu', 'La pièce à jouer est entourée (moitié des points).'); };
+    const sk = document.getElementById('p-skip'); if (sk) sk.onclick = () => end(false);
+  }
+  function move(m) {
+    if (done || !P) return;
+    const want = P.sol[i], h = new Chess(g.fen()); let r = null;
+    try { r = h.move({ from: m.from, to: m.to, promotion: m.from + m.to === want.slice(0, 4) && want[4] ? want[4] : m.promotion }); } catch (e) {}
+    if (!r) return;
+    const uci = r.from + r.to + (r.promotion || '');
+    if (uci === want || h.isCheckmate()) {
+      g.move(r.san); board.lastMove = r; board.marks = {}; board.render(g, r); i++;
+      if (i >= P.sol.length || h.isCheckmate()) return end(true);
+      board.locked = true; say('ok', 'Bien vu ! Continue.');
+      setTimeout(() => { if (s.dead) return; const u = P.sol[i]; const rr = g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); board.lastMove = rr; i++; board.locked = false; board.render(g, rr); if (i >= P.sol.length) end(true); }, 450);
+    } else {
+      mistakes++; board.marks = { [m.to]: 'wrong' }; board.render(g);
+      if (mistakes > 1) return end(false);
+      say('bad', `${fr(r.san)} n'est pas le bon coup. Encore un essai (moitié des points).`);
+    }
+  }
+  function end(ok) {
+    board.locked = true;
+    const pts = ok ? pzValue(P, mistakes, opts.daily) : 0; total += pts;
+    res.push({ id: P.id, ok, pts }); sub();
+    if (!ok) { const u = P.sol[i]; board.marks = { [u.slice(0, 2)]: 'hint', [u.slice(2, 4)]: 'good' }; board.render(g); }
+    if (!list) pzAddScore(pts, ok);
+    if (opts.daily) { pzS().day = String(today()); save(); }
+    touchStreak(); save();
+    say(ok ? 'ok' : 'bad', ok ? `Réussi : +${pts} points.` : `Raté. Le bon coup était ${fr(new Chess(g.fen()).move({ from: P.sol[i].slice(0, 2), to: P.sol[i].slice(2, 4), promotion: P.sol[i][4] }).san)}.`);
+    const lnk = `<a class="chip" href="https://lichess.org/training/${P.id}" target="_blank" rel="noopener" style="text-decoration:none">Voir sur Lichess</a>`;
+    if (opts.daily) acts.innerHTML = `<button class="cta" id="p-n">Retour</button>${lnk}`;
+    else acts.innerHTML = `<button class="cta" id="p-n">${list && idx + 1 >= list.length ? 'Voir le résultat' : 'Puzzle suivant'}</button>${lnk}`;
+    document.getElementById('p-n').onclick = () => { if (opts.daily) return pzHome(); idx++; next(); };
+  }
+  function finish() { done = true; if (opts.onEnd) opts.onEnd(res, false); else pzHome(); }
+  next();
+}
+// Défi puzzles : 5 puzzles identiques, score de chacun dans Firestore
+async function pzDuelNew() {
+  const body = distShell('Défi puzzles', 'Préparation des 5 puzzles', pzHome);
+  try {
+    const L = []; for (let k = 0; k < 5; k++) L.push(await pzFetch(false));
+    const uid = distUser.uid, D = { by: uid, byn: myName(), players: [uid], names: { [uid]: myName() }, pz: L, res: {}, status: 'open', created: Date.now(), updated: Date.now() };
+    const ref = await FB.F.addDoc(FB.F.collection(FB.db, 'duels'), D);
+    body.innerHTML = `<div class="chap"><p class="lead" style="margin-top:0">5 puzzles sont prêts (niveau ${PZ_DIFF.find(x => x[0] === pzDiff)[1].toLowerCase()}). Joue-les, puis envoie le lien : ton adversaire aura les mêmes.</p><button class="cta" id="go">Jouer mes 5 puzzles</button><button class="cta ghost" id="sh">Envoyer le lien</button></div>`;
+    document.getElementById('go').onclick = () => pzDuelPlay(ref.id);
+    document.getElementById('sh').onclick = () => pzDuelShare(ref.id);
+  } catch (e) { body.innerHTML = `<div class="chap"><p style="margin:0">Impossible de préparer le défi (Lichess ou connexion).</p></div>`; distErr(e); }
+}
+function pzDuelShare(id) {
+  const url = DIST_URL + '#p=' + id, txt = `${myName()} te défie sur 5 puzzles d'échecs !`;
+  if (navigator.share) navigator.share({ text: txt, url }).catch(() => {}); else { try { navigator.clipboard.writeText(txt + ' ' + url); toast('Lien copié'); } catch (e) {} }
+}
+async function pzDuelPlay(id) {
+  const { F, db } = FB, ref = F.doc(db, 'duels', id), uid = distUser.uid;
+  let D; try { const s = await F.getDoc(ref); if (!s.exists()) return toast('Défi introuvable'); D = s.data(); } catch (e) { return distErr(e); }
+  if (D.res && D.res[uid]) return pzDuelView(id);
+  if (!D.players.includes(uid)) {
+    if (D.players.length >= 2) return toast('Ce défi oppose déjà deux joueurs');
+    try { await F.runTransaction(db, async t => { const c = (await t.get(ref)).data(); if (c.players.includes(uid) || c.players.length >= 2) return; t.update(ref, { players: [...c.players, uid], [`names.${uid}`]: myName(), status: 'active', updated: Date.now() }); }); } catch (e) { return distErr(e); }
+  }
+  pzRun({ list: D.pz, onEnd: async (res, quit) => {
+    const pts = res.reduce((a, x) => a + x.pts, 0);
+    try {
+      await F.runTransaction(db, async t => {
+        const c = (await t.get(ref)).data(); if (c.res && c.res[uid]) return;
+        const r2 = { ...(c.res || {}), [uid]: { pts, ok: c.pz.map(p => !!(res.find(x => x.id === p.id) || {}).ok), at: Date.now() } };
+        t.update(ref, { res: r2, status: c.players.length === 2 && Object.keys(r2).length === 2 ? 'over' : c.status, updated: Date.now() });
+      });
+      const cnt = res.filter(x => x.ok).length; await pzAddScore(pts, cnt >= 3);
+    } catch (e) { distErr(e); }
+    pzDuelView(id);
+  } });
+}
+function pzDuelView(id) {
+  const body = distShell('Défi puzzles', '5 puzzles', pzHome), { F, db } = FB, uid = distUser.uid;
+  distUnsub = F.onSnapshot(F.doc(db, 'duels', id), s => {
+    if (view !== 'dist' || !s.exists()) return;
+    const D = s.data(), P = D.players.map(u => ({ u, n: D.names[u] || '?', r: D.res && D.res[u] }));
+    const opp = P.find(x => x.u !== uid), mine = D.res && D.res[uid], both = P.length === 2 && P.every(x => x.r);
+    const verdict = both ? (P[0].r.pts === P[1].r.pts ? 'Égalité !' : ((P.find(x => x.u === uid).r.pts > opp.r.pts) ? 'Tu gagnes le défi ! 🏆' : `${esc(opp.n)} gagne le défi.`)) : '';
+    body.innerHTML = `<div class="chap">${verdict ? `<h2 class="sth">${verdict}</h2>` : ''}${P.map(x => `<div class="strow" style="grid-template-columns:minmax(0,1fr) auto"><span class="stl"><b>${esc(x.n)}</b><small>${x.r ? x.r.ok.map(o => o ? '✓' : '✕').join(' ') : 'pas encore joué'}</small></span><span class="stp">${x.r ? x.r.pts + ' pts' : '–'}</span></div>`).join('')}${!opp ? `<p class="stnote">En attente d'un adversaire : envoie-lui le lien.</p>` : ''}</div>
+      ${!mine ? '<button class="cta" id="go">Jouer mes 5 puzzles</button>' : ''}${!both ? '<button class="cta ghost" id="sh">Envoyer le lien</button>' : '<button class="cta ghost" id="rv">Revanche (5 nouveaux puzzles)</button>'}`;
+    const on = (k, f) => { const b = document.getElementById(k); if (b) b.onclick = f; };
+    on('go', () => pzDuelPlay(id)); on('sh', () => pzDuelShare(id)); on('rv', pzDuelNew);
+  }, distErr);
+}
+async function pzDuelList() {
+  const el = document.getElementById('p-duels'); if (!el || !window.FB_CONFIG) return;
+  try { await fbLoad(); } catch (e) { return; }
+  if (!distUser) return;
+  const { F, db } = FB, uid = distUser.uid;
+  try {
+    const s = await F.getDocs(F.query(F.collection(db, 'duels'), F.where('players', 'array-contains', uid)));
+    const L = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.updated - a.updated).slice(0, 8);
+    if (!L.length || !document.getElementById('p-duels')) return;
+    el.innerHTML = `<h3 class="grp" style="margin-top:18px">Mes défis</h3>` + L.map(D => { const o = D.players.find(u => u !== uid), me = D.res && D.res[uid], ot = o && D.res && D.res[o];
+      const st = me && ot ? (me.pts > ot.pts ? 'Gagné' : me.pts < ot.pts ? 'Perdu' : 'Égalité') + ` ${me.pts}–${ot.pts}` : !me ? 'À toi de jouer' : 'En attente de ' + (o ? D.names[o] : 'un adversaire');
+      return `<button class="item pduel" data-d="${D.id}"><span class="st" style="font-size:20px">🧩</span><span class="t">${esc(o ? D.names[o] : 'Adversaire à venir')}<small>${st}</small></span></button>`; }).join('');
+    el.querySelectorAll('.pduel').forEach(b => b.onclick = () => pzDuelView(b.dataset.d));
+  } catch (e) {}
+}
+async function pzBoard() {
+  const body = distShell('Classement', 'Points des puzzles', pzHome), { F, db } = FB, uid = distUser.uid, wk = weekKey();
+  let tab = 'w';
+  try {
+    const s = await F.getDocs(F.collection(db, 'scores')), all = s.docs.map(d => ({ u: d.id, ...d.data() }));
+    const draw = () => {
+      const L = all.map(x => ({ ...x, v: tab === 'w' ? (x.wk === wk ? x.wpts || 0 : 0) : x.pts || 0 })).filter(x => tab === 't' || x.v > 0).sort((a, b) => b.v - a.v).slice(0, 50);
+      body.innerHTML = `<div class="seg" id="tb" style="margin-bottom:14px"><button data-v="w">Cette semaine</button><button data-v="t">Depuis le début</button></div>
+        <div class="chap">${L.length ? L.map((x, k) => `<div class="strow" style="grid-template-columns:28px minmax(0,1fr) auto${x.u === uid ? ';font-weight:700' : ''}"><span class="stn" style="text-align:left">${k < 3 ? ['🥇', '🥈', '🥉'][k] : k + 1}</span><span class="stl">${esc(x.name || '?')}${x.u === uid ? ' (toi)' : ''}<small>${x.ok || 0} puzzles réussis</small></span><span class="stp">${x.v} pts</span></div>`).join('') : '<p style="margin:0;color:var(--mute)">Personne n\'a encore marqué de points cette semaine.</p>'}</div>
+        <p class="stnote" style="margin:4px">Tous les joueurs connectés de l'appli. La semaine repart de zéro chaque lundi.</p>`;
+      document.querySelectorAll('#tb button').forEach(b => { b.classList.toggle('on', b.dataset.v === tab); b.onclick = () => { tab = b.dataset.v; draw(); }; });
+    };
+    draw();
+  } catch (e) { body.innerHTML = `<div class="chap"><p style="margin:0">Classement indisponible.</p></div>`; distErr(e); }
 }
 
 function startFree(color, fen, hist) {
