@@ -341,6 +341,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .r0{background:var(--salmon)}.r1{background:var(--teal)}.r2{background:var(--cream)}
 .mvs{display:flex;gap:10px;align-items:center;margin:18px 0 10px;font-size:15px;line-height:1.4}
 .mvs b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--teal);color:var(--dark);display:flex;align-items:center;justify-content:center;font-size:13px}
+.lgtop{display:flex;justify-content:flex-end;margin:0 0 10px}
+.lgtop .seg{width:190px}.lgtop .seg button{padding:7px 4px;font-size:13px}
 </style>
 </head>
 <body>
@@ -2439,12 +2441,17 @@ function engineModule(Chess) {
 }
 
 // ---------- explications des coups (règles + lignes du moteur) ----------
+let LANG = 'fr'; try { LANG = localStorage.getItem('echecs-lang') === 'en' ? 'en' : 'fr'; } catch (e) {}
+const tr2 = (f, e) => LANG === 'en' ? e : f;
 function explainModule(Chess) {
   const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
   const PN = { p: 'pion', n: 'cavalier', b: 'fou', r: 'tour', q: 'dame', k: 'roi' };
   const fem = t => t === 'r' || t === 'q';
-  const le = t => (fem(t) ? 'la ' : 'le ') + PN[t];
-  const poss = (t, mine) => (mine ? (fem(t) ? 'ta ' : 'ton ') : (fem(t) ? 'sa ' : 'son ')) + PN[t];
+  const PE = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+  const _ = tr2, ET = () => _(' et ', ' and ');
+  const le = t => LANG === 'en' ? 'the ' + PE[t] : (fem(t) ? 'la ' : 'le ') + PN[t];
+  const at = (t, q) => LANG === 'en' ? `the ${PE[t]} on ${q}` : `${le(t)} ${q}`;
+  const poss = (t, mine) => LANG === 'en' ? (mine ? 'your ' : 'their ') + PE[t] : (mine ? (fem(t) ? 'ta ' : 'ton ') : (fem(t) ? 'sa ' : 'son ')) + PN[t];
   const pron = t => fem(t) ? 'la' : 'le';
   const capF = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
   const other = c => c === 'w' ? 'b' : 'w';
@@ -2471,7 +2478,7 @@ function explainModule(Chess) {
     return pieces(g, other(p.color)).filter(q => q.type !== 'k' && g.attackers(q.square, p.color).includes(sq) && (VAL[q.type] > VAL[p.type] || see(g, q.square, p.color) > 0))
       .map(q => ({ ...q, A: g.attackers(q.square, p.color).length, D: g.attackers(q.square, q.color).length, more: VAL[q.type] > VAL[p.type] }));
   }
-  const tgTxt = t => `${le(t.type)} ${t.square}${t.D === 0 ? `, qui n'est pas protégé${fem(t.type) ? 'e' : ''}` : t.more ? '' : t.D === 1 ? ", qui n'a qu'un défenseur" : ` (${t.A} attaquants, ${t.D} défenseurs)`}`;
+  const tgTxt = t => LANG === 'en' ? `${at(t.type, t.square)}${t.D === 0 ? ', which is undefended' : t.more ? '' : t.D === 1 ? ', which has only one defender' : ` (${t.A} attackers, ${t.D} defenders)`}` : `${le(t.type)} ${t.square}${t.D === 0 ? `, qui n'est pas protégé${fem(t.type) ? 'e' : ''}` : t.more ? '' : t.D === 1 ? ", qui n'a qu'un défenseur" : ` (${t.A} attaquants, ${t.D} défenseurs)`}`;
   function canCastle(g, color) {
     const f = g.fen().split(' '); f[1] = color; f[3] = '-';
     let t; try { t = new Chess(f.join(' ')); } catch (e) { return {}; }
@@ -2509,66 +2516,66 @@ function explainModule(Chess) {
     const f = sq.charCodeAt(0) - 97, r = +sq[1];
     return !pieces(g, other(color)).some(p => p.type === 'p' && Math.abs(p.square.charCodeAt(0) - 97 - f) <= 1 && (color === 'w' ? +p.square[1] > r : +p.square[1] < r));
   }
-  const listT = ts => { const a = ts.map(t => `${le(t.type)} ${t.square}`); return a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a[0]; };
+  const listT = ts => { const a = ts.map(t => at(t.type, t.square)); return a.length > 1 ? a.slice(0, -1).join(', ') + ET() + a[a.length - 1] : a[0]; };
 
   // Ce que fait le coup : { text, rel } (rel = proposition pour « …, qui … »)
   function describe(fen, mv, prev) {
     const g = new Chess(fen), c = mv.color, full = +fen.split(' ')[5];
     const a = new Chess(fen); a.move({ from: mv.from, to: mv.to, promotion: mv.promotion });
-    if (a.isCheckmate()) return { text: 'Échec et mat !', rel: 'fait échec et mat' };
+    if (a.isCheckmate()) return { text: _('Échec et mat !', 'Checkmate!'), rel: _('fait échec et mat', 'is checkmate') };
     const chk = a.inCheck(), home = c === 'w' ? '2' : '7', exposed = hanging(a, mv.to);
     const hide = exposed && mv.piece !== 'p';
     const tg = hide ? [] : targets(a, mv.to), pin = hide || chk ? null : pinOf(a, mv.to), mt = chk ? null : mateThreat(a, c);
     const opc = other(c), wasAtt = g.attackers(mv.from, opc).length > 0;
     let P = null; const S = [];
-    if (mv.flags.includes('k')) P = { sent: "Petit roque : le roi se met à l'abri et la tour entre en jeu.", verb: "met le roi à l'abri par le petit roque" };
-    else if (mv.flags.includes('q')) P = { sent: "Grand roque : le roi passe à l'aile dame et la tour rejoint le centre.", verb: "met le roi à l'abri par le grand roque" };
-    else if (mv.promotion) P = { verb: `promeut le pion en ${PN[mv.promotion]}` };
-    else if (mv.flags.includes('e')) P = { verb: 'prend le pion en passant' };
-    else if (mv.captured) P = { verb: `${prev && prev.captured && prev.to === mv.to ? 'reprend' : 'prend'} ${le(mv.captured)} ${mv.to}` };
-    else if ((mv.piece === 'n' || mv.piece === 'b') && (c === 'w' ? ['b1', 'g1', 'c1', 'f1'] : ['b8', 'g8', 'c8', 'f8']).includes(mv.from) && full <= 15) P = { verb: `développe ${le(mv.piece)} en ${mv.to}` };
-    else if (hanging(g, mv.from) && !exposed) P = { verb: `met ${le(mv.piece)} à l'abri en ${mv.to}` };
-    else if (mv.piece !== 'p' && mv.piece !== 'k' && wasAtt && !a.attackers(mv.to, opc).length && !tg.length) P = { verb: `évite l'échange en allant en ${mv.to}` };
+    if (mv.flags.includes('k')) P = { sent: _("Petit roque : le roi se met à l'abri et la tour entre en jeu.", 'Kingside castling: the king gets safe and the rook joins the game.'), verb: _("met le roi à l'abri par le petit roque", 'gets the king safe by castling kingside') };
+    else if (mv.flags.includes('q')) P = { sent: _("Grand roque : le roi passe à l'aile dame et la tour rejoint le centre.", 'Queenside castling: the king goes to the queenside and the rook comes to the centre.'), verb: _("met le roi à l'abri par le grand roque", 'gets the king safe by castling queenside') };
+    else if (mv.promotion) P = { verb: _(`promeut le pion en ${PN[mv.promotion]}`, `promotes the pawn to a ${PE[mv.promotion]}`) };
+    else if (mv.flags.includes('e')) P = { verb: _('prend le pion en passant', 'captures the pawn en passant') };
+    else if (mv.captured) P = { verb: `${prev && prev.captured && prev.to === mv.to ? _('reprend', 'recaptures') : _('prend', 'takes')} ${at(mv.captured, mv.to)}` };
+    else if ((mv.piece === 'n' || mv.piece === 'b') && (c === 'w' ? ['b1', 'g1', 'c1', 'f1'] : ['b8', 'g8', 'c8', 'f8']).includes(mv.from) && full <= 15) P = { verb: _(`développe ${le(mv.piece)} en ${mv.to}`, `develops ${le(mv.piece)} to ${mv.to}`) };
+    else if (hanging(g, mv.from) && !exposed) P = { verb: _(`met ${le(mv.piece)} à l'abri en ${mv.to}`, `moves ${le(mv.piece)} to safety on ${mv.to}`) };
+    else if (mv.piece !== 'p' && mv.piece !== 'k' && wasAtt && !a.attackers(mv.to, opc).length && !tg.length) P = { verb: _(`évite l'échange en allant en ${mv.to}`, `avoids the trade by going to ${mv.to}`) };
     else if (mv.piece === 'p') {
       const two = mv.from[1] === home && Math.abs(+mv.to[1] - +mv.from[1]) === 2;
-      if (['e4', 'd4', 'e5', 'd5'].includes(mv.to) && full <= 12) P = { verb: two ? 'occupe le centre' : "gagne de l'espace au centre" };
-      else if (['c4', 'c5', 'f4', 'f5'].includes(mv.to) && full <= 10) P = { verb: 'conteste le centre' };
-      else if (['g3', 'g6', 'b3', 'b6'].includes(mv.to) && mv.from[1] === home && full <= 10) P = { verb: `prépare le fianchetto du fou en ${mv.to[0]}${c === 'w' ? '2' : '7'}` };
-      else if (!tg.length && mv.to === (c === 'w' ? 'h3' : 'h6') && full <= 14) P = { verb: `empêche les pièces adverses de venir en ${c === 'w' ? 'g4' : 'g5'}` };
-      else if (!tg.length && mv.to === (c === 'w' ? 'a3' : 'a6') && full <= 14) P = { verb: `empêche les pièces adverses de venir en ${c === 'w' ? 'b4' : 'b5'}` };
-      else if (full > 15 && passed(a, mv.to, c)) P = { verb: 'pousse le pion passé' };
+      if (['e4', 'd4', 'e5', 'd5'].includes(mv.to) && full <= 12) P = { verb: two ? _('occupe le centre', 'takes the centre') : _("gagne de l'espace au centre", 'gains space in the centre') };
+      else if (['c4', 'c5', 'f4', 'f5'].includes(mv.to) && full <= 10) P = { verb: _('conteste le centre', 'challenges the centre') };
+      else if (['g3', 'g6', 'b3', 'b6'].includes(mv.to) && mv.from[1] === home && full <= 10) P = { verb: _('prépare le fianchetto du fou en ', 'prepares to fianchetto the bishop on ') + mv.to[0] + (c === 'w' ? '2' : '7') };
+      else if (!tg.length && mv.to === (c === 'w' ? 'h3' : 'h6') && full <= 14) P = { verb: _('empêche les pièces adverses de venir en ', 'stops enemy pieces from coming to ') + (c === 'w' ? 'g4' : 'g5') };
+      else if (!tg.length && mv.to === (c === 'w' ? 'a3' : 'a6') && full <= 14) P = { verb: _('empêche les pièces adverses de venir en ', 'stops enemy pieces from coming to ') + (c === 'w' ? 'b4' : 'b5') };
+      else if (full > 15 && passed(a, mv.to, c)) P = { verb: _('pousse le pion passé', 'pushes the passed pawn') };
     }
-    else if (mv.piece === 'q' && full <= 6 && (c === 'w' ? +mv.to[1] >= 3 : +mv.to[1] <= 6)) P = { sent: "Sortie précoce de la dame : elle risque d'être chassée avec gain de temps.", verb: 'sort la dame très tôt' };
-    else if (mv.piece === 'k' && (g.getCastlingRights(c).k || g.getCastlingRights(c).q)) P = { sent: 'Le roi bouge : il perd le droit de roquer.', verb: 'déplace le roi, qui ne pourra plus roquer' };
+    else if (mv.piece === 'q' && full <= 6 && (c === 'w' ? +mv.to[1] >= 3 : +mv.to[1] <= 6)) P = { sent: _("Sortie précoce de la dame : elle risque d'être chassée avec gain de temps.", 'Early queen move: it can be chased while the opponent gains time.'), verb: _('sort la dame très tôt', 'brings the queen out very early') };
+    else if (mv.piece === 'k' && (g.getCastlingRights(c).k || g.getCastlingRights(c).q)) P = { sent: _('Le roi bouge : il perd le droit de roquer.', 'The king moves and loses the right to castle.'), verb: _('déplace le roi, qui ne pourra plus roquer', 'moves the king, which can no longer castle') };
     else if (mv.piece === 'r' && mv.from[0] !== mv.to[0]) {
       const pw = pieces(a).filter(p => p.type === 'p' && p.square[0] === mv.to[0]);
-      if (!pw.length) P = { verb: `place la tour sur la colonne ${mv.to[0]} ouverte` };
-      else if (!pw.some(p => p.color === c)) P = { verb: `place la tour sur la colonne ${mv.to[0]} semi-ouverte` };
+      if (!pw.length) P = { verb: _(`place la tour sur la colonne ${mv.to[0]} ouverte`, `puts the rook on the open ${mv.to[0]}-file`) };
+      else if (!pw.some(p => p.color === c)) P = { verb: _(`place la tour sur la colonne ${mv.to[0]} semi-ouverte`, `puts the rook on the half-open ${mv.to[0]}-file`) };
     }
-    if (chk) S.push(tg.length ? `donne échec tout en attaquant ${tg.map(tgTxt).join(' et ')} (fourchette)` : 'donne échec');
-    else if (mt) S.push(`menace mat en ${mt.to} (${mt.san})`);
-    else if (tg.length >= 2) S.push(`attaque à la fois ${tg.map(t => `${le(t.type)} ${t.square}`).join(' et ')} (fourchette)`);
-    else if (tg.length === 1) S.push(`attaque ${tgTxt(tg[0])}`);
-    if (pin) S.push(`cloue ${le(pin.pinned.type)} ${pin.pinned.square} sur ${pin.behind.type === 'k' ? 'le roi' : le(pin.behind.type)}`);
+    if (chk) S.push(tg.length ? _('donne échec tout en attaquant ', 'gives check while attacking ') + tg.map(tgTxt).join(ET()) + _(' (fourchette)', ' (fork)') : _('donne échec', 'gives check'));
+    else if (mt) S.push(_(`menace mat en ${mt.to} (${mt.san})`, `threatens mate on ${mt.to} (${mt.san})`));
+    else if (tg.length >= 2) S.push(_('attaque à la fois ', 'attacks both ') + tg.map(t => at(t.type, t.square)).join(ET()) + _(' (fourchette)', ' (fork)'));
+    else if (tg.length === 1) S.push(_('attaque ', 'attacks ') + tgTxt(tg[0]));
+    if (pin) S.push(_('cloue ', 'pins ') + at(pin.pinned.type, pin.pinned.square) + _(' sur ', ' to ') + le(pin.behind.type));
     if (S.length < 2 && !mv.captured) {
       const saved = pieces(g, c).filter(p => p.square !== mv.from && hanging(g, p.square) && a.get(p.square) && !hanging(a, p.square));
-      if (saved.length) S.push(`protège ${le(saved[0].type)} ${saved[0].square}`);
+      if (saved.length) S.push(_('protège ', 'protects ') + at(saved[0].type, saved[0].square));
       else {
         const sup = pieces(a, c).filter(p => p.square !== mv.to && p.type !== 'k' && a.attackers(p.square, opc).length && a.attackers(p.square, c).includes(mv.to) && !g.attackers(p.square, c).includes(mv.from));
-        if (sup.length) S.push(`soutient ${le(sup[0].type)} ${sup[0].square}`);
+        if (sup.length) S.push(_('soutient ', 'supports ') + at(sup[0].type, sup[0].square));
       }
     }
     if (S.length < 2 && mv.piece === 'p' && !mv.captured && full <= 15) {
       const reach = (b, sq) => { let n = 0; for (let f = 0; f < 8; f++) for (let r = 1; r <= 8; r++) { const t = String.fromCharCode(97 + f) + r; if (t !== sq && b.attackers(t, c).includes(sq)) n++; } return n; };
       const fr = pieces(a, c).filter(p => p.type === 'b' && reach(a, p.square) - reach(g, p.square) >= 2);
-      if (fr.length) S.push(`ouvre la diagonale du fou ${fr[0].square}`);
+      if (fr.length) S.push(_(`ouvre la diagonale du fou ${fr[0].square}`, `opens the diagonal of the bishop on ${fr[0].square}`));
     }
     if (S.length < 2 && mv.piece !== 'k' && !mv.flags.includes('k') && !mv.flags.includes('q') && full <= 20) {
       const was = canCastle(g, c), now = canCastle(a, c);
-      if (now.k && !was.k) S.push('prépare le petit roque'); else if (now.q && !was.q) S.push('prépare le grand roque');
+      if (now.k && !was.k) S.push(_('prépare le petit roque', 'prepares kingside castling')); else if (now.q && !was.q) S.push(_('prépare le grand roque', 'prepares queenside castling'));
     }
-    if (!P && !S.length) P = { verb: `${mv.piece === 'p' ? 'avance le pion en' : 'joue ' + le(mv.piece) + ' en'} ${mv.to}` };
-    const join = a => a.length > 1 ? a.slice(0, -1).join(', ') + (a[a.length - 2].includes(', qui') ? ',' : '') + ' et ' + a[a.length - 1] : a[0];
+    if (!P && !S.length) P = { verb: `${mv.piece === 'p' ? _('avance le pion en', 'advances the pawn to') : _('joue ' + le(mv.piece) + ' en', 'moves ' + le(mv.piece) + ' to')} ${mv.to}` };
+    const join = a => a.length > 1 ? a.slice(0, -1).join(', ') + (/, (qui|which)/.test(a[a.length - 2]) ? ',' : '') + ET() + a[a.length - 1] : a[0];
     const text = P && P.sent ? P.sent + (S.length ? ' ' + capF(join(S)) + '.' : '') : capF(join([P && P.verb, ...S].filter(Boolean))) + '.';
     return { text, rel: join([P && P.verb, ...S].filter(Boolean).slice(0, 2)) };
   }
@@ -2588,13 +2595,13 @@ function explainModule(Chess) {
     return { mv, k, gain: sg * (end - mats[0]), cap: mv.slice(0, k).find((m, j) => j % 2 === 0 && m.captured) };
   }
   function gainName(gain, cm) {
-    if (cm && Math.abs(gain - VAL[cm.captured]) < 1) return `${le(cm.captured)} ${cm.to}`;
-    if (cm && cm.captured === 'r' && gain >= 1.5 && gain < 3) return 'la qualité';
-    if (gain >= 8) return 'beaucoup de matériel';
-    if (gain >= 5) return "l'équivalent d'une tour";
-    if (gain >= 3) return 'une pièce';
-    if (gain >= 2) return 'deux pions';
-    return 'un pion';
+    if (cm && Math.abs(gain - VAL[cm.captured]) < 1) return at(cm.captured, cm.to);
+    if (cm && cm.captured === 'r' && gain >= 1.5 && gain < 3) return _('la qualité', 'the exchange');
+    if (gain >= 8) return _('beaucoup de matériel', 'a lot of material');
+    if (gain >= 5) return _("l'équivalent d'une tour", 'the equivalent of a rook');
+    if (gain >= 3) return _('une pièce', 'a piece');
+    if (gain >= 2) return _('deux pions', 'two pawns');
+    return _('un pion', 'a pawn');
   }
   function forkOf(fen, m) {
     const a = new Chess(fen); a.move({ from: m.from, to: m.to, promotion: m.promotion });
@@ -2609,7 +2616,7 @@ function explainModule(Chess) {
     const line = pv && pv.length ? pv : [best], arrow = toMove(best);
     if (ev && ev.mate > 0) {
       const L = playLine(fen, line, 2 * ev.mate - 1), txt = lineTxt(fen, L.mv.map(m => m.san));
-      return { arrow, text: isMe ? `Ce coup permet un mat en ${ev.mate} : ${txt}.` : `Ce coup te permet de mater en ${ev.mate} : ${txt} !` };
+      return { arrow, text: isMe ? _(`Ce coup permet un mat en ${ev.mate} : ${txt}.`, `This move allows mate in ${ev.mate}: ${txt}.`) : _(`Ce coup te permet de mater en ${ev.mate} : ${txt} !`, `This move lets you mate in ${ev.mate}: ${txt}!`) };
     }
     const L = playLine(fen, line), first = L.mv[0];
     if (!first) return null;
@@ -2619,15 +2626,20 @@ function explainModule(Chess) {
     const txt = lineTxt(fen, L.mv.slice(0, Math.max(1, L.k)).map(m => m.san)), cm = L.cap, one = lineTxt(fen, [first.san]);
     if (first.captured && cm === first && Math.abs(net - VAL[first.captured]) <= 1) {
       const t = first.captured, moved = played && first.to === played.to;
+      if (LANG === 'en') {
+        const who = moved ? `${capF(poss(t, isMe))} on ${first.to} is hanging` : `This move leaves ${poss(t, isMe)} on ${first.to} hanging`;
+        return { arrow, text: isMe ? `${who}: ${one} wins it.` : `${who}: you can take it with ${one}.` };
+      }
       if (isMe) return { arrow, text: moved ? `${capF(poss(t, true))} ${first.to} est en prise : ${one} ${pron(t)} gagne.` : `Ce coup laisse ${poss(t, true)} ${first.to} en prise : ${one} ${pron(t)} gagne.` };
       return { arrow, text: moved ? `${capF(poss(t, false))} ${first.to} est en prise : tu peux ${pron(t)} prendre avec ${one}.` : `Ce coup laisse ${poss(t, false)} ${first.to} en prise : tu peux ${pron(t)} prendre avec ${one}.` };
     }
     const fk = forkOf(fen, first), what = gainName(net, cm);
     if (fk) {
-      const tl = fk.tg.map(t => `${poss(t.type, isMe)} ${t.square}`), tls = tl.length > 1 ? tl.slice(0, -1).join(', ') + ' et ' + tl[tl.length - 1] : tl[0];
+      const tl = fk.tg.map(t => `${poss(t.type, isMe)} ${_('', 'on ')}${t.square}`), tls = tl.length > 1 ? tl.slice(0, -1).join(', ') + ET() + tl[tl.length - 1] : tl[0];
+      if (LANG === 'en') return { arrow, text: isMe ? `${capF(opp)} replies ${first.san}, ${fk.check ? 'a check that forks your king and ' : 'forking '}${tls}, and wins ${what} (${txt}).` : `You can play ${first.san}, ${fk.check ? 'a check that forks their king and ' : 'forking '}${tls}, and win ${what} (${txt}).` };
       return { arrow, text: isMe ? `${capF(opp)} répond ${first.san} : ${fk.check ? 'échec et ' : ''}fourchette sur ${fk.check ? 'ton roi et ' : ''}${tls}. Il gagne ${what} (${txt}).` : `Tu peux jouer ${first.san} : ${fk.check ? 'échec et ' : ''}fourchette sur ${fk.check ? 'son roi et ' : ''}${tls}, et tu gagnes ${what} (${txt}).` };
     }
-    return { arrow, text: isMe ? `Après ce coup, ${opp} gagne ${what} : ${txt}.` : `Tu peux maintenant gagner ${what} : ${txt}.` };
+    return { arrow, text: isMe ? _(`Après ce coup, ${opp} gagne ${what} : ${txt}.`, `After this move, ${opp} wins ${what}: ${txt}.`) : _(`Tu peux maintenant gagner ${what} : ${txt}.`, `You can now win ${what}: ${txt}.`) };
   }
   // Ce qu'il fallait jouer (fen = position avant le coup)
   function missed(fen, best, pv, ev, isMe, opp, swing) {
@@ -2636,16 +2648,17 @@ function explainModule(Chess) {
     if (!bm) return null;
     if (ev && ev.mate > 0) {
       const L = playLine(fen, line, 2 * ev.mate - 1), txt = lineTxt(fen, L.mv.map(m => m.san));
-      return isMe ? `Tu avais un mat en ${ev.mate} : ${txt}.` : `${capF(opp)} avait un mat en ${ev.mate} : ${txt}.`;
+      return isMe ? _(`Tu avais un mat en ${ev.mate} : ${txt}.`, `You had mate in ${ev.mate}: ${txt}.`) : _(`${capF(opp)} avait un mat en ${ev.mate} : ${txt}.`, `${capF(opp)} had mate in ${ev.mate}: ${txt}.`);
     }
     const L = playLine(fen, line);
     if (L.gain >= 1 && line.length >= 2 && (swing == null || swing >= 70 * L.gain)) {
       const fk = forkOf(fen, bm), txt = lineTxt(fen, L.mv.slice(0, L.k).map(m => m.san)), what = gainName(L.gain, L.cap);
+      if (LANG === 'en') return isMe ? `You should have played ${bm.san}${fk ? `, a fork of ${listT(fk.tg)}${fk.check ? ' with check' : ''},` : ''} winning ${what} (${txt}).` : `${capF(opp)} could have won ${what} with ${bm.san} (${txt}).`;
       const how = fk ? `, une fourchette sur ${listT(fk.tg)}${fk.check ? ' avec échec' : ''},` : ',';
       return isMe ? `Il fallait jouer ${bm.san}${how} qui gagnait ${what} (${txt}).` : `${capF(opp)} pouvait gagner ${what} avec ${bm.san} (${txt}).`;
     }
-    const d = describe(fen, bm, null), rl = d.rel ? ', qui ' + d.rel : '';
-    return isMe ? `Le meilleur coup était ${bm.san}${rl}.` : `${capF(opp)} aurait dû jouer ${bm.san}${rl}.`;
+    const d = describe(fen, bm, null), rl = d.rel ? _(', qui ', ', which ') + d.rel : '';
+    return isMe ? _(`Le meilleur coup était ${bm.san}${rl}.`, `The best move was ${bm.san}${rl}.`) : _(`${capF(opp)} aurait dû jouer ${bm.san}${rl}.`, `${capF(opp)} should have played ${bm.san}${rl}.`);
   }
   // meilleure réponse, sans gain matériel identifié
   function reply(fen, best, prev) {
@@ -3683,6 +3696,905 @@ Object.assign(PN, {
 <script>
 const Chess = chessModule();
 const XP = explainModule(Chess);
+// En anglais, les commentaires des lignes d'ouverture sont écrits par le moteur d'explications (à la demande, ligne par ligne)
+for (const L of Object.values(LINES)) {
+  if (L.goal || !L.moves) continue;
+  L.notesFr = L.notes || {}; let en = null;
+  Object.defineProperty(L, 'notes', { get() {
+    if (LANG !== 'en') return L.notesFr;
+    if (en) return en; en = {};
+    const g = new Chess(L.fen || undefined); let prev = null;
+    L.moves.split(' ').filter(Boolean).forEach((m, k) => {
+      const fen = g.fen(), f = fen.split(' '); let mv = null; try { mv = g.move(m); } catch (e) {} if (!mv) return;
+      en[k + 1] = `${f[5]}${f[1] === 'w' ? '.' : '...'}${mv.san}: ${XP.describe(fen, mv, prev).text}`; prev = mv;
+    });
+    return en;
+  } });
+}
+const EN_UI = {
+"Lu": "Mo",
+"Ma": "Tu",
+"Me": "We",
+"Je": "Th",
+"Ve": "Fr",
+"Sa": "Sa",
+"Di": "Su",
+"Lance ta série": "Start your streak",
+"Nouvelle série commencée": "New streak started",
+"À distance": "Online",
+"Défie un ami": "Challenge a friend",
+"Contre l'ordi": "Vs computer",
+"À deux": "Two players",
+"Même écran": "Same screen",
+"1000 à 2200": "1000 to 2200",
+"Se connecter avec Google": "Sign in with Google",
+"Compte Google connecté": "Google account connected",
+"Tout avoir dans une seule appli": "Everything in one app",
+"Récupérer ma progression": "Import my progress",
+"Nouveau": "New",
+"Révision": "Review",
+"Piège": "Trap",
+"PIÈGE": "TRAP",
+"RISQUÉ": "RISKY",
+"Pratique": "Practice",
+"Détails": "Details",
+"Favori": "Favourite",
+"Autre ligne": "Another line",
+"Parcours": "Courses",
+"Progression": "Progress",
+"Accueil": "Home",
+"Retour": "Back",
+"Exercice de finale": "Endgame exercise",
+"à réviser aujourd'hui": "to review today",
+"révision": "review",
+"erreur à corriger": "mistake to fix",
+"erreurs à corriger": "mistakes to fix",
+"Choisir": "Choose",
+"Concentre-toi sur un répertoire": "Focus on one repertoire",
+"Tout apprendre en même temps disperse ton travail. Choisis une ouverture avec les Blancs et une réponse à 1.e4 et à 1.d4 avec les Noirs (par exemple le répertoire de GothamChess) : l'appli te les proposera en priorité.": "Learning everything at once spreads you too thin. Choose one opening as White and an answer to 1.e4 and 1.d4 as Black (for example the GothamChess repertoire): the app will show you those first.",
+"Choisir mon répertoire": "Choose my repertoire",
+"Les bases": "The basics",
+"Notation et échiquier": "Notation and board",
+"Lire et écrire les coups : Cf5, exd5, O-O…": "Reading and writing moves: Nf5, exd5, O-O… (in French)",
+"La leçon : comment on note les coups": "Lesson: how moves are written",
+"Les cases, les lettres des pièces et les symboles": "Squares, piece letters and symbols",
+"Trouve la case": "Find the square",
+"30 secondes : touche la case annoncée": "30 seconds: tap the named square",
+"Nomme la case": "Name the square",
+"30 secondes : donne le nom de la case qui s'allume": "30 seconds: name the highlighted square",
+"Couleur des cases": "Square colours",
+"30 secondes : blanche ou noire, sans la voir": "30 seconds: light or dark, without looking",
+"Lis le coup": "Read the move",
+"10 coups écrits : joue-les sur l'échiquier": "10 written moves: play them on the board",
+"Écris le coup": "Write the move",
+"10 coups montrés : choisis la bonne notation": "10 moves shown: pick the right notation",
+"Ouvertures avec les Blancs": "Openings as White",
+"Ouvertures avec les Noirs": "Openings as Black",
+"avec les Blancs": "as White",
+"avec les Noirs": "as Black",
+"Avec les Blancs": "As White",
+"Avec les Noirs": "As Black",
+"Termine la ligne précédente": "Finish the previous line",
+"Entraînement mélangé": "Mixed training",
+"L'adversaire varie ses coups : reconnais la ligne et réponds": "The opponent varies: recognise the line and answer",
+"Test du chapitre": "Chapter test",
+"Contre la Ponziani": "Against the Ponziani",
+"Sicilienne": "Sicilian",
+"Contre la Sicilienne": "Against the Sicilian",
+"Système de Londres": "London System",
+"Gambit Viennois": "Vienna Gambit",
+"1.e4 contre tout": "1.e4 against everything",
+"Contre Pirc, Moderne, Philidor & Scandinave": "Against Pirc, Modern, Philidor & Scandinavian",
+"Gambit Dame": "Queen's Gambit",
+"Espagnole, Italienne & Écossaise": "Ruy Lopez, Italian & Scotch",
+"Italienne, Espagnole, Écossaise": "Italian, Ruy Lopez, Scotch",
+"Gambits avec les Blancs": "Gambits as White",
+"Gambits avec les Noirs": "Gambits as Black",
+"Gambit du Roi, Danois": "King's Gambit, Danish",
+"1.e4 e5 avec les Noirs": "1.e4 e5 as Black",
+"Française": "French Defence",
+"Scandinave": "Scandinavian",
+"Gambit Dame refusé & Londres": "Queen's Gambit Declined & London",
+"Pirc & Est-Indienne": "Pirc & King's Indian",
+"Hollandaise": "Dutch Defence",
+"Owen, défense anglaise & Anglaise": "Owen, English Defence & English",
+"Finales et mats": "Endgames and mates",
+"Mats de base": "Basic mates",
+"Finales": "Endgames",
+"Mats tactiques": "Tactical mates",
+"Combinaisons": "Combinations",
+"Finales de pions et de tours": "Pawn and rook endgames",
+"Technique": "Technique",
+"Ligne principale 5...Nb8": "Main line 5...Nb8",
+"Variante 5...Ne7": "5...Ne7 variation",
+"La ligne critique 5...Bc5 !": "The critical line 5...Bc5!",
+"Le roi baladeur": "The wandering king",
+"La dame en a4": "The queen on a4",
+"La punition de 5.dxe5": "Punishing 5.dxe5",
+"Najdorf, attaque anglaise": "Najdorf, English Attack",
+"Dragon, attaque yougoslave": "Dragon, Yugoslav Attack",
+"Contre l'Alapin 2.c3": "Against the Alapin 2.c3",
+"Gambit Smith-Morra accepté": "Smith-Morra Gambit Accepted",
+"Contre la Rossolimo 3.Bb5": "Against the Rossolimo 3.Bb5",
+"Le piège sibérien": "The Siberian Trap",
+"Le fou sacrifié en f7": "The bishop sacrifice on f7",
+"Londres contre 1...d5": "London against 1...d5",
+"Londres contre ...Bd6": "London against ...Bd6",
+"Londres contre ...c5 et ...Qb6": "London against ...c5 and ...Qb6",
+"Londres : l'échange des dames": "London: the queen trade",
+"Le gambit Englund": "The Englund Gambit",
+"Gambit Viennois accepté": "Vienna Gambit Accepted",
+"Le cavalier perdu": "The lost knight",
+"Gambit Viennois refusé 3...d5": "Vienna Gambit Declined 3...d5",
+"La dame gourmande": "The greedy queen",
+"Alapin contre 2...Nc6": "Alapin against 2...Nc6",
+"Alapin contre 2...d6": "Alapin against 2...d6",
+"Française d'avance, 6...cxd4": "French Advance, 6...cxd4",
+"Française d'avance, 6...c4": "French Advance, 6...c4",
+"Caro-Kann d'avance": "Caro-Kann Advance",
+"Gambit Dame accepté": "Queen's Gambit Accepted",
+"Gambit Dame refusé, l'Orthodoxe": "Queen's Gambit Declined, Orthodox",
+"Espagnole fermée": "Closed Ruy Lopez",
+"Italienne lente": "Slow Italian",
+"Écossaise, 4...Bc5": "Scotch, 4...Bc5",
+"Taimanov, attaque anglaise": "Taimanov, English Attack",
+"Kan, système Maroczy": "Kan, Maroczy Bind",
+"Scheveningen, attaque Keres": "Scheveningen, Keres Attack",
+"Gambit du Roi, Kieseritzky": "King's Gambit, Kieseritzky",
+"Gambit du Roi, défense moderne": "King's Gambit, Modern Defence",
+"Gambit Danois": "Danish Gambit",
+"La partie Immortelle (1851)": "The Immortal Game (1851)",
+"Contre l'Italienne 4.c3": "Against the Italian 4.c3",
+"Deux Cavaliers, 4.Ng5": "Two Knights, 4.Ng5",
+"Contre l'Écossaise": "Against the Scotch",
+"Contre le coup du berger": "Against the Scholar's Mate",
+"Contre l'Espagnole 4.Bxc6": "Against the Ruy Lopez 4.Bxc6",
+"Caro-Kann classique": "Caro-Kann Classical",
+"Caro-Kann avance, 4.c3": "Caro-Kann Advance, 4.c3",
+"Caro-Kann avance, 4.dxc5 Nf3": "Caro-Kann Advance, 4.dxc5 Nf3",
+"Caro-Kann avance, 4.dxc5 e6": "Caro-Kann Advance, 4.dxc5 e6",
+"Caro-Kann d'échange": "Caro-Kann Exchange",
+"Française 3.Nc3, Steinitz": "French 3.Nc3, Steinitz",
+"Française d'échange": "French Exchange",
+"Scandinave 3...Qa5": "Scandinavian 3...Qa5",
+"Gambit Dame refusé, 5.Bf4": "Queen's Gambit Declined, 5.Bf4",
+"Gambit Dame refusé, Tartakower": "Queen's Gambit Declined, Tartakower",
+"Pirc classique": "Pirc Classical",
+"Pirc contre 4.Bc4": "Pirc against 4.Bc4",
+"Pirc, attaque autrichienne": "Pirc, Austrian Attack",
+"Pirc, attaque 150": "Pirc, 150 Attack",
+"Est-Indienne, 7.d5": "King's Indian, 7.d5",
+"Est-Indienne, l'échange des dames": "King's Indian, the queen trade",
+"Est-Indienne contre 1.c4": "King's Indian against 1.c4",
+"Est-Indienne contre 1.Nf3": "King's Indian against 1.Nf3",
+"Hollandaise Leningrad, 3.g3": "Dutch Leningrad, 3.g3",
+"Hollandaise 3.Nc3 Bb4": "Dutch 3.Nc3 Bb4",
+"Hollandaise contre le Londres": "Dutch against the London",
+"Hollandaise contre 1.c4": "Dutch against 1.c4",
+"Hollandaise contre 1.Nf3": "Dutch against 1.Nf3",
+"Défense Owen contre 1.e4": "Owen's Defence against 1.e4",
+"Défense anglaise contre 1.d4": "English Defence against 1.d4",
+"Schéma e6/b6 contre 1.Nf3": "e6/b6 setup against 1.Nf3",
+"Anglaise symétrique 1...c5": "Symmetrical English 1...c5",
+"Blackburne-Shilling : le mat": "Blackburne-Shilling: the mate",
+"Englund : le mat en c1": "Englund: the mate on c1",
+"Englund : la tour a1": "Englund: the rook on a1",
+"Contre-gambit Albin : piège de Lasker": "Albin Countergambit: Lasker Trap",
+"Contre-gambit Albin : la dame tombe": "Albin Countergambit: the queen falls",
+"Le mat de l'escalier (deux tours)": "The ladder mate (two rooks)",
+"Le mat de l'escalier (dame et tour)": "The ladder mate (queen and rook)",
+"Roi et dame contre roi": "King and queen vs king",
+"Roi et tour contre roi": "King and rook vs king",
+"Mater sans faire pat": "Mate without stalemate",
+"Le mat arabe": "The Arabian Mate",
+"Le mat du couloir": "The back-rank mate",
+"Le mat à l'étouffée": "The smothered mate",
+"La règle du carré": "The rule of the square",
+"L'opposition": "The opposition",
+"Le pion passé éloigné": "The outside passed pawn",
+"La position de Lucena": "The Lucena position",
+"La défense Philidor": "The Philidor defence",
+"Deux Cavaliers contre la Française, 3...Nf6": "Two Knights vs the French, 3...Nf6",
+"Deux Cavaliers contre la Française, 3...dxe4": "Two Knights vs the French, 3...dxe4",
+"Deux Cavaliers contre la Française, 3...d4": "Two Knights vs the French, 3...d4",
+"Contre la Philidor": "Against the Philidor",
+"Contre la Moderne 1...g6": "Against the Modern 1...g6",
+"L'opposition en défense": "The opposition in defence",
+"La percée de pions": "The pawn breakthrough",
+"Le fou de la mauvaise couleur": "The wrong-coloured bishop",
+"Le mat des deux fous (défi)": "The two-bishop mate (challenge)",
+"Dame contre pion en 7e (défi)": "Queen vs pawn on the 7th (challenge)",
+"Les Blancs chassent le cavalier avec d5, récupèrent le pion et gardent un jeu plus agréable.": "White kicks the knight with d5, wins the pawn back and keeps the nicer game.",
+"Le cavalier noir file en g6 ; les Blancs l'échangent et abîment la structure noire.": "The black knight heads to g6; White trades it and damages Black's structure.",
+"Contre 3…d5, la dame en a4 cloue le cavalier et met la pression sur e5.": "Against 3…d5, the queen on a4 pins the knight and puts pressure on e5.",
+"Les Noirs sacrifient un pion pour l'activité ; les Blancs le gardent.": "Black sacrifices a pawn for activity; White keeps it.",
+"Les Noirs prennent en d4 ; e5 chasse le cavalier et les Blancs bâtissent un grand centre.": "Black takes on d4; e5 kicks the knight and White builds a big centre.",
+"La réponse la plus tranchante : les Noirs donnent un cavalier pour attaquer le roi blanc.": "The sharpest answer: Black gives up a knight to attack the white king.",
+"Les Noirs jouent la ligne critique 5...Bc5, mais reprennent mal au 7e coup. Trouve le coup qui les punit !": "Black plays the critical line 5...Bc5 but recaptures badly on move 7. Find the move that punishes it!",
+"Contre 3...d5 4.Qa4, les Noirs prennent en e4. Profite du clouage sur c6.": "Against 3...d5 4.Qa4, Black takes on e4. Use the pin on c6.",
+"Les Blancs reprennent 5.dxe5 au lieu de 5.d5. Montre-leur que f2 est faible !": "White recaptures with 5.dxe5 instead of 5.d5. Show them that f2 is weak!",
+"L'arme de Fischer et Kasparov face à l'attaque anglaise et ses roques opposés.": "The weapon of Fischer and Kasparov against the English Attack and opposite-side castling.",
+"Le fou g7 crache le feu sur la grande diagonale : course à l'attaque des deux côtés.": "The g7 bishop breathes fire down the long diagonal: both sides race to attack.",
+"Les Noirs acceptent un trou en d5 contre un jeu dynamique et la paire de fous.": "Black accepts a hole on d5 in return for dynamic play and the bishop pair.",
+"Contre 2.c3, on attaque e4 tout de suite et on égalise confortablement.": "Against 2.c3, attack e4 at once and equalise comfortably.",
+"Les Noirs prennent le pion du gambit et verrouillent le centre pour le garder.": "Black takes the gambit pawn and locks the centre to keep it.",
+"Les Blancs doublent les pions noirs ; la paire de fous compense largement.": "White doubles Black's pawns; the bishop pair makes up for it.",
+"Contre le Smith-Morra, un piège célèbre pour mater rapidement. Joue les Noirs et vise h2 !": "A famous trap for a quick mate against the Smith-Morra. Play Black and aim at h2!",
+"Smith-Morra : les Noirs jouent un coup naturel mais imprécis. Gagne la dame noire !": "Smith-Morra: Black plays a natural but inaccurate move. Win the black queen!",
+"Pyramide c3-d4-e3, fous en f4 et d3 : un plan simple à jouer contre presque tout.": "The c3-d4-e3 pyramid with bishops on f4 and d3: a simple plan against almost everything.",
+"Quand les Noirs veulent échanger ton fou, recule-le en g3 et profite de la colonne h.": "When Black wants to trade your bishop, drop it back to g3 and use the h-file.",
+"Contre ...c5 et ...Qb6, on oppose les dames et on garde une position solide.": "Against ...c5 and ...Qb6, offer the queen trade and keep a solid position.",
+"Les dames s'échangent tôt : bien reprendre donne une finale agréable aux Blancs.": "Queens come off early: recapturing correctly gives White a pleasant endgame.",
+"Un gambit plein de pièges : évite le piège ...Bb4 et chasse la dame noire.": "A gambit full of traps: avoid the ...Bb4 trick and chase the black queen.",
+"On donne le pion f4, on chasse le cavalier, puis on récupère tout avec un grand centre.": "Give the f4 pawn, kick the knight, then win everything back with a big centre.",
+"Gambit Viennois accepté : après 4.e5, les Noirs placent mal leur cavalier. Punis-les !": "Vienna Gambit Accepted: after 4.e5 Black misplaces the knight. Punish it!",
+"La réponse la plus solide des Noirs : ...d5, et une position équilibrée avec la colonne f ouverte.": "Black's most solid answer: ...d5, with a balanced position and an open f-file.",
+"Les Noirs copient tes coups ; Qg4 attaque g7 et te donne l'initiative.": "Black copies your moves; Qg4 attacks g7 and gives you the initiative.",
+"La dame noire prend f2 avec échec, mais se retrouve traquée.": "The black queen takes f2 with check but ends up hunted.",
+"Variante Copycat : la dame noire veut prendre f2. Montre-lui que c'est une erreur !": "Copycat variation: the black queen wants to take f2. Show that it is a mistake!",
+"Contre 2...Nc6, on frappe avec d4 et on gagne du temps sur la dame noire.": "Against 2...Nc6, strike with d4 and gain time on the black queen.",
+"Contre 2...d6, l'Alapin t'offre le grand centre e4-d4.": "Against 2...d6, the Alapin gives you the big e4-d4 centre.",
+"Espace à l'aile dame avec a3-b4 et un centre bien soutenu.": "Queenside space with a3-b4 and a well-supported centre.",
+"Le centre se ferme : ton jeu se trouve à l'aile roi.": "The centre closes: your play is on the kingside.",
+"La variante Short : développement simple, puis c4 pour ouvrir le jeu.": "The Short variation: simple development, then c4 to open the game.",
+"Les Noirs prennent c4 ; on récupère le pion avec le fou et on développe vite.": "Black takes c4; win the pawn back with the bishop and develop quickly.",
+"Le plan classique : Bg5, Rc1 et pression sur l'aile dame.": "The classical plan: Bg5, Rc1 and queenside pressure.",
+"La Ruy Lopez : pression sur e5 et plan c3-d4 lent mais puissant.": "The Ruy Lopez: pressure on e5 and the slow but powerful c3-d4 plan.",
+"Le Giuoco Pianissimo : c3-d3, manœuvre Nbd2-f1-g3 et jeu patient.": "The Giuoco Pianissimo: c3-d3, the Nbd2-f1-g3 manoeuvre and patient play.",
+"On ouvre le centre dès le 3e coup ; contre 4...Bc5, on échange et on chasse le fou.": "Open the centre on move 3; against 4...Bc5, trade and chase the bishop.",
+"Contre ...e6 et ...Nc6, roque opposé et poussée des pions de l'aile roi.": "Against ...e6 and ...Nc6, castle opposite and push the kingside pawns.",
+"Contre la Kan, Bd3 puis c4 : l'étau Maroczy étouffe le jeu noir.": "Against the Kan, Bd3 then c4: the Maroczy Bind smothers Black's play.",
+"Contre ...d6 et ...e6, g4 ! tout de suite : l'attaque Keres.": "Against ...d6 and ...e6, play g4! at once: the Keres Attack.",
+"Le gambit romantique : on donne f4 pour ouvrir la colonne f et attaquer. Risqué mais redoutable.": "The romantic gambit: give f4 to open the f-file and attack. Risky but dangerous.",
+"Contre la réponse moderne 3...d5, on joue vite Bb5+ et on vise les cases centrales.": "Against the modern 3...d5, play a quick Bb5+ and aim for the central squares.",
+"Deux pions sacrifiés pour deux fous foudroyants sur f7 et g7.": "Two pawns sacrificed for two powerful bishops aimed at f7 and g7.",
+"Anderssen contre Kieseritzky, Londres 1851 : la plus célèbre partie de gambit, conclue par un sacrifice de dame.": "Anderssen vs Kieseritzky, London 1851: the most famous gambit game, finished with a queen sacrifice.",
+"Contre c3-d4, la riposte ...d5 ! installe un cavalier en e4.": "Against c3-d4, the ...d5! counter plants a knight on e4.",
+"Contre l'attaque de f7, on rend un pion pour une grosse avance de développement.": "Against the attack on f7, give a pawn back for a big lead in development.",
+"Contre l'Écossaise, 4...Nf6 et la variante Mieses : les Noirs clouent c4.": "Against the Scotch, 4...Nf6 and the Mieses variation: Black pins c4.",
+"Quand la dame et le fou visent f7 : défends calmement, puis chasse la dame.": "When queen and bishop aim at f7: defend calmly, then chase the queen.",
+"La variante d'échange : les Noirs gardent la paire de fous en échange de pions doublés.": "The Exchange variation: Black keeps the bishop pair in return for doubled pawns.",
+"Le fou sort en f5 avant ...e6 : une structure ultra solide.": "The bishop comes out to f5 before ...e6: a rock-solid structure.",
+"Contre l'avance, la riposte ...c5 ! frappe la chaîne de pions blanche.": "Against the Advance, ...c5! hits White's pawn chain.",
+"Si les Blancs prennent en c5, on se développe vite et on récupère le pion.": "If White takes on c5, develop fast and win the pawn back.",
+"Contre 5.Be3 qui garde c5, le cavalier en f5 met la pression.": "Against 5.Be3 holding c5, the knight on f5 applies pressure.",
+"Structure symétrique : développe le fou c8 avant ...e6 et échange les fous de cases noires.": "Symmetrical structure: develop the c8 bishop before ...e6 and trade dark-squared bishops.",
+"Contre 3.Nc3, ...Nf6 puis ...c5 : on attaque le centre blanc par les côtés.": "Against 3.Nc3, ...Nf6 then ...c5: attack White's centre from the sides.",
+"Contre l'échange, rends la position déséquilibrée : grand roque et attaque.": "Against the Exchange, unbalance the position: castle queenside and attack.",
+"On prend en d5 tout de suite ; la dame s'abrite en a5 et les Noirs se développent sans faiblesse.": "Take on d5 at once; the queen settles on a5 and Black develops without weaknesses.",
+"Contre le fou en f4, la poussée ...c5 libère le jeu noir.": "Against the bishop on f4, the ...c5 push frees Black's game.",
+"Contre Bg5, ...h6 et ...b6 : le fou c8 trouve sa place en b7.": "Against Bg5, ...h6 and ...b6: the c8 bishop finds its place on b7.",
+"Fianchetto, roque, puis la poussée ...e5 au bon moment.": "Fianchetto, castle, then push ...e5 at the right moment.",
+"Le truc de la fourchette : ...Nxe4 puis ...d5 récupère la pièce.": "The fork trick: ...Nxe4 then ...d5 wins the piece back.",
+"Contre f4 et e5, les cavaliers sautent vers b6 et c6 pour attaquer le centre.": "Against f4 and e5, the knights jump to b6 and c6 to attack the centre.",
+"Contre Be3-Qd2-Bh6, on contre-attaque au centre plutôt que de roquer.": "Against Be3-Qd2-Bh6, counterattack in the centre rather than castling.",
+"Le centre se ferme : les Noirs jouent à l'aile roi avec ...Nh5 et ...f5.": "The centre closes: Black plays on the kingside with ...Nh5 and ...f5.",
+"Les Blancs échangent les dames pour éviter la bagarre : les Noirs égalisent facilement.": "White trades queens to avoid a fight: Black equalises easily.",
+"Contre l'Anglaise, le même schéma : fianchetto, roque, ...d6 et ...e5.": "Against the English, the same setup: fianchetto, castle, ...d6 and ...e5.",
+"Contre le système Réti, le même plan avec ...Nbd7 et ...e5.": "Against the Réti, the same plan with ...Nbd7 and ...e5.",
+"...f5 et ...g6 : un Est-Indien avec un pion f5 en plus pour attaquer.": "...f5 and ...g6: a King's Indian with an extra f5 pawn for the attack.",
+"Contre 3.Nc3, ...e6 et ...Bb4 : on échange le fou pour s'emparer de e4.": "Against 3.Nc3, ...e6 and ...Bb4: trade the bishop to seize e4.",
+"Contre Bf4, un schéma calme : ...e6, ...b6, ...Bb7 et le contrôle de e4.": "Against Bf4, a calm setup: ...e6, ...b6, ...Bb7 and control of e4.",
+"Contre l'Anglaise, le schéma Leningrad avec ...e5.": "Against the English, the Leningrad setup with ...e5.",
+"Contre le Réti, Leningrad avec ...Qe8 et ...a5.": "Against the Réti, the Leningrad with ...Qe8 and ...a5.",
+"...b6 et ...Bb7 : on attaque e4 de loin, avec ...e6 et ...c5.": "...b6 and ...Bb7: attack e4 from afar, with ...e6 and ...c5.",
+"Contre le grand centre, ...Bb7, ...Nc6 et ...Bb4+ : on harcèle e4 et d4.": "Against the big centre, ...Bb7, ...Nc6 and ...Bb4+: harass e4 and d4.",
+"Le fou b7 face au fou g2 : ...Ne4 simplifie et égalise.": "The b7 bishop faces the g2 bishop: ...Ne4 simplifies and equalises.",
+"On copie les coups blancs, puis ...e6 et ...Nge7 pour contrôler d5.": "Copy White's moves, then ...e6 and ...Nge7 to control d5.",
+"Le gambit Blackburne-Shilling : si les Blancs prennent e5, la dame noire sort. Mate-les !": "The Blackburne-Shilling Gambit: if White takes e5, the black queen comes out. Mate them!",
+"Les Blancs évitent le mat avec 7.Qe2. Gagne quand même du matériel !": "White avoids mate with 7.Qe2. Win material anyway!",
+"La bonne réponse blanche 4.Nxd4 : les Noirs doivent jouer vite pour compenser.": "White's correct answer 4.Nxd4: Black must play actively to compensate.",
+"Le gambit Englund côté Noirs : si les Blancs jouent naturellement, la dame mate en c1 !": "The Englund Gambit as Black: if White plays naturally, the queen mates on c1!",
+"Même piège, mais les Blancs reprennent du cavalier. Trouve le gain !": "Same trap, but White recaptures with the knight. Find the win!",
+"Le contre-gambit Albin : contre 4.e3 ?, le piège de Lasker avec une sous-promotion en cavalier !": "The Albin Countergambit: against 4.e3?, the Lasker Trap with an underpromotion to a knight!",
+"Même piège : si le roi prend en f2, la colonne d s'ouvre !": "Same trap: if the king takes on f2, the d-file opens!",
+"Une tour coupe le roi, l'autre donne échec, et on recommence. Éloigne tes tours du roi adverse !": "One rook cuts off the king, the other gives check, and repeat. Keep your rooks far from the enemy king!",
+"Les deux tours repoussent le roi rangée par rangée, comme un escalier.": "The two rooks push the king back rank by rank, like a ladder.",
+"La tour et la dame se relaient pour repousser le roi vers le bord.": "The rook and queen take turns pushing the king to the edge.",
+"Même principe que l'escalier, avec la dame pour aller plus vite.": "Same idea as the ladder, faster with the queen.",
+"Réduis la boîte avec la dame (à un saut de cavalier du roi), amène ton roi, et attention au pat !": "Shrink the box with the queen (a knight's move from the king), bring your king, and beware of stalemate!",
+"La dame enferme le roi dans une boîte de plus en plus petite, puis ton roi vient aider.": "The queen traps the king in a smaller and smaller box, then your king comes to help.",
+"La tour coupe le roi adverse ; ton roi se place face à lui (opposition) et la tour donne échec. Répète jusqu'au bord.": "The rook cuts off the enemy king; your king faces it (opposition) and the rook gives check. Repeat until the edge.",
+"Le mat de base le plus important : la tour coupe, le roi prend l'opposition.": "The most important basic mate: the rook cuts off, the king takes the opposition.",
+"Attention : Qf7 ? ressemble à un mat, mais c'est pat (nulle) !": "Careful: Qf7? looks like mate, but it is stalemate (a draw)!",
+"Le piège du pat : un roi sans coup légal et pas en échec, c'est nulle !": "The stalemate trap: a king with no legal move and not in check is a draw!",
+"Utilise la tour, protégée par le cavalier.": "Use the rook, protected by the knight.",
+"La tour et le cavalier coopèrent dans le coin : le plus ancien mat connu.": "Rook and knight work together in the corner: the oldest known mate.",
+"Le roi noir n'a pas de case de fuite : vise la 8e rangée avec tes tours doublées.": "The black king has no escape square: aim at the 8th rank with your doubled rooks.",
+"Le roi enfermé par ses propres pions meurt sur la dernière rangée.": "The king, trapped by its own pawns, is mated on the back rank.",
+"Échec de la dame, échecs du cavalier, puis sacrifie la dame en g8 !": "Queen check, knight checks, then sacrifice the queen on g8!",
+"Le legs de Philidor : sacrifice de dame et mat du cavalier contre un roi étouffé.": "Philidor's Legacy: a queen sacrifice and a knight mate against a smothered king.",
+"Ton roi est trop loin pour aider. Compte le carré du pion : un seul coup gagne (le pion peut avancer de deux cases au départ).": "Your king is too far to help. Count the pawn's square: only one move wins (the pawn can move two squares from its start).",
+"Si le roi adverse ne peut pas entrer dans le carré du pion, le pion va à dame tout seul.": "If the enemy king cannot step into the pawn's square, the pawn queens by itself.",
+"Les Noirs doivent céder la place. Garde l'opposition, déborde le roi noir et escorte ton pion.": "Black must give way. Keep the opposition, outflank the black king and escort your pawn.",
+"Les rois face à face : celui qui doit jouer cède le passage. Ici, ce sont les Noirs.": "Kings face to face: whoever must move gives way. Here, that is Black.",
+"Avance le pion g : le roi noir devra courir après, et ton roi gagnera l'aile dame.": "Push the g-pawn: the black king must chase it, and your king wins the queenside.",
+"Un pion passé loin des rois attire le roi adverse : ton roi mange tout de l'autre côté.": "A passed pawn far from the kings lures the enemy king away: yours eats everything on the other side.",
+"1. Échec pour chasser le roi noir, 2. tour en 4e rangée (Rd4), 3. sors ton roi et bloque les échecs avec la tour.": "1. Check to drive the black king away, 2. rook to the 4th rank (Rd4), 3. bring your king out and block the checks with the rook.",
+"« Construire le pont » : la tour s'interpose pour abriter ton roi des échecs.": "\"Building the bridge\": the rook steps in to shelter your king from checks.",
+"Garde ta tour sur la 6e rangée ; dès que le pion arrive en e6, descends-la tout en bas et donne des échecs par derrière.": "Keep your rook on the 6th rank; as soon as the pawn reaches e6, drop it to the bottom and give checks from behind.",
+"La défense de référence en finale de tours : tour sur la 6e rangée, puis échecs par derrière.": "The standard defence in rook endgames: rook on the 6th rank, then checks from behind.",
+"Contre la Française, 2.Nf3 et 3.Nc3 : après e5 et dxc5, les Blancs se développent vite et tiennent la case e5.": "Against the French, 2.Nf3 and 3.Nc3: after e5 and dxc5, White develops fast and holds the e5 square.",
+"Si les Noirs prennent en e4, on échange le défenseur du roi et on garde un léger avantage d'espace.": "If Black takes on e4, trade the king's defender and keep a small space advantage.",
+"Contre 3...d4, c3 puis Qa4 punissent le pion avancé.": "Against 3...d4, c3 then Qa4 punish the advanced pawn.",
+"Contre la Philidor : Bc4, Re1 et a4. Plus d'espace, sans prendre de risque.": "Against the Philidor: Bc4, Re1 and a4. More space, no risk.",
+"Contre la Moderne : le grand centre, puis l'attaque directe h4-h5.": "Against the Modern: the big centre, then the direct h4-h5 attack.",
+"Contre 2...Ne4, le fou recule en f4 et on retrouve les plans du Londres.": "Against 2...Ne4, the bishop drops to f4 and you get London plans.",
+"Contre 2...e6, 3.e4 ! s'empare du centre ; roques opposés et attaque.": "Against 2...e6, 3.e4! seizes the centre; opposite castling and attack.",
+"Contre 2...d5, on double les pions noirs et on joue sur la structure.": "Against 2...d5, double Black's pawns and play against the structure.",
+"Place toujours ton roi face au roi blanc (opposition). Si le pion avance, recule tout droit devant lui.": "Always place your king facing the white king (opposition). If the pawn advances, step straight back in front of it.",
+"La même position, mais c'est aux Blancs de jouer : en gardant l'opposition, les Noirs font nulle.": "The same position, but White to move: by keeping the opposition, Black draws.",
+"Les rois sont trop loin. Un sacrifice du pion central casse la chaîne noire.": "The kings are too far away. Sacrificing the central pawn breaks Black's chain.",
+"Trois pions contre trois : un sacrifice au bon endroit crée un pion passé imparable.": "Three pawns against three: a sacrifice in the right place creates an unstoppable passed pawn.",
+"Garde ton roi dans le coin (h8, g8, h7) et ne t'en éloigne jamais.": "Keep your king in the corner (h8, g8, h7) and never leave it.",
+"Pion de tour et fou qui ne contrôle pas la case de promotion : le roi dans le coin fait nulle.": "Rook pawn and a bishop that does not control the promotion square: the king in the corner draws.",
+"Fous côte à côte, ton roi en soutien : réduis la zone diagonale par diagonale jusqu'au coin. Attention au pat.": "Bishops side by side, king in support: shrink the zone diagonal by diagonal to the corner. Beware of stalemate.",
+"Les deux fous côte à côte forment un mur diagonal qui pousse le roi vers un coin.": "Two bishops side by side form a diagonal wall that pushes the king into a corner.",
+"Force le roi noir à se placer devant son pion (en d1), puis rapproche ton roi d'un pas. Recommence jusqu'à prendre le pion.": "Force the black king in front of its pawn (on d1), then bring your king one step closer. Repeat until you win the pawn.",
+"La technique : échecs et clouages forcent le roi devant son pion, ce qui donne un temps à ton roi pour approcher.": "The technique: checks and pins force the king in front of its pawn, giving your king a tempo to approach.",
+"La Trompowsky (2.Bg5) sort les Noirs de leur théorie dès le 2e coup : on menace de doubler leurs pions, et les plans ressemblent à ceux du Londres.": "The Trompowsky (2.Bg5) takes Black out of theory on move 2: you threaten to double their pawns, and the plans resemble the London.",
+"Avec 3.c3, les Blancs préparent d4 pour bâtir le centre idéal e4-d4. Ouverture rare, donc mal connue de l'adversaire, elle tend des pièges dès les premiers coups (5.d5, Qa4).": "With 3.c3, White prepares d4 to build the ideal e4-d4 centre. A rare opening most opponents don't know, it sets traps from the first moves (5.d5, Qa4).",
+"Les Noirs doivent réagir au centre tout de suite (...Nf6 ou ...d5) avant que c3-d4 ne s'installe. Bien jouées, les ripostes ...Nxe4 et ...Bc5 retournent la situation.": "Black must react in the centre at once (...Nf6 or ...d5) before c3-d4 is set up. Played well, the ...Nxe4 and ...Bc5 counters turn the tables.",
+"1...c5 lutte pour d4 sans copier les Blancs : la position devient déséquilibrée. Les Noirs obtiennent la colonne c semi-ouverte et une majorité de pions au centre, de quoi jouer pour gagner.": "1...c5 fights for d4 without copying White: the position becomes unbalanced. Black gets the half-open c-file and a central pawn majority, enough to play for a win.",
+"Avec Nf3 et d4, les Blancs ouvrent le jeu et prennent de l'avance de développement ; les systèmes anti-Siciliens (Alapin, Smith-Morra) évitent la théorie la plus lourde.": "With Nf3 and d4, White opens the game and gains a lead in development; the Anti-Sicilians (Alapin, Smith-Morra) avoid the heaviest theory.",
+"Un système plutôt qu'une ouverture : les mêmes coups contre presque tout (d4, Bf4, e3, c3, Nf3, Bd3). Peu de théorie, une structure solide et des plans d'attaque clairs.": "A system rather than an opening: the same moves against almost everything (d4, Bf4, e3, c3, Nf3, Bd3). Little theory, a solid structure and clear attacking plans.",
+"2.Nc3 prépare f4 tout en gardant le choix : un gambit agressif qui ouvre la colonne f et vise le roi noir, avec des pièges dès le 4e coup.": "2.Nc3 prepares f4 while keeping options open: an aggressive gambit that opens the f-file and targets the black king, with traps from move 4.",
+"Contre les défenses solides (Caro-Kann, Française, Sicilienne), les Blancs prennent de l'espace avec e5 ou c3-d4 et jouent sur leur avantage au centre.": "Against the solid defences (Caro-Kann, French, Sicilian), White takes space with e5 or c3-d4 and plays on the central advantage.",
+"2.c4 attaque d5 pour détourner ce pion du centre. Si les Noirs prennent, les Blancs récupèrent le pion avec un grand centre ; s'ils refusent, la pression dure toute la partie.": "2.c4 attacks d5 to lure that pawn from the centre. If Black takes, White wins the pawn back with a big centre; if not, the pressure lasts all game.",
+"Les trois grandes ouvertures ouvertes : attaquer le défenseur de e5 (Espagnole), viser f7 (Italienne) ou ouvrir le centre tout de suite (Écossaise). Des plans classiques à connaître absolument.": "The three great open games: attack the defender of e5 (Ruy Lopez), aim at f7 (Italian) or open the centre at once (Scotch). Classical plans every player should know.",
+"Sacrifier un pion pour l'initiative : colonnes ouvertes, fous actifs, roi adverse exposé. Objectivement risqués, mais redoutables contre un adversaire qui ne les connaît pas.": "Sacrifice a pawn for the initiative: open files, active bishops, exposed enemy king. Objectively risky, but dangerous against an unprepared opponent.",
+"1...e5 prend sa part du centre. Les Noirs se développent vite (...Nc6, ...Nf6, ...Bc5) et contre-attaquent dès que les Blancs s'avancent trop.": "1...e5 takes a share of the centre. Black develops quickly (...Nc6, ...Nf6, ...Bc5) and counterattacks as soon as White overextends.",
+"1...c6 prépare ...d5 sans enfermer le fou c8, qui sort avant ...e6. Structure très solide et peu de faiblesses : idéale pour jouer sans risque et gagner en finale.": "1...c6 prepares ...d5 without locking in the c8 bishop, which comes out before ...e6. A very solid structure with few weaknesses: ideal for playing safely and winning endgames.",
+"1...e6 et 2...d5 bâtissent une chaîne de pions solide. Les Noirs cèdent un peu d'espace mais attaquent la base du centre blanc avec ...c5 et ...f6.": "1...e6 and 2...d5 build a solid pawn chain. Black gives up some space but attacks the base of White's centre with ...c5 and ...f6.",
+"1...d5 attaque e4 tout de suite et force l'échange. La dame sort tôt, mais les Noirs se développent simplement, sans théorie lourde.": "1...d5 attacks e4 at once and forces the trade. The queen comes out early, but Black develops simply, without heavy theory.",
+"Contre 1.d4, ...d5 et ...e6 tiennent le centre de façon classique. Les Noirs se libèrent ensuite avec ...c5 ou des échanges en d5.": "Against 1.d4, ...d5 and ...e6 hold the centre in classical style. Black then breaks free with ...c5 or trades on d5.",
+"Les Noirs laissent les Blancs bâtir un grand centre, puis l'attaquent avec ...e5 ou ...c5, en s'appuyant sur le fou g7. Dynamique et plein de contre-jeu.": "Black lets White build a big centre, then attacks it with ...e5 or ...c5, backed by the g7 bishop. Dynamic and full of counterplay.",
+"1...f5 contrôle e4 et prépare une attaque à l'aile roi. Déséquilibrée et ambitieuse, elle sort l'adversaire de ses habitudes.": "1...f5 controls e4 and prepares a kingside attack. Unbalanced and ambitious, it takes opponents out of their comfort zone.",
+"Les fous en fianchetto contrôlent le centre à distance au lieu de l'occuper. Des positions souples, peu connues des adversaires.": "Fianchettoed bishops control the centre from a distance instead of occupying it. Flexible positions that opponents rarely know.",
+"Des gambits piégeux : contre un pion, les Noirs tendent des pièges qui gagnent souvent la partie en quelques coups face à un adversaire gourmand.": "Tricky gambits: for a pawn, Black sets traps that often win in a few moves against a greedy opponent.",
+"Savoir mater avec la dame ou la tour est indispensable : sans cette technique, une position gagnée peut finir en nulle (pat ou règle des 50 coups).": "Knowing how to mate with a queen or rook is essential: without it, a won position can end in a draw (stalemate or the 50-move rule).",
+"Les motifs de mat reviennent sans cesse : les reconnaître permet de trouver des combinaisons gagnantes en partie.": "Mating patterns come up all the time: recognising them lets you find winning combinations in your games.",
+"Les finales de pions et de tours sont les plus fréquentes. Quelques positions clés (opposition, Lucena, Philidor) suffisent à gagner ou sauver beaucoup de parties.": "Pawn and rook endgames are the most common. A few key positions (opposition, Lucena, Philidor) are enough to win or save many games.",
+"Pourquoi c'est important": "Why it matters",
+"L'idée de l'ouverture": "The idea of the opening",
+"Pourquoi cet exercice ?": "Why this exercise?",
+"Pourquoi cette ligne ?": "Why this line?",
+"Ouverture risquée : efficace en blitz et contre des joueurs qui ne la connaissent pas, mais un adversaire préparé obtient l'avantage. À garder comme arme surprise.": "Risky opening: effective in blitz and against players who don't know it, but a prepared opponent gets the advantage. Keep it as a surprise weapon.",
+"Partie libre": "Free play",
+"Choisis le niveau de l'ordi (Elo approximatif)": "Choose the computer's level (approximate Elo)",
+"Blancs": "White",
+"Noirs": "Black",
+"Blanc": "White",
+"Noir": "Black",
+"Jouer contre l'ordi": "Play the computer",
+"Jouer à deux sur ce téléphone": "Two players on this phone",
+"Jouer à distance": "Play online",
+"Mes parties et analyses": "My games and analysis",
+"Faire des puzzles": "Solve puzzles",
+"défis et classement": "challenges and leaderboard",
+"Mon répertoire": "My repertoire",
+"Masquer": "Hide",
+"Un répertoire solide, c'est une ouverture avec les Blancs, une réponse à 1.e4 et une réponse à 1.d4 avec les Noirs. Mieux vaut peu de lignes connues à fond que tout survoler.": "A solid repertoire is one opening as White, one answer to 1.e4 and one to 1.d4 as Black. Better to know a few lines deeply than to skim everything.",
+"D'après ses cours Chessly « E4 New York Style » et « C6 Caro-Kann ». Blancs : Viennoise et systèmes contre la Sicilienne, la Française et la Caro-Kann. Noirs : Caro-Kann contre 1.e4, défense e6/b6 contre le reste.": "Based on his Chessly courses \"E4 New York Style\" and \"C6 Caro-Kann\". White: Vienna and systems against the Sicilian, French and Caro-Kann. Black: Caro-Kann against 1.e4, e6/b6 against the rest.",
+"D'après son cours Chessly « London & Trompowsky ». Blancs : Londres et Trompowsky. Noirs : Caro-Kann et défense e6/b6.": "Based on his Chessly course \"London & Trompowsky\". White: London and Trompowsky. Black: Caro-Kann and e6/b6.",
+"Ton choix de départ": "Your original choice",
+"Blancs : Ponziani, plus les systèmes contre la Sicilienne et les autres défenses. Noirs : Sicilienne, et Gambit Dame refusé contre 1.d4.": "White: Ponziani, plus systems against the Sicilian and other defences. Black: Sicilian, and Queen's Gambit Declined against 1.d4.",
+"Ou compose le tien": "Or build your own",
+"contient des gambits risqués": "includes risky gambits",
+"Tout afficher sans répertoire": "Show everything without a repertoire",
+"Aperçu": "Overview",
+"Parties": "Games",
+"Ouvertures": "Openings",
+"Toutes": "All",
+"En ligne": "Imported",
+"Pion": "Pawn",
+"Cavalier": "Knight",
+"Fou": "Bishop",
+"Tour": "Rook",
+"Dame": "Queen",
+"Roi": "King",
+"Grand Maître": "Grandmaster",
+"rang maximum": "top rank",
+"Importer une partie jouée en ligne": "Import an online game",
+"jours de série": "day streak",
+"meilleure série": "best streak",
+"lignes apprises": "lines learned",
+"lignes maîtrisées": "lines mastered",
+"victoires contre l'ordi": "wins against the computer",
+"tests de chapitre réussis": "chapter tests passed",
+"lignes de ton répertoire": "lines in your repertoire",
+"meilleur niveau d'ordi battu": "best computer level beaten",
+"précision moyenne (5 dernières analyses)": "average accuracy (last 5 analyses)",
+"Langue · Language": "Language · Langue",
+"Moteur : chargement…": "Engine: loading…",
+"Moteur : interne (Stockfish ne peut pas se charger ici).": "Engine: built-in (Stockfish can't load here).",
+"Récupérer ma progression depuis Claude": "Import my progress from Claude",
+"Réinitialiser la progression": "Reset progress",
+"Tout effacer ?": "Erase everything?",
+"XP, série, lignes apprises et statistiques seront remis à zéro.": "XP, streak, learned lines and statistics will be reset.",
+"Oui, effacer": "Yes, erase",
+"Annuler": "Cancel",
+"ta plus longue série de victoires": "your longest winning streak",
+"Nombre de parties, résultats et pourcentage de victoires selon ta couleur. Touche une barre pour le détail.": "Number of games, results and win rate by colour. Tap a bar for details.",
+"Précision": "Accuracy",
+"Aucune partie analysée pour l'instant. Analyse tes parties pour voir ta précision, la qualité de tes coups et tes points faibles par phase de jeu.": "No analysed games yet. Analyse your games to see your accuracy, move quality and weak spots by phase.",
+"Analyser mes parties": "Analyse my games",
+"ta meilleure précision": "your best accuracy",
+"Ouverture": "Opening",
+"Milieu de jeu": "Middlegame",
+"Finale": "Endgame",
+"ouverture": "opening",
+"milieu de jeu": "middlegame",
+"finale": "endgame",
+"gaffes par partie": "blunders per game",
+"Ta phase la plus faible :": "Your weakest phase:",
+"Qualité de tes coups": "Your move quality",
+"Meilleurs coups": "Best moves",
+"Théorie": "Book",
+"Bons coups": "Good moves",
+"Imprécisions": "Inaccuracies",
+"Erreurs": "Mistakes",
+"Gaffes": "Blunders",
+"Comment tes parties se terminent": "How your games end",
+"Victoires": "Wins",
+"Défaites": "Losses",
+"Nulles": "Draws",
+"Nulle": "Draw",
+"· Nulle": "· Draw",
+"Échec et mat": "Checkmate",
+"· Échec et mat": "· Checkmate",
+"Abandon": "Resign",
+"· Abandon": "· Resignation",
+"Au temps": "On time",
+"· Au temps": "· On time",
+"Quand tu joues le mieux": "When you play best",
+"Matin": "Morning",
+"Après-midi": "Afternoon",
+"Soir": "Evening",
+"Nuit": "Night",
+"Selon l'heure de début : matin 6 h-12 h, après-midi 12 h-18 h, soir 18 h-minuit, nuit minuit-6 h.": "By start time: morning 6 am-12 pm, afternoon 12-6 pm, evening 6 pm-midnight, night midnight-6 am.",
+"ton Elo estimé": "your estimated Elo",
+"ton Elo estimé le plus haut": "your highest estimated Elo",
+"Estimation calculée comme un classement Elo (départ à 1300) d'après tes résultats contre chaque niveau. Ce n'est pas ton Elo Chess.com.": "Estimated like an Elo rating (starting at 1300) from your results against each level. This is not your Chess.com rating.",
+"Ton classement en ligne": "Your online rating",
+"ton dernier classement": "your latest rating",
+"ta meilleure victoire (classement adverse)": "your best win (opponent's rating)",
+"D'après les parties Lichess ou Chess.com que tu as importées.": "From the Lichess or Chess.com games you imported.",
+"Précision par partie": "Accuracy per game",
+"Elo estimé contre l'ordi": "Estimated Elo vs the computer",
+"Classement en ligne": "Online rating",
+"victoire": "win",
+"défaite": "loss",
+"nulle": "draw",
+"Pas encore de partie avec cette couleur.": "No games with this colour yet.",
+"Les ouvertures que tu travailles le plus": "The openings you train most",
+"Les noms d'ouverture sont reconnus à partir des premiers coups de chaque partie.": "Opening names are recognised from the first moves of each game.",
+"Mes parties": "My games",
+"Le moteur analyse chaque partie : ta précision, tes erreurs et le meilleur coup à chaque moment. Tes erreurs rejoignent ensuite « Mes erreurs ».": "The engine analyses each game: your accuracy, your mistakes and the best move at every point. Your mistakes then go to \"My mistakes\".",
+"Aucune partie pour l'instant. Joue contre l'ordi, ou colle plus bas une partie jouée en ligne.": "No games yet. Play the computer, or paste an online game below.",
+"à analyser": "not analysed",
+"à deux": "two players",
+"à distance": "online",
+"Analyser une partie en ligne": "Analyse an online game",
+"Lichess ou Chess.com : copie la partie (PGN) et colle-la ici": "Lichess or Chess.com: copy the game (PGN) and paste it here",
+"J'avais les Blancs": "I was White",
+"J'avais les Noirs": "I was Black",
+"Analyser cette partie": "Analyse this game",
+"Analyse de la partie": "Game analysis",
+"moteur interne": "built-in engine",
+"Ta précision": "Your accuracy",
+"Ordi": "Computer",
+"Adversaire": "Opponent",
+"(ordi)": "(computer)",
+"(adversaire)": "(opponent)",
+"Analyse en cours…": "Analysing…",
+"Chargement du moteur…": "Loading the engine…",
+"Dernières vérifications…": "Final checks…",
+"Analyse faite sans Stockfish (pas de connexion) : le moteur interne est plus faible, certains jugements peuvent être faux. Avec du réseau, relance l'analyse.": "Analysed without Stockfish (no connection): the built-in engine is weaker, so some judgements may be wrong. Run it again when online.",
+"Relancer l'analyse avec Stockfish": "Run again with Stockfish",
+"Chargement de Stockfish…": "Loading Stockfish…",
+"Courbe haute : avantage Blancs": "High curve: White is better",
+"+ Blancs · − Noirs": "+ White · − Black",
+"Erreur": "Mistake",
+"Gaffe": "Blunder",
+"Imprécision": "Inaccuracy",
+"Bon coup": "Good move",
+"Meilleur coup": "Best move",
+"Voir le meilleur coup": "Show the best move",
+"Revenir au coup joué": "Back to the move played",
+"Tes moments clés": "Your key moments",
+"Pas d'erreur grave ! Tes imprécisions": "No serious mistakes! Your inaccuracies",
+"Aucune erreur ni imprécision de ta part dans cette partie. Bravo !": "No mistakes or inaccuracies from you in this game. Well done!",
+"Une position de cette partie a été ajoutée à « Mes erreurs » : tu pourras les rejouer jusqu'à trouver le bon coup.": "One position from this game was added to \"My mistakes\": replay it until you find the right move.",
+"Rejouer à partir de cette position": "Play on from this position",
+"Retourner": "Flip",
+"Début": "Start",
+"Coup précédent": "Previous move",
+"Coup suivant": "Next move",
+"Fin": "End",
+"Position de départ. Avance avec les flèches, touche le graphique, un coup de la liste ou un de tes moments clés.": "Starting position. Use the arrows, or tap the graph, a move in the list or one of your key moments.",
+"Partie trop courte pour être analysée": "Game too short to analyse",
+"Stockfish indisponible : vérifie ta connexion": "Stockfish unavailable: check your connection",
+"Colle d'abord une partie": "Paste a game first",
+"Je n'arrive pas à lire cette partie": "I can't read this game",
+"Partie trop courte": "Game too short",
+"Tu avais déjà importé cette partie : je la mets à jour": "You already imported this game: updating it",
+"Bonne partie !": "Good luck!",
+"↶ Annuler": "↶ Undo",
+"Abandonner": "Resign",
+"Réflexe GothamChess avant chaque coup : échecs, captures, attaques, pour toi et pour l'adversaire.": "GothamChess habit before every move: checks, captures, attacks, for you and your opponent.",
+"Avant chaque coup : échecs, captures, attaques.": "Before every move: checks, captures, attacks.",
+"L'ordi réfléchit…": "The computer is thinking…",
+"L'ordi joue": "The computer plays",
+"— échec !": "— check!",
+"Coup annulé.": "Move undone.",
+"Partie nulle": "Draw",
+"Partie abandonnée": "Game resigned",
+"Regarde où la partie a basculé avant de rejouer.": "See where the game turned before playing again.",
+"L'analyse te montre tes erreurs et le meilleur coup à chaque moment.": "The analysis shows your mistakes and the best move at every point.",
+"Analyser la partie": "Analyse the game",
+"Nouvelle partie": "New game",
+"La théorie est finie : à toi de transformer l'avantage !": "Theory is over: now convert the advantage!",
+"Victoire !": "You win!",
+"Défaite": "You lose",
+"Jouer à deux": "Two players",
+"Sur ce téléphone": "On this phone",
+"Deux joueurs, un seul téléphone : chacun joue son coup, puis c'est à l'autre.": "Two players, one phone: take turns making your moves.",
+"Joueur avec les Blancs": "White player",
+"Joueur avec les Noirs": "Black player",
+"⇅ Inverser les couleurs": "⇅ Swap colours",
+"Pendule": "Clock",
+"Sans pendule": "No clock",
+"Disposition": "Layout",
+"On se passe le téléphone": "Pass the phone",
+"on se passe le téléphone": "pass the phone",
+"Face à face": "Face to face",
+"face à face": "face to face",
+"L'échiquier se retourne après chaque coup : le joueur qui doit jouer l'a toujours de son côté.": "The board flips after each move: the player to move always sees their own side.",
+"Commencer la partie": "Start the game",
+"½ Nulle": "½ Draw",
+"Partie en pause.": "Game paused.",
+"Pause automatique : l'appli est passée en arrière-plan.": "Paused automatically: the app went to the background.",
+"Les pendules sont arrêtées.": "The clocks are stopped.",
+"Reprendre": "Resume",
+"Quitter la partie ?": "Leave the game?",
+"Elle sera gardée dans « Mes parties » pour l'analyser.": "It will be kept in \"My games\" so you can analyse it.",
+"En face à face, l'échiquier reste fixe": "In face-to-face mode the board stays fixed",
+"Partie nulle ?": "Agree a draw?",
+"À n'accepter que si les deux joueurs sont d'accord.": "Only if both players agree.",
+"Qui abandonne ?": "Who resigns?",
+"Analyser pour qui ?": "Analyse for whom?",
+"Les explications s'adressent au joueur choisi.": "The explanations address the chosen player.",
+"Revanche": "Rematch",
+"Menu": "Menu",
+"Quitter": "Leave",
+"Continuer": "Continue",
+"À toi de jouer la ligne de mémoire !": "Play the line from memory!",
+"Mode découverte : suis les flèches pour apprendre la ligne.": "Discovery mode: follow the arrows to learn the line.",
+"Indice": "Hint",
+"Montrer les coups": "Show the moves",
+"Apprendre cette ligne": "Learn this line",
+"Solution type :": "Model solution:",
+"Fermer": "Close",
+"Position de départ": "Starting position",
+": échec et mat !": ": checkmate!",
+"n'est pas le coup de la ligne. Réessaie !": "is not the line's move. Try again!",
+"n'est pas le coup de la ligne. Regarde la case entourée.": "is not the line's move. Look at the circled square.",
+"ne fait pas partie de ton répertoire ici. Réessaie !": "is not in your repertoire here. Try again!",
+"ne fait pas partie de ton répertoire ici. Regarde la case entourée.": "is not in your repertoire here. Look at the circled square.",
+"L'adversaire joue": "Your opponent plays",
+"À toi !": "Your turn!",
+"Nouvelle variante pour toi : suis la flèche.": "New variation for you: follow the arrow.",
+"Sans faute !": "Flawless!",
+"Variante terminée": "Variation complete",
+"Exercice parfait": "Perfect exercise",
+"Exercice réussi": "Exercise complete",
+"Piège parfait": "Perfect trap",
+"Piège réussi": "Trap complete",
+"Ligne maîtrisée": "Line mastered",
+"Ligne terminée": "Line complete",
+"C'était :": "It was:",
+"Mode guidé : rejoue-la sans aide pour gagner des étoiles.": "Guided mode: replay it without help to earn stars.",
+"Variante suivante": "Next variation",
+"Suivant": "Next",
+"Continuer contre l'ordi": "Continue vs the computer",
+"Rejouer": "Replay",
+"Je cherche…": "Searching…",
+"Suis la flèche.": "Follow the arrow.",
+"Pas cette fois": "Not this time",
+"Réessayer": "Try again",
+"Voir la solution": "Show the solution",
+"↺ Recommencer": "↺ Restart",
+"Vérification de la position…": "Checking the position…",
+"Nulle tenue !": "Draw held!",
+"Nulle obtenue !": "Draw achieved!",
+": le pion est tombé !": ": the pawn has fallen!",
+"Pat ! Le roi adverse n'a plus de coup légal sans être en échec : c'est nulle.": "Stalemate! The enemy king has no legal move and is not in check: it is a draw.",
+"La partie est nulle.": "The game is drawn.",
+"Le pion adverse a fait dame.": "The enemy pawn queened.",
+"Ton dernier pion est tombé.": "Your last pawn has fallen.",
+"Trouve le meilleur coup.": "Find the best move.",
+"Position tirée de ta partie": "Position from your game",
+"Trouve le coup de la théorie.": "Find the book move.",
+"Trouve le coup de la solution.": "Find the solution move.",
+"Voir le résultat →": "See the result →",
+"Question suivante →": "Next question →",
+"Test réussi": "Test passed",
+"Pas encore": "Not yet",
+"Chapitre validé : badge débloqué !": "Chapter complete: badge unlocked!",
+"Aucune erreur à corriger": "No mistakes to fix",
+"Mes erreurs": "My mistakes",
+"Puzzles": "Puzzles",
+"Dans la version Claude, ouvre « À distance » et touche « Copier ma progression ». Puis colle ici.": "In the Claude version, open \"Online\" and tap \"Copy my progress\". Then paste it here.",
+"Récupérer": "Import",
+"Coller et récupérer": "Paste and import",
+"Récupérer le texte ci-dessus": "Import the text above",
+"Colle ici": "Paste here",
+"Colle d'abord le code copié dans la version Claude.": "First paste the code copied from the Claude version.",
+"Le code est incomplet : il doit finir par une accolade }. Recopie-le en entier.": "The code is incomplete: it must end with a brace }. Copy all of it again.",
+"points au total": "total points",
+"points cette semaine": "points this week",
+"Puzzle du jour (points ×2)": "Puzzle of the day (points ×2)",
+"Puzzle du jour réussi ou tenté ✓": "Puzzle of the day done ✓",
+"Puzzle du jour": "Puzzle of the day",
+"Série de puzzles": "Puzzle run",
+"Facile": "Easy",
+"Normal": "Normal",
+"Difficile": "Hard",
+"Commencer": "Start",
+"Défi puzzles": "Puzzle challenge",
+"Les mêmes 5 puzzles pour toi et ton adversaire : le plus de points gagne.": "The same 5 puzzles for you and your opponent: most points wins.",
+"Lancer un défi": "Send a challenge",
+"Classement": "Leaderboard",
+"Mes défis": "My challenges",
+"Les Blancs jouent : trouve le meilleur coup.": "White to move: find the best move.",
+"Les Noirs jouent : trouve le meilleur coup.": "Black to move: find the best move.",
+"Chargement du puzzle…": "Loading the puzzle…",
+"Passer": "Skip",
+"Puzzle suivant": "Next puzzle",
+"Voir le résultat": "See the result",
+"Voir sur Lichess": "View on Lichess",
+"Bien vu ! Continue.": "Well spotted! Keep going.",
+"La pièce à jouer est entourée (moitié des points).": "The piece to move is circled (half points).",
+"Pas de connexion et plus de puzzle en réserve à ce niveau. Reconnecte-toi un instant pour en recharger.": "No connection and no puzzles left in store at this level. Go online for a moment to refill.",
+"Défis et parties en différé": "Challenges and correspondence games",
+"Connexion": "Sign in",
+"Pour les défis et le classement": "For challenges and the leaderboard",
+"Connecte-toi avec Google : ton nom s'affiche dans les parties, et tu retrouves tes parties sur n'importe quel appareil.": "Sign in with Google: your name appears in games, and you can find your games on any device.",
+"Déconnexion": "Sign out",
+"Chargement de tes parties…": "Loading your games…",
+"Chargement…": "Loading…",
+"Aucune partie pour l'instant. Lance un défi et envoie le lien à ton adversaire.": "No games yet. Send a challenge and share the link with your opponent.",
+"À toi de jouer": "Your turn",
+"À son tour": "Their turn",
+"Au tour de ton adversaire": "Your opponent's turn",
+"Défis envoyés": "Challenges sent",
+"Terminées": "Finished",
+"Gagnée": "Won",
+"Perdue": "Lost",
+"En attente de réponse": "Waiting for a reply",
+"Défi refusé": "Challenge declined",
+"Défi refusé.": "Challenge declined.",
+"Adversaire à venir": "Waiting for an opponent",
+"Envoie le lien à ton adversaire": "Send the link to your opponent",
+"Ta couleur": "Your colour",
+"Au hasard": "Random",
+"Rythme": "Pace",
+"Sans limite": "No limit",
+"sans limite": "no limit",
+"1 jour par coup": "1 day per move",
+"3 jours par coup": "3 days per move",
+"7 jours par coup": "7 days per move",
+"Défi": "Challenge",
+"Partie à distance": "Online game",
+"Partie normale": "Normal game",
+"Ouverture imposée": "Set opening",
+"Avec handicap": "With a handicap",
+"Ton handicap": "Your handicap",
+"Sans ma dame": "Without my queen",
+"Sans une tour": "Without a rook",
+"Sans un cavalier": "Without a knight",
+"Message (facultatif)": "Message (optional)",
+"Prête pour la revanche ?": "Ready for a rematch?",
+"Pas de limite de temps : chacun joue quand il veut.": "No time limit: play whenever you like.",
+"Créer le défi et envoyer le lien": "Create the challenge and send the link",
+"Lancer la revanche": "Send the rematch",
+"En attente": "Waiting",
+"Défi envoyé. Dès que ton adversaire l'accepte, la partie commence.": "Challenge sent. The game starts as soon as your opponent accepts.",
+"Renvoyer le lien": "Send the link again",
+"Partager la partie": "Share the game",
+"½ Proposer nulle": "½ Offer a draw",
+"Nulle proposée": "Draw offered",
+"Accepter la nulle": "Accept the draw",
+"Refuser": "Decline",
+"Réclamer la victoire": "Claim the win",
+"Accepter le défi": "Accept the challenge",
+"On te défie aux échecs !": "You've been challenged to chess!",
+"Tu joues avec les": "You play",
+"te lance un défi": "challenges you",
+"Abandonner ?": "Resign?",
+"Oui, j'abandonne": "Yes, I resign",
+"Cette partie n'existe pas ou plus.": "This game doesn't exist any more.",
+"Pas de connexion": "No connection",
+"Impossible de charger la connexion. Vérifie ta connexion internet.": "Couldn't load the sign-in. Check your internet connection.",
+"Lien copié": "Link copied",
+"Lien copié : envoie-le par message": "Link copied: send it in a message",
+"Défi introuvable": "Challenge not found",
+"Ce défi oppose déjà deux joueurs": "This challenge already has two players",
+"Préparation des 5 puzzles": "Preparing the 5 puzzles",
+"Jouer mes 5 puzzles": "Play my 5 puzzles",
+"Envoyer le lien": "Send the link",
+"5 puzzles": "5 puzzles",
+"pas encore joué": "not played yet",
+"En attente d'un adversaire : envoie-lui le lien.": "Waiting for an opponent: send them the link.",
+"Égalité !": "It's a tie!",
+"Tu gagnes le défi !": "You win the challenge!",
+"Revanche (5 nouveaux puzzles)": "Rematch (5 new puzzles)",
+"Points des puzzles": "Puzzle points",
+"Cette semaine": "This week",
+"Depuis le début": "All time",
+"Personne n'a encore marqué de points cette semaine.": "Nobody has scored this week yet.",
+"Tous les joueurs connectés de l'appli. La semaine repart de zéro chaque lundi.": "Everyone signed in to the app. The week resets every Monday.",
+"Classement indisponible.": "Leaderboard unavailable.",
+"tout": "everything",
+": passes-y une fois, avec ta progression.": ": move there once, with your progress.",
+"Les puzzles viennent de Lichess. Cette version-ci tourne dans Claude, qui bloque ces connexions. L'autre appli fait": "Puzzles come from Lichess. This version runs inside Claude, which blocks those connections. The other app does",
+"Les parties à distance passent par ta connexion Google. Cette version-ci tourne dans Claude, qui bloque ces connexions. L'autre appli fait": "Online games use your Google sign-in. This version runs inside Claude, which blocks those connections. The other app does",
+"Copie ta progression.": "Copy your progress.",
+"Copier ma progression": "Copy my progress",
+"Progression copiée ✓": "Progress copied ✓",
+"Ouvre l'appli complète dans Safari, puis Partager, Sur l'écran d'accueil.": "Open the full app in Safari, then Share, Add to Home Screen.",
+"Ouvrir l'appli complète": "Open the full app",
+"Lance-la depuis sa nouvelle icône et touche « Récupérer ma progression ».": "Launch it from its new icon and tap \"Import my progress\".",
+"Ajoutée aux favoris": "Added to favourites",
+"Retirée des favoris": "Removed from favourites",
+"Révision suivante": "Next review",
+"Partie ouverte": "Open Game",
+"Ouverture du pion roi": "King's Pawn Opening",
+"Ouverture du pion dame": "Queen's Pawn Opening",
+"Partie du pion dame": "Queen's Pawn Game",
+"Partie italienne": "Italian Game",
+"Partie espagnole": "Ruy Lopez",
+"Partie écossaise": "Scotch Game",
+"Partie viennoise": "Vienna Game",
+"Partie des trois cavaliers": "Three Knights Game",
+"Partie des quatre cavaliers": "Four Knights Game",
+"Partie du fou": "Bishop's Opening",
+"Ouverture Ponziani": "Ponziani Opening",
+"Gambit du roi": "King's Gambit",
+"Gambit du centre": "Centre Game",
+"Gambit danois": "Danish Gambit",
+"Gambit letton": "Latvian Gambit",
+"Gambit dame": "Queen's Gambit",
+"Gambit Benko": "Benko Gambit",
+"Attaque Trompowsky": "Trompowsky Attack",
+"Ouverture Parham (Dh5)": "Wayward Queen Attack",
+"Autre ouverture": "Other opening",
+"Défense sicilienne": "Sicilian Defence",
+"Défense française": "French Defence",
+"Défense scandinave": "Scandinavian Defence",
+"Défense moderne": "Modern Defence",
+"Défense slave": "Slav Defence",
+"Défense indienne": "Indian Defence",
+"Défense est-indienne": "King's Indian Defence",
+"Défense nimzo-indienne": "Nimzo-Indian Defence",
+"Défense ouest-indienne": "Queen's Indian Defence",
+"Défense vieille-indienne": "Old Indian Defence",
+"Défense hollandaise": "Dutch Defence",
+"Ouverture anglaise": "English Opening",
+"Giuoco piano": "Giuoco Piano",
+"Gambit Evans": "Evans Gambit",
+"Deux cavaliers": "Two Knights",
+"Deux cavaliers, 4.Cg5": "Two Knights, 4.Ng5",
+"Berlinoise": "Berlin",
+"Fermée": "Closed",
+"Avance": "Advance",
+"Échange": "Exchange",
+"Classique": "Classical",
+"Accepté": "Accepted",
+"Refusé": "Declined",
+"Gambit viennois": "Vienna Gambit",
+"Gambit Smith-Morra": "Smith-Morra Gambit",
+"Contre-gambit Albin": "Albin Countergambit"
+};
+const EN_RE = [
+  [/^Série de (\d+) jours?$/, '$1-day streak'],
+  [/^(\d+) points?$/, '$1 points'], [/^(\d+) pts$/, '$1 pts'],
+  [/^À toi : (\d+)$/, 'Your turn: $1'],
+  [/^(\d+) coups à retenir$/, '$1 moves to remember'], [/^révision dans (\d+) j$/, 'review in $1 d'],
+  [/^(\d+) lignes?$/, '$1 lines'], [/^(\d+) coups$/, '$1 moves'], [/^(\d+) demi-coups$/, '$1 half-moves'],
+  [/^(\d+) questions? sur tout le chapitre$/, '$1 questions on the whole chapter'], [/^(\d+) questions?$/, '$1 questions'],
+  [/^Autres ouvertures \((\d+)\)$/, 'Other openings ($1)'], [/^Enregistrer \((\d+) chapitres?\)$/, 'Save ($1 chapters)'],
+  [/^Mes parties et analyses \((\d+)\)$/, 'My games and analysis ($1)'], [/^Jouer à distance \(à toi : (\d+)\)$/, 'Play online (your turn: $1)'],
+  [/^encore (\d+) XP pour (.+)$/, '$1 more XP to {{$2}}'],
+  [/^Pas encore de partie terminée.*? Joue ou importe quelques parties pour voir (.*)\.$/, 'No finished games yet. Play or import a few games to see your statistics.'],
+  [/^Moteur : (.+), directement dans ton navigateur\.$/, 'Engine: $1, right in your browser.'],
+  [/^de victoires sur (\d+) parties?$/, 'win rate over $1 games'],
+  [/^(\d+) victoires?$/, '$1 wins'], [/^(\d+) nulles?$/, '$1 draws'], [/^(\d+) défaites?$/, '$1 losses'],
+  [/^ta précision moyenne sur (\d+) parties? analysées?$/, 'your average accuracy over $1 analysed games'],
+  [/^Ta précision partie après partie(?: ; celle de tes adversaires est de (\d+) % en moyenne)\. Touche.*$/, "Your accuracy game by game; your opponents average $1%. Tap the curve to read a value."],
+  [/^Ta précision partie après partie\. Touche.*$/, 'Your accuracy game by game. Tap the curve to read a value.'],
+  [/^\((\d+) %\)\. Les chapitres .*$/, '($1%). The "Endgames and mates" chapters are made for this.'],
+  [/^\((\d+) %\)\. Révise .*$/, '($1%). Review your repertoire and "My mistakes".'],
+  [/^\((\d+) %\)\. Avant chaque coup.*$/, '($1%). Before every move: checks, captures, attacks.'],
+  [/^Sur (\d+) coups analysés\. En moyenne par partie : (\S+) imprécision, (\S+) erreur, (\S+) gaffe\.$/, 'Over $1 analysed moves. Per game on average: $2 inaccuracies, $3 mistakes, $4 blunders.'],
+  [/^Durée moyenne : (\d+) coups\.$/, 'Average length: $1 moves.'],
+  [/^Niveau (.+)$/, 'Level $1'], [/^≈ (.+)$/, '≈ $1'],
+  [/^(Victoire|Défaite|Nulle) contre l'ordi (.+)$/, (m, a, b) => ({ Victoire: 'Win', 'Défaite': 'Loss', Nulle: 'Draw' })[a] + ' vs computer ' + b],
+  [/^de victoires : (.+) avec les (Blancs|Noirs), ta meilleure ouverture$/, 'win rate: {{$1}} as {{$2}}, your best opening'],
+  [/^de victoires : (.+) avec les (Blancs|Noirs), à retravailler$/, 'win rate: {{$1}} as {{$2}}, needs work'],
+  [/^(\d+) parties?$/, '$1 games'], [/^précision (\d+) %$/, 'accuracy $1%'],
+  [/^Et (\d+) autres? ouvertures?\.$/, 'And $1 more openings.'],
+  [/^Lignes apprises par chapitre, dont (\d+) maîtrisées\.$/, 'Lines learned per chapter, $1 mastered.'],
+  [/^Contre l'ordi (.+)$/, 'Vs computer $1'], [/^ordi (.+)$/, 'computer $1'],
+  [/^(\d+) gaffes?$/, '$1 blunders'], [/^(\d+) erreurs?$/, '$1 mistakes'], [/^(\d+) imprécisions?$/, '$1 inaccuracies'], [/^(\d+) meilleurs? coups?$/, '$1 best moves'],
+  [/^Évaluation (\S+) → (\S+)(.*)$/, (m, a, b, c) => `Evaluation ${a.replace(',', '.')} → ${b.replace(',', '.')}` + c.replace(' · flèche rouge : la meilleure réponse adverse', " · red arrow: your opponent's best reply").replace(' · flèche verte : ta meilleure réponse', ' · green arrow: your best reply').replace(' · flèche : le meilleur coup', ' · arrow: the best move').replace(/\bmat\b/, 'mate')],
+  [/^(\d+) positions de cette partie ont été ajoutées à .*$/, '$1 positions from this game were added to "My mistakes": replay them until you find the right move.'],
+  [/^Le moteur examine chaque position de la partie : compte environ (\d+) secondes\..*$/, 'The engine examines every position of the game: allow about $1 seconds. Keep the app open.'],
+  [/^Partie du (.+) : tu avais joué (.+)$/, 'Game of $1: you played $2'],
+  [/^Progression récupérée : (\d+) XP, (\d+) lignes$/, 'Progress imported: $1 XP, $2 lines'],
+  [/^Record : (.+)$/, 'Best: $1'], [/^(\d+) V · (\d+) N · (\d+) D$/, '$1 W · $2 D · $3 L'],
+  [/^● (.+)$/, '● {{$1}}'],
+  [/^(.+) commence avec les Blancs\. Les pendules démarrent après le premier coup\.$/, '{{$1}} starts as White. The clocks start after the first move.'], [/^(.+) commence avec les Blancs\.$/, '{{$1}} starts as White.'],
+  [/^(.+) est en échec et doit jouer( : passe-lui le téléphone)?\.$/, '{{$1}} is in check and must move.'], [/^(.+) doit jouer : passe-lui le téléphone\.$/, '{{$1}} to move: pass the phone.'], [/^(.+) doit jouer\.$/, '{{$1}} to move.'],
+  [/^Coup annulé : (.+) rejoue\.$/, 'Move undone: {{$1}} plays again.'], [/^Victoire d(?:e |')(.+)$/, '{{$1}} wins'],
+  [/^(.+) \((Blancs|Noirs)\)$/, '{{$1}} ({{$2}})'],
+  [/^Test : (.+)$/, 'Test: {{$1}}'], [/^Question (\d+)\/(\d+)$/, 'Question $1/$2'], [/^(\d+) bonnes? réponses?$/, '$1 correct'],
+  [/^(\d+) positions? à corriger$/, '$1 positions to fix'], [/^(\d+)\/(\d+) corrigées$/, '$1/$2 fixed'],
+  [/^(.+) — après$/, '{{$1}} — after'],
+  [/^Mat en (\d+) coups? max\.?$/, 'Mate in $1 moves max.'], [/^Va à dame en (\d+) coups\.?$/, 'Queen a pawn in $1 moves.'], [/^Tiens (\d+) coups\.?$/, 'Hold for $1 moves.'], [/^Gagne le pion en (\d+) coups\.?$/, 'Win the pawn in $1 moves.'],
+  [/^Prochaine révision dans (\d+) jours?\.$/, 'Next review in $1 days.'], [/^Sans faute ! Prochaine révision dans (\d+) jours?\.$/, 'Flawless! Next review in $1 days.'],
+  [/^(\d+) (?:erreurs?|essais?) ratés?(, avec indice)?\. Il reviendra demain en révision\.$/, '$1 mistakes. It comes back tomorrow for review.'],
+  [/^Nouveau rang : (.+) !$/, 'New rank: {{$1}}!'], [/^Révision suivante \((\d+)\)$/, 'Next review ($1)'],
+  [/^\. Il te reste (\d+) coups?\.$/, '. You have $1 moves left.'],
+  [/^Tu as tenu (\d+) coups, mais.*$/, 'You held for $1 moves, but the position is now lost. Try again, keeping to the method.'],
+  [/^Limite de (\d+) coups atteinte\..*$/, '$1-move limit reached. Try again with a more direct plan.'],
+  [/^(\d+) % de bonnes réponses\.$/, '$1% correct.'], [/^Il faut (\d+) bonnes réponses sur (\d+)\..*$/, 'You need $1 correct out of $2. Your mistakes were added to "My mistakes" for review.'],
+  [/^Une position disparaît après deux bonnes réponses, à quelques jours d'écart\. Il en reste (\d+) dans ta liste\.$/, 'A position disappears after two correct answers a few days apart. $1 left in your list.'],
+  [/^Une position disparaît après deux bonnes réponses.*$/, 'A position disappears after two correct answers a few days apart. Your list is empty, well done!'],
+  [/^L'adversaire avait (\d+) choix dans ce chapitre et joue$/, 'Your opponent had $1 choices in this chapter and plays'],
+  [/^L'ordi va choisir au hasard parmi les (\d+) variantes du chapitre.*$/, "The computer picks at random among the chapter's $1 variations. Recognise the line and play your moves."],
+  [/^\. (.*?) ?À toi !$/, '. $1 Your turn!'],
+  [/^(\d+) réussis$/, '$1 solved'], [/^(\d+) ratés$/, '$1 failed'], [/^meilleure série (\d+)\. Points d'un puzzle.*$/, 'best run $1. Puzzle points: its rating ÷ 100 (1600 → 16 points), half if you need 2 tries, double for the puzzle of the day.'],
+  [/^(\d+) puzzles prêts sans connexion\.$/, '$1 puzzles ready offline.'], [/^classement (\d+)$/, 'rating $1'], [/^Puzzle (\d+)\/(\d+)$/, 'Puzzle $1/$2'],
+  [/^Réussi : \+(\d+) points\.$/, 'Solved: +$1 points.'], [/^Raté\. Le bon coup était (.+)\.$/, 'Failed. The right move was $1.'], [/^(\S+) n'est pas le bon coup\..*$/, '$1 is not the right move. One more try (half points).'],
+  [/^5 puzzles sont prêts \(niveau (\S+)\)\..*$/, '5 puzzles are ready. Play yours, then send the link: your opponent gets the same ones.'],
+  [/^(\d+) puzzles réussis$/, '$1 puzzles solved'], [/^(.+) \(toi\)$/, '$1 (you)'], [/^(.+) gagne le défi\.$/, '$1 wins the challenge.'],
+  [/^Si rien ne se passe dans l'appli installée sur l'écran d'accueil, ouvre (\S+) dans Safari, connecte-toi, puis reviens\.$/, 'If nothing happens in the Home Screen app, open $1 in Safari, sign in, then come back.'],
+  [/^Chaque joueur a (\d+) jours? pour jouer son coup.*$/, 'Each player has $1 day(s) per move; after that, the other can claim the win.'],
+  [/^(.+) sans sa dame$/, '$1 without the queen'], [/^(.+) sans une tour$/, '$1 without a rook'], [/^(.+) sans un cavalier$/, '$1 without a knight'],
+  [/^reste (.+)$/, '$1 left'], [/^Prévenir (.+)$/, 'Tell $1'],
+  [/^À toi de jouer : tu es en échec\.$/, 'Your turn: you are in check.'], [/^À toi de jouer\.$/, 'Your turn.'], [/^Au tour d(?:e |')(.+)\.$/, "$1's turn."],
+  [/^(.+) te propose la nulle\.$/, '$1 offers a draw.'], [/^(.+) a dépassé son temps : .*$/, '$1 ran out of time: you can claim the win.'],
+  [/^Tu as gagné !\.(.*)$/, 'You won!$1'], [/^La victoire revient à (.+)\.$/, '$1 wins the game.'],
+  [/^À toi de jouer dans (\d+) parties à distance$/, 'Your turn in $1 online games'], [/^À toi de jouer dans ta partie à distance$/, 'Your turn in your online game'],
+  [/^([^:]+) : ([a-zà-ÿÉ].*)$/, (m, a, b) => { const f = x => EN_UI[x] || EN_UI[x.charAt(0).toUpperCase() + x.slice(1)]; return f(a) && (f(b) || /^[A-Z]/.test(b)) ? `${f(a)}: ${f(b) || b}` : m; }]
+];
+
+function trUI(t) {
+  if (LANG !== 'en' || !t || !/[a-zàâéèêëîïôöûùüçœ]/i.test(t)) return t;
+  const m = String(t).match(/^(\s*)([\s\S]*?)(\s*)$/), k = m[2].replace(/\s+/g, ' ');
+  const one = x => {
+    if (EN_UI[x] !== undefined) return EN_UI[x];
+    for (const [re, r] of EN_RE) if (re.test(x)) { const y = x.replace(re, r).replace(/\{\{(.*?)\}\}/g, (q, y) => trUI(y)); if (y !== x) return y.replace(/(^|[ (])1 (games|moves|lines|points|wins|draws|mistakes|blunders|best moves|questions|days|positions)\b/g, (q, a, w) => a + '1 ' + w.replace(/s$/, '')).replace(/(^| )1 (inaccuracies|losses)\b/g, (q, a, w) => a + (w[0] === 'i' ? '1 inaccuracy' : '1 loss')); }
+    return null;
+  };
+  let r = one(k);
+  if (r === null && k.includes(' · ')) r = k.split(' · ').map(x => { const y = one(x); return y === null ? x : y; }).join(' · ');
+  return r === null ? t : m[1] + r + m[3];
+}
+function trNode(n) {
+  if (n.nodeType === 3) { const v = trUI(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; return; }
+  if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.tagName === 'TEXTAREA') return;
+  for (const a of ['placeholder', 'aria-label', 'data-t']) if (n.hasAttribute(a)) { const v = n.getAttribute(a), w = trUI(v); if (w !== v) n.setAttribute(a, w); }
+  for (const c of [...n.childNodes]) trNode(c);
+}
+new MutationObserver(L => { if (LANG !== 'en') return; for (const m of L) { if (m.type === 'characterData') trNode(m.target); else m.addedNodes.forEach(trNode); } })
+  .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+document.documentElement.lang = LANG;
+function setLang(l) { LANG = l; try { localStorage.setItem('echecs-lang', l); } catch (e) {} document.documentElement.lang = l; }
+const langSeg = () => `<div class="seg lang" role="group" aria-label="Language"><button data-l="fr" class="${LANG === 'fr' ? 'on' : ''}">Français</button><button data-l="en" class="${LANG === 'en' ? 'on' : ''}">English</button></div>`;
+function bindLang(redo) { app.querySelectorAll('.lang button').forEach(b => b.onclick = () => { if (b.dataset.l === LANG) return; setLang(b.dataset.l); redo(); }); }
 const DESC = {
   A1: "Les Blancs chassent le cavalier avec d5, récupèrent le pion et gardent un jeu plus agréable.",
   A2: "Le cavalier noir file en g6 ; les Blancs l'échangent et abîment la structure noire.",
@@ -3713,7 +4625,7 @@ const DESC = {
 };
 // ---------- French notation ----------
 const FR = { K: 'R', Q: 'D', R: 'T', B: 'F', N: 'C' };
-const fr = s => String(s).replace(/\b([KQRBN])(?=[a-h]?[1-8]?x?[a-h][1-8])/g, c => FR[c]).replace(/=([QRBN])/g, (m, c) => '=' + FR[c]);
+const fr = s => LANG === 'en' ? String(s) : String(s).replace(/\b([KQRBN])(?=[a-h]?[1-8]?x?[a-h][1-8])/g, c => FR[c]).replace(/=([QRBN])/g, (m, c) => '=' + FR[c]);
 // ---------- icons ----------
 const I = {
   info: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.1" stroke-linecap="round" stroke-width="2"/></svg>',
@@ -4886,11 +5798,12 @@ function statOverview(body) {
       <div class="tile"><b>${avgAcc != null ? avgAcc + ' %' : '—'}</b><span>précision moyenne (5 dernières analyses)</span></div>
     </div>
     <button class="cta ghost" id="st-games">Mes parties et analyses</button>
+    <h3 class="grp">Langue · Language</h3>${langSeg()}
     <p class="enginfo" id="enginfo">Moteur : chargement…</p>
     ${window.FB_CONFIG ? '<button class="cta ghost" id="st-im">Récupérer ma progression depuis Claude</button>' : ''}
     <button class="cta ghost" id="reset">Réinitialiser la progression</button>`;
   const im = document.getElementById('st-im'); if (im) im.onclick = importView;
-  document.getElementById('st-games').onclick = gamesView;
+  document.getElementById('st-games').onclick = gamesView; bindLang(stats);
   SF.start().then(ok => { const el = document.getElementById('enginfo'); if (el) el.textContent = ok ? `Moteur : ${SF.kind}, directement dans ton navigateur.` : 'Moteur : interne (Stockfish ne peut pas se charger ici).'; });
   document.getElementById('reset').onclick = () => modal(`<div class="big">${em('warn')}</div><h3>Tout effacer ?</h3><p>XP, série, lignes apprises et statistiques seront remis à zéro.</p><button class="cta" id="m-yes">Oui, effacer</button><button class="cta ghost" id="m-no">Annuler</button>`, { 'm-yes': () => { S = { xp: 0, streak: 0, best: 0, lastDay: null, days: [], prog: {}, wins: 0, fav: {}, focus: 0, tests: {}, err: {}, games: [], hist: [], coord: {}, log: [], rep: S.rep || null }; save(); home(); }, 'm-no': () => {} });
 }
@@ -4902,7 +5815,7 @@ function emptyStat(body, txt) {
   document.getElementById('st-imp').onclick = gamesView;
 }
 const avgOf = a => a.length ? Math.round(a.reduce((s, v) => s + v, 0) / a.length) : null;
-const dec = v => v.toFixed(1).replace('.', ',');
+const dec = v => v.toFixed(1).replace('.', LANG === 'en' ? '.' : ',');
 function statGames(body) {
   const L = statList(), done = L.filter(x => x.r != null), all = wdlCount(done);
   if (!done.length) return emptyStat(body, `Pas encore de partie terminée${srcTxt()}. Joue ou importe quelques parties pour voir tes statistiques.`);
@@ -5436,7 +6349,7 @@ function bookIdx() {
       const k0 = g.fen().split(' ').slice(0, 4).join(' ');
       let r = null; try { r = g.move(mv[p]); } catch (e) {} if (!r) break;
       const node = BOOKI.get(k0) || {}; BOOKI.set(k0, node);
-      const nt = L.notes && L.notes[p + 1], o = node[r.san] = node[r.san] || { id, note: null, chs: new Set() };
+      const nt = (L.notesFr || L.notes || {})[p + 1], o = node[r.san] = node[r.san] || { id, note: null, chs: new Set() };
       if (!o.note && nt && !/^Fin de la ligne/.test(nt)) o.note = nt;
       chs.forEach(c => o.chs.add(c));
     }
@@ -5456,11 +6369,11 @@ function evalW(sc, turn) {
   if (!sc) return '?';
   if (sc.mate !== undefined) { if (sc.mate === 0) return 'mat'; const n = turn === 'w' ? sc.mate : -sc.mate; return (n > 0 ? '+M' : '−M') + Math.abs(n); }
   const v = (turn === 'w' ? sc.cp : -sc.cp) / 100;
-  return (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + Math.abs(v).toFixed(1).replace('.', ',');
+  return (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + Math.abs(v).toFixed(1).replace('.', LANG === 'en' ? '.' : ',');
 }
 const capF = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 const deX = t => /^[aeiouyàâäéèêëîïôöûùü]/i.test(t) ? "d'" + t : 'de ' + t;
-const dateFr = id => new Date(id).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+const dateFr = id => new Date(id).toLocaleDateString(LANG === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short' });
 function uciSan(fen, u) { try { return new Chess(fen).move(uciMove(u)).san; } catch (e) { return u; } }
 function pvSan(fen, pv) { const t = new Chess(fen), out = []; for (const u of pv || []) { try { out.push(t.move(uciMove(u)).san); } catch (e) { break; } } return out; }
 function lineTxt(fen, sans) { return sans.map((m, j) => { const lb = plyLabel(j, fen); return (j === 0 || lb.endsWith('.') ? lb : '') + m; }).join(' '); }
@@ -5556,7 +6469,7 @@ async function reviewGame(gm) {
   }
   renderReview(gm, D, judgeGame(D, gm.an));
 }
-function renderReview(gm, D, R) {
+function renderReview(gm, D, R, at) {
   const s = session, N = D.ucis.length, me = gm.color, an = gm.an;
   const mine = R.J.map((x, i) => i).filter(i => R.J[i].turn === me);
   const cnt = j => mine.filter(i => R.J[i].j === j).length;
@@ -5564,11 +6477,11 @@ function renderReview(gm, D, R) {
   let keys = mine.filter(i => R.J[i].j === 'blunder' || R.J[i].j === 'mistake');
   if (!keys.length) keys = mine.filter(i => R.J[i].j === 'inacc').sort((a, b) => R.J[b].delta - R.J[a].delta).slice(0, 5).sort((a, b) => a - b);
   const worst = keys.slice().sort((a, b) => R.J[b].delta - R.J[a].delta)[0];
-  let k = worst !== undefined ? worst + 1 : 0, showBest = false;
+  let k = at !== undefined ? at : worst !== undefined ? worst + 1 : 0, showBest = false;
   const duo = gm.src === 'duo', myName = duo ? (me === 'w' ? gm.wn : gm.bn) : '';
   const opp = gm.src === 'pgn' ? 'Adversaire' : duo ? esc(me === 'w' ? gm.bn : gm.wn) : gm.src === 'dist' ? esc(gm.on || 'Adversaire') : 'Ordi';
   app.innerHTML = `<div class="bar"><button class="round sm" id="back" aria-label="Retour">${I.back}</button><div class="title"><b>Analyse de la partie</b><small>${gm.names ? esc(gm.names) + ' · ' : ''}${dateFr(gm.id)} · ${an.eng}</small></div><button class="round sm" id="flip" aria-label="Retourner">${I.flip}</button></div>
-    <div class="revsum"><div class="acc"><b>${R.acc[me] != null ? R.acc[me] + ' %' : '–'}</b><span>${duo ? esc(myName) : 'Ta précision'}</span></div><div class="acc"><b>${R.acc[me === 'w' ? 'b' : 'w'] != null ? R.acc[me === 'w' ? 'b' : 'w'] + ' %' : '–'}</b><span>${opp}</span></div></div>
+    <div class="lgtop">${langSeg()}</div><div class="revsum"><div class="acc"><b>${R.acc[me] != null ? R.acc[me] + ' %' : '–'}</b><span>${duo ? esc(myName) : 'Ta précision'}</span></div><div class="acc"><b>${R.acc[me === 'w' ? 'b' : 'w'] != null ? R.acc[me === 'w' ? 'b' : 'w'] + ' %' : '–'}</b><span>${opp}</span></div></div>
     <div class="cnts"><span><span class="jb blunder">??</span>${pl(cnt('blunder'), 'gaffe')}</span><span><span class="jb mistake">?</span>${pl(cnt('mistake'), 'erreur')}</span><span><span class="jb inacc">?!</span>${pl(cnt('inacc'), 'imprécision')}</span><span><span class="jb best">★</span>${pl(cnt('best'), 'meilleur coup').replace('meilleur coups', 'meilleurs coups')}</span></div>
     ${an.eng === 'moteur interne' ? `<p class="cca" style="margin:4px 0 12px">Analyse faite sans Stockfish (pas de connexion) : le moteur interne est plus faible, certains jugements peuvent être faux. Avec du réseau, relance l'analyse.<br><button class="chip" id="rean" style="margin-top:8px">Relancer l'analyse avec Stockfish</button></p>` : ''}
     <svg class="graph" id="graph" viewBox="0 0 300 70" preserveAspectRatio="none"></svg>
@@ -5580,6 +6493,7 @@ function renderReview(gm, D, R) {
     ${keys.length ? `<p class="lead" style="margin:14px 4px 6px;color:var(--ink);font-weight:700">${R.J[keys[0]].j === 'inacc' ? 'Pas d\'erreur grave ! Tes imprécisions' : 'Tes moments clés'}</p><div class="keys">${keys.map(i => `<button data-k="${i + 1}"><span class="jb ${R.J[i].j}">${AN_SYM[R.J[i].j]}</span>${fr(plyLabel(i, gm.fen0) + D.sans[i])}</button>`).join('')}</div>` : '<p class="lead" style="margin-top:14px">Aucune erreur ni imprécision de ta part dans cette partie. Bravo !</p>'}
     ${gm.added ? `<p class="cca">${gm.added > 1 ? gm.added + ' positions de cette partie ont été ajoutées' : 'Une position de cette partie a été ajoutée'} à « Mes erreurs » : tu pourras les rejouer jusqu'à trouver le bon coup.</p>` : ''}
     <button class="cta" id="rplay">Rejouer à partir de cette position</button><button class="cta ghost" id="rgames">Mes parties</button>`;
+  bindLang(() => { const k0 = k; renderReview(gm, D, R, k0); });
   const board = new Board(document.getElementById('board'), null); board.orient = me;
   const graph = document.getElementById('graph');
   const turnAt = j => D.fens[j].split(' ')[1];
@@ -5590,7 +6504,7 @@ function renderReview(gm, D, R) {
     let marks = ''; keys.forEach(i => { const y = Math.max(4, Math.min(66, Y(i + 1))); marks += `<rect x="${(X(i + 1) - 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="4" height="8" rx="1.5" fill="${AN_COL[R.J[i].j]}"/>`; });
     graph.innerHTML = `<polygon points="0,70 ${pts}300,70" fill="#ece6da" opacity=".9"/><line x1="0" y1="35" x2="300" y2="35" stroke="#777" stroke-width=".5" stroke-dasharray="3 3"/>${marks}<line x1="${X(k).toFixed(1)}" y1="0" x2="${X(k).toFixed(1)}" y2="70" stroke="#95c4c4" stroke-width="1.5"/>`;
   }
-  const opl = opp === 'Ordi' ? "l'ordi" : duo && !['Blancs', 'Noirs'].includes(me === 'w' ? gm.bn : gm.wn) ? opp : "l'adversaire";
+  const opl = opp === 'Ordi' ? tr2("l'ordi", 'the computer') : duo && !['Blancs', 'Noirs'].includes(me === 'w' ? gm.bn : gm.wn) ? opp : tr2("l'adversaire", 'your opponent');
   const mvAt = i => { try { return new Chess(D.fens[i]).move(uciMove(D.ucis[i])); } catch (e) { return null; } };
   const XC = {};
   function explainAt(i) {
@@ -5599,17 +6513,18 @@ function renderReview(gm, D, R) {
     const mv = mvAt(i), prev = i > 0 ? mvAt(i - 1) : null, fen = D.fens[i];
     const bk = bookMove(fen, D.sans[i]), left = !bk && isMe ? bookLeft(fen) : null;
     let desc = mv ? XP.describe(fen, mv, prev).text : '';
-    if (bk && bk.note && clean(bk.note).length > 3) desc = capF(clean(bk.note));
+    if (LANG !== 'en' && bk && bk.note && clean(bk.note).length > 3) desc = capF(clean(bk.note));
     const why = []; let arrow = null;
     const prevErr = i > 0 && (R.J[i - 1].j === 'mistake' || R.J[i - 1].j === 'blunder');
-    if (bk) why.push(`Coup de théorie${bk.ch ? ` (${bk.ch})` : ''}.`);
-    if (left) why.push(`Tu sors de ta théorie${left.ch ? ` (${left.ch})` : ''} : ${left.sans.length > 1 ? 'les suites prévues étaient ' + left.sans.join(' ou ') : 'la suite prévue était ' + left.sans[0]}.`);
+    if (bk) why.push(tr2('Coup de théorie', 'Book move') + (bk.ch ? ` (${trUI(bk.ch)})` : '') + '.');
+    if (left && LANG === 'en') why.push(`You leave your preparation${left.ch ? ` (${trUI(left.ch)})` : ''}: the planned ${left.sans.length > 1 ? 'moves were ' : 'move was '}${left.sans.join(' or ')}.`);
+    else if (left) why.push(`Tu sors de ta théorie${left.ch ? ` (${left.ch})` : ''} : ${left.sans.length > 1 ? 'les suites prévues étaient ' + left.sans.join(' ou ') : 'la suite prévue était ' + left.sans[0]}.`);
     if (!err) {
-      if (prevErr) why.push(isMe ? `Bien vu : tu profites de l'erreur ${deX(opl)}.` : `${capF(opl)} profite de ton erreur.`);
-      else if (x.j === 'best' && !bk) why.push("C'est le meilleur coup.");
+      if (prevErr) why.push(isMe ? tr2(`Bien vu : tu profites de l'erreur ${deX(opl)}.`, 'Well spotted: you punish the mistake.') : tr2(`${capF(opl)} profite de ton erreur.`, `${capF(opl)} punishes your mistake.`));
+      else if (x.j === 'best' && !bk) why.push(tr2("C'est le meilleur coup.", 'This is the best move.'));
       else if (x.j === 'good' && !bk && an.b[i]) {
         let bm = null; try { bm = new Chess(fen).move(uciMove(an.b[i])); } catch (e) {}
-        if (bm) { const d = XP.describe(fen, bm, prev); why.push(`Bon coup. Le moteur préférait ${bm.san}${d.rel ? ', qui ' + d.rel : ''}.`); }
+        if (bm) { const d = XP.describe(fen, bm, prev); why.push(tr2(`Bon coup. Le moteur préférait ${bm.san}${d.rel ? ', qui ' + d.rel : ''}.`, `Good move. The engine preferred ${bm.san}${d.rel ? ', which ' + d.rel : ''}.`)); }
       }
     } else {
       const cpOf = sc => !sc ? 0 : sc.mate !== undefined ? (sc.mate > 0 ? 2000 : -2000) : sc.cp;
@@ -5617,13 +6532,15 @@ function renderReview(gm, D, R) {
       const r = i + 1 <= N ? XP.refute(D.fens[i + 1], an.b[i + 1], an.pv[i + 1], an.e[i + 1], isMe, opl, mv, swing) : null;
       if (r) why.push(r.text);
       else {
-        const rp = i + 1 <= N ? XP.reply(D.fens[i + 1], an.b[i + 1], mv) : null, rs = rp ? `${rp.san}${rp.rel ? ', qui ' + rp.rel : ''}` : '';
-        why.push(isMe ? `${x.j === 'inacc' ? 'Pas de perte de matériel, mais ta position devient moins bonne.' : "Pas de perte immédiate de matériel, mais ce coup donne un net avantage à l'adversaire."}${rp ? ` Meilleure réponse : ${rs}.` : ''}`
+        const rp = i + 1 <= N ? XP.reply(D.fens[i + 1], an.b[i + 1], mv) : null, rs = rp ? `${rp.san}${rp.rel ? tr2(', qui ', ', which ') + rp.rel : ''}` : '';
+        if (LANG === 'en') why.push(isMe ? `${x.j === 'inacc' ? 'No material is lost, but your position gets worse.' : 'No material is lost right away, but this move gives your opponent a clear advantage.'}${rp ? ` Best reply: ${rs}.` : ''}`
+          : `This move gives you a ${x.j === 'inacc' ? 'small' : 'clear'} advantage${rp ? `. Your turn: the best continuation is ${rs}` : ''}.`);
+        else why.push(isMe ? `${x.j === 'inacc' ? 'Pas de perte de matériel, mais ta position devient moins bonne.' : "Pas de perte immédiate de matériel, mais ce coup donne un net avantage à l'adversaire."}${rp ? ` Meilleure réponse : ${rs}.` : ''}`
           : `Ce coup te donne ${x.j === 'inacc' ? 'un petit' : 'un net'} avantage${rp ? `. À toi : la meilleure suite est ${rs}` : ''}.`);
       }
       if (i + 1 <= N && an.b[i + 1]) arrow = Object.assign(uciMove(an.b[i + 1]), { color: isMe ? 'bad' : 'good' });
       const m = XP.missed(fen, an.b[i], an.pv[i], an.e[i], isMe, opl, swing);
-      if (m) why.push(prevErr && isMe ? 'Occasion manquée : ' + m.charAt(0).toLowerCase() + m.slice(1) : m);
+      if (m) why.push(prevErr && isMe ? tr2('Occasion manquée : ', 'Missed chance: ') + m.charAt(0).toLowerCase() + m.slice(1) : m);
     }
     return XC[i] = { desc, why: why.join(' '), arrow, book: !!bk && !err };
   }
