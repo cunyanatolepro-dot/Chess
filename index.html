@@ -4135,13 +4135,24 @@ function bindMove() {
     b.textContent = ok ? 'Progression copiée ✓' : 'Copier ma progression'; if (!ok) toast('Sélectionne tout le texte et copie-le');
   };
 }
+// Lit un code même si le téléphone a changé les guillemets, ajouté du texte autour ou coupé des lignes
+function parseMove(t) {
+  t = String(t || '').replace(/[\u200b-\u200f\u2060\ufeff]/g, '');
+  const a = t.indexOf('{'), z = t.lastIndexOf('}'); if (a < 0) return { why: 'vide' };
+  const raw = z > a ? t.slice(a, z + 1) : t.slice(a);
+  for (const x of [raw, raw.replace(/[«“„]\s*|\s*[»”]/g, '"'), raw.replace(/[«“„]\s*|\s*[»”]/g, '"').replace(/[\r\n\u00a0\u202f]+/g, '')]) {
+    try { const v = JSON.parse(x); if (v && typeof v === 'object' && v.prog && typeof v.prog === 'object') return { v }; } catch (e) {}
+  }
+  return { why: 'coupe' };
+}
 function importView() {
-  const o = modal(`<h3>Récupérer ma progression</h3><p>Dans la version Claude, ouvre « À distance » et touche « Copier ma progression ». Puis colle ici.</p><textarea class="din" id="im-t" rows="4" placeholder="Colle ici" style="background:#e9e4da;color:var(--dark)"></textarea><p id="im-e" style="color:#b3382c;margin:8px 0 0"></p><button class="cta" id="im-go">Récupérer</button><button class="cta ghost" id="m-x">Annuler</button>`, { 'm-x': () => {} });
+  const o = modal(`<h3>Récupérer ma progression</h3><p>Dans la version Claude, ouvre « À distance » et touche « Copier ma progression ». Puis colle ici.</p><textarea class="din" id="im-t" rows="4" placeholder="Colle ici" style="background:#e9e4da;color:var(--dark)"></textarea><p id="im-e" style="color:#b3382c;margin:8px 0 0"></p>${navigator.clipboard && navigator.clipboard.readText ? '<button class="cta" id="im-p">Coller et récupérer</button><button class="cta ghost" id="im-go">Récupérer le texte ci-dessus</button>' : '<button class="cta" id="im-go">Récupérer</button>'}<button class="cta ghost" id="m-x">Annuler</button>`, { 'm-x': () => {} });
+  const ip = o.querySelector('#im-p');
+  if (ip) ip.onclick = async () => { try { o.querySelector('#im-t').value = await navigator.clipboard.readText(); } catch (e) { o.querySelector('#im-e').textContent = 'Colle le code dans le cadre, puis touche « Récupérer le texte ci-dessus ».'; return; } o.querySelector('#im-go').click(); };
   o.querySelector('#im-go').onclick = () => {
-    let v = null; const t = o.querySelector('#im-t').value.trim();
-    try { if (t.startsWith(MOVE_TAG)) v = JSON.parse(t.slice(MOVE_TAG.length)); } catch (e) {}
-    if (!v || typeof v !== 'object' || !v.prog || typeof v.prog !== 'object') { o.querySelector('#im-e').textContent = "Ce texte n'est pas une progression complète. Recopie-la depuis la version Claude."; return; }
-    S = mergeState(S, v); save(); o.remove(); toast('Progression récupérée'); home();
+    const { v, why } = parseMove(o.querySelector('#im-t').value);
+    if (!v) { o.querySelector('#im-e').textContent = why === 'vide' ? "Colle d'abord le code copié dans la version Claude." : "Le code est incomplet : il doit finir par une accolade }. Recopie-le en entier."; return; }
+    S = mergeState(S, v); save(); o.remove(); toast(`Progression récupérée : ${S.xp} XP, ${Object.keys(S.prog).length} lignes`); home();
   };
 }
 // Accueil : accès direct aux jeux et à la connexion Google
