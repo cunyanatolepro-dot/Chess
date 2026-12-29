@@ -327,12 +327,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .trrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 40px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #3a3a3a;font-size:14px}
 .trrow:first-child{border-top:0;padding-top:0}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
-.ptile{background:var(--bg2);border-radius:20px;padding:14px 16px;text-align:left;color:var(--ink);display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
-.ptile i{font-style:normal;font-size:24px;grid-row:1/3}
-.ptile b{font-size:15.5px}
+.ptile{background:var(--bg2);border-radius:20px;padding:14px 12px;text-align:left;color:var(--ink);display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;white-space:nowrap}
+.ptile i{grid-row:1/3;width:38px;height:38px;border-radius:50%;background:var(--cream);color:var(--dark);display:flex;align-items:center;justify-content:center}
+.ptile b{font-size:14.5px}
 .ptile small{color:var(--mute);font-size:12.5px}
 .gline{width:100%;display:flex;justify-content:space-between;background:var(--bg2);color:var(--ink);border-radius:16px;padding:13px 16px;font-size:14.5px;font-weight:600;margin-bottom:6px}
 .gline span{color:var(--mute)}
+.ico{display:inline-block;vertical-align:-.18em;flex:none}
+.em{display:inline-flex;width:76px;height:76px;border-radius:50%;align-items:center;justify-content:center;color:var(--dark);border:2px solid var(--dark);line-height:0}
+.em .ico{vertical-align:0}
+.em.teal{background:var(--teal)}.em.sal{background:var(--salmon)}.em.cr{background:#e9e4da}
+.rk{font-style:normal;display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;color:var(--dark);font-size:13px;font-weight:700}
+.r0{background:var(--salmon)}.r1{background:var(--teal)}.r2{background:var(--cream)}
 </style>
 </head>
 <body>
@@ -3723,6 +3729,30 @@ const I = {
   pause: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>',
   bulb: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>'
 };
+// Icônes au trait de l'appli : ic() = trait seul, em() = pastille de couleur (fenêtres de résultat)
+const ICP = {
+  puzzle: '<path d="M4.5 8.5h4.2c-.7-.6-1.1-1.3-1.1-2.1a2.4 2.4 0 0 1 4.8 0c0 .8-.4 1.5-1.1 2.1h4.2v4.2c.6-.7 1.3-1.1 2.1-1.1a2.4 2.4 0 0 1 0 4.8c-.8 0-1.5-.4-2.1-1.1v4.2h-11z"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5S9.400 5.900 12 3.500z"/>',
+  duo: '<circle cx="7.500" cy="7.500" r="2.500"/><path d="M3.500 19h8c0-3-1.700-4.200-2.300-9H5.800c-.6 4.800-2.300 6-2.300 9z"/><circle cx="16.500" cy="7.500" r="2.500"/><path d="M14.200 19h6.300c0-3-1.700-4.200-2.300-9h-2.700"/>',
+  knight: '<path d="M9 20h8c0-4-.5-7.500-2.500-10C13 8 11 7 9.500 7L9 5l-1.500 2.300C6 8 5 9.500 4.500 11l-.5 1.500 1.500 1 1.600-1 2-.3C7.600 13.800 7 15.500 7 17.500zM6 20h13"/>',
+  king: '<path d="M12 3v4M10.200 4.800h3.600M8 19.500h8M8.500 16.500h7c2.500-1.600 4-3.200 4-5.200 0-3.300-4.500-4.300-7.500-.8-3-3.500-7.500-2.500-7.500.8 0 2 1.500 3.600 4 5.200z"/>',
+  trophy: '<path d="M7.500 4.500h9v5a4.500 4.500 0 0 1-9 0zM7.500 6H4.500c0 2.700 1.100 4.300 3.300 4.700M16.500 6h3c0 2.700-1.100 4.300-3.300 4.700M12 14v3M8.500 19.500h7M9.800 19.500c0-1.500.9-2.500 2.200-2.500s2.200 1 2.200 2.500"/>',
+  target: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
+  warn: '<path d="M12 4.500 20.500 19h-17zM12 10v4M12 16.500v.1"/>',
+  trap: '<path d="M4 9.500c0 6 3.200 9.500 8 9.500s8-3.500 8-9.500M4 9.500l2.700 2.700L9.300 9.500l2.700 2.700 2.700-2.700 2.600 2.700L20 9.500M12 5v2"/>',
+  star: '<path d="M12 4l2.400 5 5.600.7-4.100 3.800 1.100 5.500-5-2.700-5 2.700 1.100-5.500L4 9.700 9.600 9z"/>',
+  redo: '<path d="M19 12a7 7 0 1 1-2.200-5.100M19 4v4h-4"/>',
+  cap: '<path d="M2.500 9.500 12 5l9.500 4.500L12 14zM6.500 11.500V16c0 1.500 2.500 3 5.500 3s5.500-1.500 5.500-3v-4.500"/>',
+  book: '<path d="M12 6.500C10 5 7.300 4.500 4 4.700v13c3.300-.2 6 .3 8 1.800 2-1.500 4.700-2 8-1.800v-13c-3.300-.2-6 .3-8 1.800zM12 6.500v13"/>',
+  swords: '<path d="M5 4.500h2.500L17 14M19 4.500h-2.500L7 14M4.500 13.500l5 5M19.500 13.500l-5 5M7 16l-2.500 3M17 16l2.500 3"/>',
+  search: '<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/>',
+  pause: '<path d="M9 6v12M15 6v12"/>',
+  draw: '<path d="M6 9.500h12M6 14.500h12"/>',
+  flag: '<path d="M6.500 20.500v-16M6.500 5c4-2 6.500 2 11.500 0v8.500c-5 2-7.500-2-11.500 0"/>'
+};
+const ic = (n, sz = 24) => `<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
+const EMC = { warn: 'sal', trap: 'sal', redo: 'sal', flag: 'sal', draw: 'cr', pause: 'cr', search: 'cr' };
+const em = n => `<span class="em ${EMC[n] || 'teal'}">${ic(n, 40)}</span>`;
 function badge(size) {
   let d = ''; const n = 12, R = 16.5, r = 14.2;
   for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n - Math.PI / 2, rr = i % 2 ? r : R; d += (i ? 'L' : 'M') + (18 + rr * Math.cos(a)).toFixed(2) + ' ' + (18 + rr * Math.sin(a)).toFixed(2); }
@@ -4090,7 +4120,7 @@ function candidates() {
 function playCard() {
   let on = ''; try { on = localStorage.getItem(KEY + '-fb'); } catch (e) {}
   const t = (id, ic, b, sm) => `<button class="ptile" id="${id}"><i>${ic}</i><b>${b}</b><small>${sm}</small></button>`;
-  return `<div class="pgrid">${t('pc-pz', '🧩', 'Puzzles', `${(S.pz && S.pz.pts) || 0} points · défis`)}${t('pc-dist', '🌍', 'À distance', distTurns ? `À toi : ${distTurns}` : 'Défie un ami')}${t('pc-bot', '🤖', "Contre l'ordi", 'De 1000 à 2200')}${t('pc-duo', '👥', 'À deux', 'Même écran')}</div>
+  return `<div class="pgrid">${t('pc-pz', ic('puzzle'), 'Puzzles', `${(S.pz && S.pz.pts) || 0} points`)}${t('pc-dist', ic('globe'), 'À distance', distTurns ? `À toi : ${distTurns}` : 'Défie un ami')}${t('pc-bot', ic('knight'), "Contre l'ordi", '1000 à 2200')}${t('pc-duo', ic('duo'), 'À deux', 'Même écran')}</div>
     <button class="gline" id="pc-g">${window.FB_CONFIG === undefined ? "Défis en ligne : ouvrir l'appli installée" : on ? 'Compte Google connecté' : 'Se connecter avec Google'}<span>›</span></button>`;
 }
 function bindPlayCard() {
@@ -4399,7 +4429,7 @@ function notaDrill(kind, keep) {
     S.xp += gain; touchStreak(); save();
     const nxt = NOTA[NOTA.findIndex(x => x.k === kind) + 1];
     const acc = timed && s.score + s.miss ? ` · ${Math.round(s.score / (s.score + s.miss) * 100)} % de réussite` : '';
-    modal(`<div class="big">${rec ? '🏆' : s.score >= cfg.goal ? '🎯' : '📍'}</div><h3>${s.score}${moveD ? '/10' : ' case' + (s.score > 1 ? 's' : '')}${timed ? ' en 30 s' : ''}</h3><p>${rec ? 'Nouveau record !' : `Record : ${Math.max(prev, s.score)}${moveD ? '/10' : ''}`}${acc}${moveD ? ` · ${mmss(performance.now() - s.t0)}` : ''}</p><p class="mute">Objectif : ${cfg.goal}${moveD ? '/10' : ''}${s.score >= cfg.goal ? ' ✓' : ''}</p>${gain ? `<div class="xp">+${gain} XP</div>` : ''}<button class="cta" id="m-again">Rejouer</button>${nxt ? `<button class="cta ghost" id="m-next">${nxt.t}</button>` : ''}<button class="cta ghost" id="m-menu">Menu</button>`,
+    modal(`<div class="big">${em(rec ? 'trophy' : s.score >= cfg.goal ? 'star' : 'target')}</div><h3>${s.score}${moveD ? '/10' : ' case' + (s.score > 1 ? 's' : '')}${timed ? ' en 30 s' : ''}</h3><p>${rec ? 'Nouveau record !' : `Record : ${Math.max(prev, s.score)}${moveD ? '/10' : ''}`}${acc}${moveD ? ` · ${mmss(performance.now() - s.t0)}` : ''}</p><p class="mute">Objectif : ${cfg.goal}${moveD ? '/10' : ''}${s.score >= cfg.goal ? ' ✓' : ''}</p>${gain ? `<div class="xp">+${gain} XP</div>` : ''}<button class="cta" id="m-again">Rejouer</button>${nxt ? `<button class="cta ghost" id="m-next">${nxt.t}</button>` : ''}<button class="cta ghost" id="m-menu">Menu</button>`,
       { __dismiss: false, 'm-again': () => notaDrill(kind), 'm-next': () => notaDrill(nxt.k), 'm-menu': parcours });
   }
   // --- cases ---
@@ -4560,7 +4590,7 @@ function parcours() {
     h += `<button class="grp grpbtn" id="others"><span>Autres ouvertures (${others.length})</span><span style="color:var(--mute);font-family:var(--sans);font-size:15px">${showOthers ? 'Masquer' : 'Afficher'}</span></button>`;
     if (showOthers) others.forEach(c => h += chapterCard(c, t));
   }
-  h += `<div class="chap" style="margin-top:22px"><div class="head"><div class="ic" style="font-size:24px">🧩</div><div><h2>Puzzles</h2><div class="sub">${(S.pz && S.pz.pts) || 0} points · défis et classement</div></div></div><button class="cta" id="pzgo">Faire des puzzles</button></div>`;
+  h += `<div class="chap" style="margin-top:22px"><div class="head"><div class="ic">${ic('puzzle', 26)}</div><div><h2>Puzzles</h2><div class="sub">${(S.pz && S.pz.pts) || 0} points · défis et classement</div></div></div><button class="cta" id="pzgo">Faire des puzzles</button></div>`;
   h += `<div class="chap" style="margin-top:22px"><div class="head"><div class="ic">${I.robot.replace('width="34" height="34"', 'width="26" height="26"')}</div><div><h2>Partie libre</h2><div class="sub">Choisis le niveau de l'ordi (Elo approximatif)</div></div></div>
     <div class="seg" id="seg-c" style="margin-bottom:8px"><button data-v="w">Blancs</button><button data-v="b">Noirs</button></div>
     <div class="seg multi" id="seg-l">${Object.entries(LEVELS).map(([k, v]) => `<button data-v="${k}">${v.label}</button>`).join('')}</div>
@@ -4821,7 +4851,7 @@ function statOverview(body) {
     <button class="cta ghost" id="reset">Réinitialiser la progression</button>`;
   document.getElementById('st-games').onclick = gamesView;
   SF.start().then(ok => { const el = document.getElementById('enginfo'); if (el) el.textContent = ok ? `Moteur : ${SF.kind}, directement dans ton navigateur.` : 'Moteur : interne (Stockfish ne peut pas se charger ici).'; });
-  document.getElementById('reset').onclick = () => modal(`<div class="big">⚠️</div><h3>Tout effacer ?</h3><p>XP, série, lignes apprises et statistiques seront remis à zéro.</p><button class="cta" id="m-yes">Oui, effacer</button><button class="cta ghost" id="m-no">Annuler</button>`, { 'm-yes': () => { S = { xp: 0, streak: 0, best: 0, lastDay: null, days: [], prog: {}, wins: 0, fav: {}, focus: 0, tests: {}, err: {}, games: [], hist: [], coord: {}, log: [], rep: S.rep || null }; save(); home(); }, 'm-no': () => {} });
+  document.getElementById('reset').onclick = () => modal(`<div class="big">${em('warn')}</div><h3>Tout effacer ?</h3><p>XP, série, lignes apprises et statistiques seront remis à zéro.</p><button class="cta" id="m-yes">Oui, effacer</button><button class="cta ghost" id="m-no">Annuler</button>`, { 'm-yes': () => { S = { xp: 0, streak: 0, best: 0, lastDay: null, days: [], prog: {}, wins: 0, fav: {}, focus: 0, tests: {}, err: {}, games: [], hist: [], coord: {}, log: [], rep: S.rep || null }; save(); home(); }, 'm-no': () => {} });
 }
 const statList = () => (S.log || []).filter(x => x.src !== 'duo' && (statSrc === 'all' || x.src === statSrc));
 const srcTxt = () => statSrc === 'pgn' ? ' importée' : statSrc === 'app' ? " contre l'ordi" : '';
@@ -4847,7 +4877,7 @@ function statGames(body) {
   else {
     const best = an.reduce((a, x) => x.acc > a.acc ? x : a, an[0]), withQ = an.filter(x => x.q), nq = withQ.length || 1;
     const q = QK.map((k, j) => withQ.reduce((a, x) => a + (x.q[j] || 0), 0)), qn = q.reduce((a, b) => a + b, 0);
-    const P = [['Ouverture', '📖'], ['Milieu de jeu', '⚔️'], ['Finale', '♔']].map(([l, ic], j) => ({ j, l, ic, v: avgOf(withQ.map(x => x.ph && x.ph[j]).filter(v => v != null)) }));
+    const P = [['Ouverture', 'book'], ['Milieu de jeu', 'swords'], ['Finale', 'king']].map(([l, k], j) => ({ j, l, ic: ic(k, 17), v: avgOf(withQ.map(x => x.ph && x.ph[j]).filter(v => v != null)) }));
     const known = P.filter(p => p.v != null), weak = known.slice().sort((a, b) => a.v - b.v)[0];
     const oppAvg = avgOf(an.filter(x => x.oa != null).map(x => x.oa));
     h += `<div class="chap"><div class="stbig"><div><b>${avgOf(an.map(x => x.acc))} %</b><span>ta précision moyenne sur ${an.length} partie${an.length > 1 ? 's analysées' : ' analysée'}</span></div><div><b>${best.acc} %</b><span>ta meilleure précision</span></div></div>
@@ -4962,7 +4992,7 @@ function renderWhy(chap, L, id, opt) {
   let more = false; try { more = localStorage.getItem(KEY + '-why') === '1'; } catch (e) {}
   const lbl = L.goal ? 'Pourquoi c\'est important' : 'L\'idée de l\'ouverture';
   const head = mix ? 'L\'idée de l\'ouverture' : L.goal ? 'Pourquoi cet exercice ?' : 'Pourquoi cette ligne ?';
-  const risk = L.risky ? `<p class="risk">⚠️ Ouverture risquée : efficace en blitz et contre des joueurs qui ne la connaissent pas, mais un adversaire préparé obtient l'avantage. À garder comme arme surprise.</p>` : '';
+  const risk = L.risky ? `<p class="risk">${ic('warn', 16)} Ouverture risquée : efficace en blitz et contre des joueurs qui ne la connaissent pas, mais un adversaire préparé obtient l'avantage. À garder comme arme surprise.</p>` : '';
   el.innerHTML = `<div class="why ${more ? '' : 'closed'}"><div class="wtop"><span class="q">?</span><div><b>${head}</b><p>${fr(line || open)}</p>${risk}</div></div>${line && open ? `<button class="wh">${lbl}<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="wb">${fr(open)}</div>` : ''}</div>`;
   const btn = el.querySelector('.wh');
   if (btn) btn.onclick = () => { const w = el.firstChild; w.classList.toggle('closed'); try { localStorage.setItem(KEY + '-why', w.classList.contains('closed') ? '0' : '1'); } catch (e) {} };
@@ -5056,7 +5086,7 @@ function complete(c) {
   const after = rankInfo().name;
   const next = chap.items[chap.items.indexOf(id) + 1];
   const title = c.mix ? (perfect ? 'Sans faute !' : 'Variante terminée') : L.goal ? (perfect ? 'Exercice parfait' : 'Exercice réussi') : L.trap ? (perfect ? 'Piège parfait' : 'Piège réussi') : (perfect ? 'Ligne maîtrisée' : 'Ligne terminée');
-  const big = L.goal ? '🎯' : L.trap ? '🪤' : (perfect ? '🏆' : '👏');
+  const big = em(L.goal ? 'target' : L.trap ? 'trap' : (perfect ? 'trophy' : 'star'));
   const what = L.goal ? 'essai' : 'erreur';
   const detail = guided ? 'Mode guidé : rejoue-la sans aide pour gagner des étoiles.' : (perfect ? `Sans faute ! Prochaine révision dans ${INTERVALS[box]} jour${INTERVALS[box] > 1 ? 's' : ''}.` : `${errors} ${what}${errors > 1 ? 's' : ''} raté${errors > 1 ? 's' : ''}${hintUsed ? ', avec indice' : ''}. Il reviendra demain en révision.`);
   const html = `<div class="big">${big}</div><h3>${title}</h3>${c.mix ? `<p>C'était : <b>${fr(L.name)}</b></p>` : ''}<div class="stars">${'★'.repeat(box)}${'☆'.repeat(5 - box)}</div><div class="xp">+${gain} XP</div><p>${detail}</p>${after !== before ? `<p style="color:var(--dark);font-weight:700">Nouveau rang : ${after} !</p>` : ''}
@@ -5101,7 +5131,7 @@ function startGoal(chId, id, queue, attempt) {
   document.getElementById('retry').onclick = () => { s.dead = true; startGoal(chId, id, queue, attempt + 1); };
   function fail(txt) {
     board.locked = true; s.dead = true;
-    setTimeout(() => modal(`<div class="big">😓</div><h3>Pas cette fois</h3><p>${fr(txt)}</p><button class="cta" id="m-retry">Réessayer</button><button class="cta ghost" id="m-sol">Voir la solution</button><button class="cta ghost" id="m-home">Menu</button>`,
+    setTimeout(() => modal(`<div class="big">${em('redo')}</div><h3>Pas cette fois</h3><p>${fr(txt)}</p><button class="cta" id="m-retry">Réessayer</button><button class="cta ghost" id="m-sol">Voir la solution</button><button class="cta ghost" id="m-home">Menu</button>`,
       { __dismiss: false, 'm-retry': () => startGoal(chId, id, queue, attempt + 1), 'm-sol': () => { preview(id, color); }, 'm-home': home }), 400);
   }
   function win() { board.locked = true; s.dead = true; complete({ chId, id, chap, L, errors: attempt, hintUsed: s.hintUsed, guided: false, queue: queue || [], color, game: g }); }
@@ -5246,7 +5276,7 @@ function startTest(chId) {
       const before = rankInfo().name;
       S.xp += gain; touchStreak(); save();
       const after = rankInfo().name, pct = Math.round(sc / n * 100);
-      modal(`<div class="big">${pass ? (sc === n ? '🏆' : '🎓') : '📚'}</div><h3>${pass ? (sc === n ? 'Sans faute !' : 'Test réussi') : 'Pas encore'}</h3>
+      modal(`<div class="big">${em(pass ? (sc === n ? 'trophy' : 'cap') : 'book')}</div><h3>${pass ? (sc === n ? 'Sans faute !' : 'Test réussi') : 'Pas encore'}</h3>
         <div class="stars" style="font-size:30px;font-family:var(--serif);letter-spacing:0">${sc}/${n}</div><div class="xp">+${gain} XP</div>
         <p>${pass ? (first ? 'Chapitre validé : badge débloqué !' : `${pct} % de bonnes réponses.`) : `Il faut ${Math.ceil(n * .75)} bonnes réponses sur ${n}. Tes erreurs sont ajoutées à « Mes erreurs » pour les revoir.`}</p>
         ${after !== before ? `<p style="color:var(--dark);font-weight:700">Nouveau rang : ${after} !</p>` : ''}
@@ -5263,7 +5293,7 @@ function startErrors() {
     onDone: (sc, n) => {
       const gain = sc * 4; S.xp += gain; touchStreak(); save();
       const left = errList(true).length;
-      modal(`<div class="big">${sc === n ? '🎯' : '🔁'}</div><h3>${sc}/${n} corrigées</h3><div class="xp">+${gain} XP</div>
+      modal(`<div class="big">${em(sc === n ? 'target' : 'redo')}</div><h3>${sc}/${n} corrigées</h3><div class="xp">+${gain} XP</div>
         <p>Une position disparaît après deux bonnes réponses, à quelques jours d'écart. ${left ? `Il en reste ${left} dans ta liste.` : 'Ta liste est vide, bravo !'}</p>
         <button class="cta" id="m-home">Menu</button>`, { __dismiss: false, 'm-home': home });
     } });
@@ -5352,7 +5382,7 @@ function startMix(chId) {
 }
 // ---------- analyse de partie ----------
 const AN_LBL = { best: 'Meilleur coup', good: 'Bon coup', inacc: 'Imprécision', mistake: 'Erreur', blunder: 'Gaffe', book: 'Théorie' };
-const AN_SYM = { best: '★', good: '✓', inacc: '?!', mistake: '?', blunder: '??', book: '📖' };
+const AN_SYM = { best: '★', good: '✓', inacc: '?!', mistake: '?', blunder: '??', book: ic('book', 13) };
 const AN_COL = { best: '#95c4c4', good: '#cfc9bf', inacc: '#e8c46b', mistake: '#f0a35e', blunder: '#e2604f', book: '#d8b98a' };
 let BOOKI = null;
 function bookIdx() {
@@ -5469,7 +5499,7 @@ async function reviewGame(gm) {
   if (!D.ucis.length) { toast('Partie trop courte pour être analysée'); return gamesView(); }
   if (!gm.an || !gm.an.e || gm.an.e.length !== D.fens.length) {
     app.innerHTML = `<div class="bar"><button class="round sm" id="back" aria-label="Retour">${I.back}</button><div class="title"><b>Analyse de la partie</b><small>${D.ucis.length} demi-coups</small></div><span style="width:46px"></span></div>
-      <div class="anprog"><div class="big">🔎</div><h3>Analyse en cours…</h3><div class="pbar" style="visibility:visible"><i id="anbar" style="width:0%"></i></div><p id="antxt">${SF.ok ? `Position 0 / ${D.fens.length}` : 'Chargement du moteur…'}</p><p class="mute">Le moteur examine chaque position de la partie : compte environ ${Math.max(10, Math.ceil(D.fens.length * 0.45))} secondes. Garde l'appli ouverte.</p></div>`;
+      <div class="anprog"><div class="big">${em('search')}</div><h3>Analyse en cours…</h3><div class="pbar" style="visibility:visible"><i id="anbar" style="width:0%"></i></div><p id="antxt">${SF.ok ? `Position 0 / ${D.fens.length}` : 'Chargement du moteur…'}</p><p class="mute">Le moteur examine chaque position de la partie : compte environ ${Math.max(10, Math.ceil(D.fens.length * 0.45))} secondes. Garde l'appli ouverte.</p></div>`;
     document.getElementById('back').onclick = () => { s.dead = true; gamesView(); };
     const an = await analysePositions(D.fens, (i, n) => { const b = document.getElementById('anbar'); if (b) b.style.width = (i / n * 100) + '%'; const t = document.getElementById('antxt'); if (t) t.textContent = `Position ${i} / ${n}`; }, () => !s.dead);
     if (!an || s.dead) return;
@@ -5693,7 +5723,7 @@ function duoGame(cfg) {
   app.innerHTML = `<div class="bar"><button class="round sm" id="back" aria-label="Retour">${I.back}</button><div class="title"><b>${esc(W)} – ${esc(B)}</b><small>${tcLabel(cfg.tc)} · ${table ? 'face à face' : 'on se passe le téléphone'}</small></div><button class="round sm" id="flip" aria-label="Retourner">${I.flip}</button></div>
     <div class="dpl${table ? ' rot' : ''}" id="pl-top"></div><div class="board" id="board"></div><div class="dpl" id="pl-bot"></div>
     <div class="moves" id="moves"></div><div id="info"></div>
-    <div class="dacts"><button class="chip" id="undo">↶ Annuler</button>${timed ? '<button class="chip" id="pause">⏸ Pause</button>' : ''}<button class="chip" id="draw">½ Nulle</button><button class="chip" id="resign" style="margin-left:auto">Abandon</button></div>`;
+    <div class="dacts"><button class="chip" id="undo">↶ Annuler</button>${timed ? `<button class="chip" id="pause">${ic('pause', 14)} Pause</button>` : ''}<button class="chip" id="draw">½ Nulle</button><button class="chip" id="resign" style="margin-left:auto">Abandon</button></div>`;
   const g = s.game = new Chess(), info = document.getElementById('info'), mvEl = document.getElementById('moves');
   const board = new Board(document.getElementById('board'), m => play(m));
   board.otb = table; board.orient = 'w'; board.userColor = 'w';
@@ -5730,7 +5760,7 @@ function duoGame(cfg) {
     const gm = saveGame(rw); touchStreak(); save(); relWake();
     const title = rw === .5 ? 'Partie nulle' : `Victoire ${deX(esc(rw === 1 ? W : B))} !`;
     say('neu', `${title} ${why}`);
-    setTimeout(() => modal(`<div class="big">${rw === .5 ? '🤝' : '🏆'}</div><h3>${title}</h3><p>${why}</p>${gm ? '<button class="cta" id="m-an">Analyser la partie</button>' : ''}<button class="cta ${gm ? 'ghost' : ''}" id="m-re">Revanche (couleurs inversées)</button><button class="cta ghost" id="m-menu">Menu</button>`,
+    setTimeout(() => modal(`<div class="big">${em(rw === .5 ? 'draw' : 'trophy')}</div><h3>${title}</h3><p>${why}</p>${gm ? '<button class="cta" id="m-an">Analyser la partie</button>' : ''}<button class="cta ${gm ? 'ghost' : ''}" id="m-re">Revanche (couleurs inversées)</button><button class="cta ghost" id="m-menu">Menu</button>`,
       { __dismiss: false, 'm-an': () => duoReview(gm), 'm-re': () => duoGame({ ...cfg, wn: cfg.bn, bn: cfg.wn }), 'm-menu': parcours }), 450);
   }
   function checkEnd() {
@@ -5778,7 +5808,7 @@ function duoGame(cfg) {
       if (s.running) s.clock[g.turn()] = left(g.turn());
       s.paused = true; draw();
       say('neu', auto ? 'Pause automatique : l\'appli est passée en arrière-plan.' : 'Partie en pause.');
-      modal(`<div class="big">⏸</div><h3>Pause</h3><p>Les pendules sont arrêtées.</p><button class="cta" id="m-go">Reprendre</button>`, { __dismiss: false, 'm-go': () => { s.paused = false; s.turnStart = now(); draw(); say('neu', `${esc(NM[g.turn()])} doit jouer.`); } });
+      modal(`<div class="big">${em('pause')}</div><h3>Pause</h3><p>Les pendules sont arrêtées.</p><button class="cta" id="m-go">Reprendre</button>`, { __dismiss: false, 'm-go': () => { s.paused = false; s.turnStart = now(); draw(); say('neu', `${esc(NM[g.turn()])} doit jouer.`); } });
     }
   }
   const leave = () => { s.dead = true; clearInterval(s.timer); relWake(); document.removeEventListener('visibilitychange', onVis); parcours(); };
@@ -5795,7 +5825,7 @@ function duoGame(cfg) {
     draw(); say('neu', `Coup annulé : ${esc(NM[g.turn()])} rejoue.`);
   };
   const pb = document.getElementById('pause'); if (pb) pb.onclick = () => pause(false);
-  document.getElementById('draw').onclick = () => { if (s.ended || !g.history().length) return; modal(`<div class="big">🤝</div><h3>Partie nulle ?</h3><p>À n'accepter que si les deux joueurs sont d'accord.</p><button class="cta" id="m-yes">Oui, nulle</button><button class="cta ghost" id="m-no">Non, on continue</button>`, { 'm-yes': () => end(.5, 'Nulle par accord mutuel.'), 'm-no': () => {} }); };
+  document.getElementById('draw').onclick = () => { if (s.ended || !g.history().length) return; modal(`<div class="big">${em('draw')}</div><h3>Partie nulle ?</h3><p>À n'accepter que si les deux joueurs sont d'accord.</p><button class="cta" id="m-yes">Oui, nulle</button><button class="cta ghost" id="m-no">Non, on continue</button>`, { 'm-yes': () => end(.5, 'Nulle par accord mutuel.'), 'm-no': () => {} }); };
   document.getElementById('resign').onclick = () => { if (s.ended || !g.history().length) return; modal(`<h3>Qui abandonne ?</h3><button class="cta" id="m-w">${esc(W)} (Blancs)</button><button class="cta" id="m-b">${esc(B)} (Noirs)</button><button class="cta ghost" id="m-x">Annuler</button>`, { 'm-w': () => end(0, `${esc(W)} abandonne.`), 'm-b': () => end(1, `${esc(B)} abandonne.`), 'm-x': () => {} }); };
   draw();
   say('neu', `${esc(W)} commence avec les Blancs.${timed ? ' Les pendules démarrent après le premier coup.' : ''}`);
@@ -6222,7 +6252,7 @@ function pzDuelView(id) {
     if (view !== 'dist' || !s.exists()) return;
     const D = s.data(), P = D.players.map(u => ({ u, n: D.names[u] || '?', r: D.res && D.res[u] }));
     const opp = P.find(x => x.u !== uid), mine = D.res && D.res[uid], both = P.length === 2 && P.every(x => x.r);
-    const verdict = both ? (P[0].r.pts === P[1].r.pts ? 'Égalité !' : ((P.find(x => x.u === uid).r.pts > opp.r.pts) ? 'Tu gagnes le défi ! 🏆' : `${esc(opp.n)} gagne le défi.`)) : '';
+    const verdict = both ? (P[0].r.pts === P[1].r.pts ? 'Égalité !' : ((P.find(x => x.u === uid).r.pts > opp.r.pts) ? 'Tu gagnes le défi !' : `${esc(opp.n)} gagne le défi.`)) : '';
     body.innerHTML = `<div class="chap">${verdict ? `<h2 class="sth">${verdict}</h2>` : ''}${P.map(x => `<div class="strow" style="grid-template-columns:minmax(0,1fr) auto"><span class="stl"><b>${esc(x.n)}</b><small>${x.r ? x.r.ok.map(o => o ? '✓' : '✕').join(' ') : 'pas encore joué'}</small></span><span class="stp">${x.r ? x.r.pts + ' pts' : '–'}</span></div>`).join('')}${!opp ? `<p class="stnote">En attente d'un adversaire : envoie-lui le lien.</p>` : ''}</div>
       ${!mine ? '<button class="cta" id="go">Jouer mes 5 puzzles</button>' : ''}${!both ? '<button class="cta ghost" id="sh">Envoyer le lien</button>' : '<button class="cta ghost" id="rv">Revanche (5 nouveaux puzzles)</button>'}`;
     const on = (k, f) => { const b = document.getElementById(k); if (b) b.onclick = f; };
@@ -6240,7 +6270,7 @@ async function pzDuelList() {
     if (!L.length || !document.getElementById('p-duels')) return;
     el.innerHTML = `<h3 class="grp" style="margin-top:18px">Mes défis</h3>` + L.map(D => { const o = D.players.find(u => u !== uid), me = D.res && D.res[uid], ot = o && D.res && D.res[o];
       const st = me && ot ? (me.pts > ot.pts ? 'Gagné' : me.pts < ot.pts ? 'Perdu' : 'Égalité') + ` ${me.pts}–${ot.pts}` : !me ? 'À toi de jouer' : 'En attente de ' + (o ? D.names[o] : 'un adversaire');
-      return `<button class="item pduel" data-d="${D.id}"><span class="st" style="font-size:20px">🧩</span><span class="t">${esc(o ? D.names[o] : 'Adversaire à venir')}<small>${st}</small></span></button>`; }).join('');
+      return `<button class="item pduel" data-d="${D.id}"><span class="st">${ic('puzzle')}</span><span class="t">${esc(o ? D.names[o] : 'Adversaire à venir')}<small>${st}</small></span></button>`; }).join('');
     el.querySelectorAll('.pduel').forEach(b => b.onclick = () => pzDuelView(b.dataset.d));
   } catch (e) {}
 }
@@ -6252,7 +6282,7 @@ async function pzBoard() {
     const draw = () => {
       const L = all.map(x => ({ ...x, v: tab === 'w' ? (x.wk === wk ? x.wpts || 0 : 0) : x.pts || 0 })).filter(x => tab === 't' || x.v > 0).sort((a, b) => b.v - a.v).slice(0, 50);
       body.innerHTML = `<div class="seg" id="tb" style="margin-bottom:14px"><button data-v="w">Cette semaine</button><button data-v="t">Depuis le début</button></div>
-        <div class="chap">${L.length ? L.map((x, k) => `<div class="strow" style="grid-template-columns:28px minmax(0,1fr) auto${x.u === uid ? ';font-weight:700' : ''}"><span class="stn" style="text-align:left">${k < 3 ? ['🥇', '🥈', '🥉'][k] : k + 1}</span><span class="stl">${esc(x.name || '?')}${x.u === uid ? ' (toi)' : ''}<small>${x.ok || 0} puzzles réussis</small></span><span class="stp">${x.v} pts</span></div>`).join('') : '<p style="margin:0;color:var(--mute)">Personne n\'a encore marqué de points cette semaine.</p>'}</div>
+        <div class="chap">${L.length ? L.map((x, k) => `<div class="strow" style="grid-template-columns:28px minmax(0,1fr) auto${x.u === uid ? ';font-weight:700' : ''}"><span class="stn" style="text-align:left">${k < 3 ? `<i class="rk r${k}">${k + 1}</i>` : k + 1}</span><span class="stl">${esc(x.name || '?')}${x.u === uid ? ' (toi)' : ''}<small>${x.ok || 0} puzzles réussis</small></span><span class="stp">${x.v} pts</span></div>`).join('') : '<p style="margin:0;color:var(--mute)">Personne n\'a encore marqué de points cette semaine.</p>'}</div>
         <p class="stnote" style="margin:4px">Tous les joueurs connectés de l'appli. La semaine repart de zéro chaque lundi.</p>`;
       document.querySelectorAll('#tb button').forEach(b => { b.classList.toggle('on', b.dataset.v === tab); b.onclick = () => { tab = b.dataset.v; draw(); }; });
     };
@@ -6298,7 +6328,7 @@ function startFree(color, fen, hist) {
     if (gain) S.xp += gain;
     const gm = saveGame(sc, g.isCheckmate() ? 'mat' : 'nulle');
     touchStreak(); save();
-    endModal(res, gain >= lv.xp ? '🏆' : (gain ? '🤝' : '😓'), `${gain ? `<div class="xp">+${gain} XP</div>` : ''}<p>L'analyse te montre tes erreurs et le meilleur coup à chaque moment.</p>`, gm);
+    endModal(res, em(gain >= lv.xp ? 'trophy' : (gain ? 'draw' : 'redo')), `${gain ? `<div class="xp">+${gain} XP</div>` : ''}<p>L'analyse te montre tes erreurs et le meilleur coup à chaque moment.</p>`, gm);
     return true;
   }
   async function computer() {
@@ -6329,7 +6359,7 @@ function startFree(color, fen, hist) {
     s.dead = true; s.ended = true; board.locked = true;
     if (!hist) record(0);
     const gm = saveGame(0, 'abandon'); save();
-    endModal('Partie abandonnée', '🏳️', '<p>Regarde où la partie a basculé avant de rejouer.</p>', gm);
+    endModal('Partie abandonnée', em('flag'), '<p>Regarde où la partie a basculé avant de rejouer.</p>', gm);
   };
   update();
   setMsg('neu', hist ? 'La théorie est finie : à toi de transformer l\'avantage !' : 'Bonne partie !');
