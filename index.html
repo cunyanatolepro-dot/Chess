@@ -339,6 +339,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .em.teal{background:var(--teal)}.em.sal{background:var(--salmon)}.em.cr{background:#e9e4da}
 .rk{font-style:normal;display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;color:var(--dark);font-size:13px;font-weight:700}
 .r0{background:var(--salmon)}.r1{background:var(--teal)}.r2{background:var(--cream)}
+.mvs{display:flex;gap:10px;align-items:center;margin:18px 0 10px;font-size:15px;line-height:1.4}
+.mvs b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--teal);color:var(--dark);display:flex;align-items:center;justify-content:center;font-size:13px}
 </style>
 </head>
 <body>
@@ -4116,16 +4118,42 @@ function candidates() {
   if (!out.length) for (const c of CHAPTERS) c.items.forEach((id, k) => { if (unlocked(c, k)) add(c, id, 'done'); });
   return out;
 }
+// Passage à l'appli unique : la version Claude donne un code de progression, l'appli installée le reçoit
+const MOVE_TAG = 'ECHECS1:';
+function moveCard(why) {
+  return `<div class="chap"><p class="lead" style="margin-top:0">${why} Cette version-ci tourne dans Claude, qui bloque ces connexions. L'autre appli fait <b>tout</b> : passes-y une fois, avec ta progression.</p>
+    <p class="mvs"><b>1</b>Copie ta progression.</p><button class="cta" id="mv-c">Copier ma progression</button><textarea class="din" id="mv-t" readonly rows="3" style="display:none;margin-top:10px"></textarea>
+    <p class="mvs"><b>2</b>Ouvre l'appli complète dans Safari, puis Partager, Sur l'écran d'accueil.</p><a class="cta ghost" href="${DIST_URL}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Ouvrir l'appli complète</a>
+    <p class="mvs"><b>3</b>Lance-la depuis sa nouvelle icône et touche « Récupérer ma progression ».</p></div>`;
+}
+function bindMove() {
+  const b = document.getElementById('mv-c'); if (!b) return;
+  b.onclick = async () => {
+    const t = MOVE_TAG + JSON.stringify(S), ta = document.getElementById('mv-t'); let ok = false;
+    try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {}
+    if (!ok) { ta.style.display = ''; ta.value = t; ta.focus(); ta.setSelectionRange(0, t.length); try { ok = document.execCommand('copy'); } catch (e) {} if (ok) ta.style.display = 'none'; }
+    b.textContent = ok ? 'Progression copiée ✓' : 'Copier ma progression'; if (!ok) toast('Sélectionne tout le texte et copie-le');
+  };
+}
+function importView() {
+  const o = modal(`<h3>Récupérer ma progression</h3><p>Dans la version Claude, ouvre « À distance » et touche « Copier ma progression ». Puis colle ici.</p><textarea class="din" id="im-t" rows="4" placeholder="Colle ici" style="background:#e9e4da;color:var(--dark)"></textarea><p id="im-e" style="color:#b3382c;margin:8px 0 0"></p><button class="cta" id="im-go">Récupérer</button><button class="cta ghost" id="m-x">Annuler</button>`, { 'm-x': () => {} });
+  o.querySelector('#im-go').onclick = () => {
+    let v = null; const t = o.querySelector('#im-t').value.trim();
+    try { if (t.startsWith(MOVE_TAG)) v = JSON.parse(t.slice(MOVE_TAG.length)); } catch (e) {}
+    if (!v || typeof v !== 'object' || !v.prog || typeof v.prog !== 'object') { o.querySelector('#im-e').textContent = "Ce texte n'est pas une progression complète. Recopie-la depuis la version Claude."; return; }
+    S = mergeState(S, v); save(); o.remove(); toast('Progression récupérée'); home();
+  };
+}
 // Accueil : accès direct aux jeux et à la connexion Google
 function playCard() {
   let on = ''; try { on = localStorage.getItem(KEY + '-fb'); } catch (e) {}
   const t = (id, ic, b, sm) => `<button class="ptile" id="${id}"><i>${ic}</i><b>${b}</b><small>${sm}</small></button>`;
   return `<div class="pgrid">${t('pc-pz', ic('puzzle'), 'Puzzles', `${(S.pz && S.pz.pts) || 0} points`)}${t('pc-dist', ic('globe'), 'À distance', distTurns ? `À toi : ${distTurns}` : 'Défie un ami')}${t('pc-bot', ic('knight'), "Contre l'ordi", '1000 à 2200')}${t('pc-duo', ic('duo'), 'À deux', 'Même écran')}</div>
-    <button class="gline" id="pc-g">${window.FB_CONFIG === undefined ? "Défis en ligne : ouvrir l'appli installée" : on ? 'Compte Google connecté' : 'Se connecter avec Google'}<span>›</span></button>`;
+    <button class="gline" id="pc-g">${window.FB_CONFIG === undefined ? "Tout avoir dans une seule appli" : on ? 'Compte Google connecté' : 'Se connecter avec Google'}<span>›</span></button>${window.FB_CONFIG && !S.xp ? '<button class="gline" id="pc-im">Récupérer ma progression<span>›</span></button>' : ''}`;
 }
 function bindPlayCard() {
   const on = (id, f) => document.getElementById(id).onclick = f;
-  on('pc-pz', pzHome); on('pc-dist', distHome); on('pc-duo', startDuo); on('pc-g', distHome);
+  on('pc-pz', pzHome); on('pc-dist', distHome); on('pc-duo', startDuo); on('pc-g', distHome); if (document.getElementById('pc-im')) on('pc-im', importView);
   on('pc-bot', () => { parcours(); const f = document.getElementById('fgo'); f.closest('.chap').scrollIntoView({ block: 'center' }); });
 }
 function home() {
@@ -4848,7 +4876,9 @@ function statOverview(body) {
     </div>
     <button class="cta ghost" id="st-games">Mes parties et analyses</button>
     <p class="enginfo" id="enginfo">Moteur : chargement…</p>
+    ${window.FB_CONFIG ? '<button class="cta ghost" id="st-im">Récupérer ma progression depuis Claude</button>' : ''}
     <button class="cta ghost" id="reset">Réinitialiser la progression</button>`;
+  const im = document.getElementById('st-im'); if (im) im.onclick = importView;
   document.getElementById('st-games').onclick = gamesView;
   SF.start().then(ok => { const el = document.getElementById('enginfo'); if (el) el.textContent = ok ? `Moteur : ${SF.kind}, directement dans ton navigateur.` : 'Moteur : interne (Stockfish ne peut pas se charger ici).'; });
   document.getElementById('reset').onclick = () => modal(`<div class="big">${em('warn')}</div><h3>Tout effacer ?</h3><p>XP, série, lignes apprises et statistiques seront remis à zéro.</p><button class="cta" id="m-yes">Oui, effacer</button><button class="cta ghost" id="m-no">Annuler</button>`, { 'm-yes': () => { S = { xp: 0, streak: 0, best: 0, lastDay: null, days: [], prog: {}, wins: 0, fav: {}, focus: 0, tests: {}, err: {}, games: [], hist: [], coord: {}, log: [], rep: S.rep || null }; save(); home(); }, 'm-no': () => {} });
@@ -5896,7 +5926,7 @@ async function distHome() {
   const body = distShell('À distance', 'Défis et parties en différé');
   if (window.FB_CONFIG === null) { body.innerHTML = `<div class="chap"><p class="lead" style="margin:0">La connexion Google n'est pas encore configurée : il manque le projet Firebase.</p></div>`; return; }
   if (!window.FB_CONFIG) {
-    body.innerHTML = `<div class="chap"><p class="lead" style="margin-top:0">Les parties à distance passent par la connexion Google. Elles marchent dans l'appli installée sur ton écran d'accueil, pas dans cette version.</p><a class="cta" href="${DIST_URL}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Ouvrir l'appli installée</a></div>`;
+    body.innerHTML = moveCard('Les parties à distance passent par ta connexion Google.'); bindMove();
     return;
   }
   try { await fbLoad(); } catch (e) { body.innerHTML = `<div class="chap"><p style="margin:0">Impossible de charger la connexion. Vérifie ta connexion internet.</p><button class="cta" id="re">Réessayer</button></div>`; document.getElementById('re').onclick = distHome; return; }
@@ -6134,8 +6164,8 @@ function pzHome() {
     ${pzOnline() ? `<button class="cta" id="p-day"${dayDone ? ' disabled' : ''}>${dayDone ? 'Puzzle du jour réussi ou tenté ✓' : 'Puzzle du jour (points ×2)'}</button>
     <div class="chap"><h2 class="sth">Série de puzzles</h2><div class="seg" id="p-diff">${PZ_DIFF.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div><button class="cta" id="p-run">Commencer</button></div>
     <div class="chap"><h2 class="sth">Défi puzzles</h2><p class="lead" style="margin-top:0">Les mêmes 5 puzzles pour toi et ton adversaire : le plus de points gagne.</p><button class="cta" id="p-duel">Lancer un défi</button><button class="cta ghost" id="p-board">Classement</button><div id="p-duels"></div></div>`
-    : `<div class="chap"><p class="lead" style="margin-top:0">Les puzzles viennent de Lichess et le classement passe par ta connexion Google : ils marchent dans l'appli installée sur ton écran d'accueil.</p><a class="cta" href="${DIST_URL}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Ouvrir l'appli installée</a></div>`}`;
-  if (!pzOnline()) return;
+    : moveCard('Les puzzles viennent de Lichess.')}`;
+  if (!pzOnline()) return bindMove();
   const dsel = document.getElementById('p-diff'), u = () => dsel.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === pzDiff));
   dsel.querySelectorAll('button').forEach(b => b.onclick = () => { pzDiff = b.dataset.v; u(); }); u();
   if (!dayDone) document.getElementById('p-day').onclick = () => pzRun({ daily: true });
