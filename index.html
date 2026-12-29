@@ -363,6 +363,16 @@ html[data-t=light] .board,html[data-t=light] .streak{box-shadow:0 8px 22px rgba(
 .thm button.on{box-shadow:inset 0 0 0 2px var(--act)}
 .thm i{display:grid;grid-template-columns:1fr 1fr;width:44px;height:44px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line2)}
 .thm.b i{grid-template-rows:1fr 1fr}
+.wk .chip{border:1px solid var(--line2);background:var(--bg3)}.planw{display:flex;gap:8px;align-items:center;margin:4px 6px 8px;font-size:14px;color:var(--soft)}.planw svg{flex:none}
+.planr{display:flex;width:100%;gap:12px;align-items:center;text-align:left;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit}.planr>b{font-size:20px;width:20px}.planr span{flex:1;min-width:0}.planr strong{display:block}.planr small{display:block;color:var(--mute);margin-top:2px}.planr i{font-style:normal;color:var(--mute)}
+#seg-st button{padding-left:4px;padding-right:4px;font-size:14px}
+.ptile.wide{grid-column:1/-1}
+.camw{position:relative;width:100%;border-radius:18px;overflow:hidden;background:#000;touch-action:none;transition:width .2s;margin:0 auto}
+.camw.mini{width:58%}.ch4{margin:16px 0 0;font-size:14px;color:var(--mute);font-weight:600}
+.camw video,.camw img{width:100%;height:100%;display:block;object-fit:fill}
+.camw svg{position:absolute;inset:0;width:100%;height:100%}
+.camw .q{fill:none;stroke:#f4978e;stroke-width:2;vector-effect:non-scaling-stroke}.camw .g{fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:1;vector-effect:non-scaling-stroke}
+.hd{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(244,151,142,.55);border:2px solid #fff;color:#1d1d1d;font-weight:800;font-size:13px;touch-action:none}
 .rkg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .rkc{text-align:left;padding:13px 14px;box-shadow:inset 0 0 0 2px transparent}.rkc.on{box-shadow:inset 0 0 0 2px var(--act)}
 .rkc span{font-size:13px;color:var(--mute);display:block}.rkc b{font-size:28px;display:block;line-height:1.2}.rkc small{font-size:12px;color:var(--mute)}
@@ -3749,6 +3759,102 @@ for (const L of Object.values(LINES)) {
   } });
 }
 const EN_UI = {
+"Défense Caro-Kann": "Caro-Kann Defence",
+"Bilan": "Report",
+"Priorité": "Priority",
+"Priorités pour toi": "Priorities for you",
+"Choisies d'après tes parties et tes erreurs.": "Chosen from your games and mistakes.",
+"Pas encore de partie terminée.": "No finished games yet.",
+"Lancer l'analyse": "Start analysis",
+"Tes faiblesses": "Your weaknesses",
+"Pas assez de parties pour dégager une faiblesse.": "Not enough games to identify a weakness.",
+"Les ouvertures difficiles pour toi": "Openings you struggle with",
+"Celles que tu réussis": "Openings you do well in",
+"Aucune ne ressort pour l'instant.": "None stands out yet.",
+"Classées selon tes résultats, en tenant compte du niveau de l'adversaire et du nombre de parties (3 au moins).": "Ranked by your results, adjusted for opponent rating and number of games (at least 3).",
+"Tes cours adaptés": "Your tailored lessons",
+"Ces chapitres passent en tête du Parcours, et l'accueil les propose juste après tes révisions du jour. L'ordre change avec tes résultats.": "These chapters come first in Lessons, and the home screen suggests them right after today's reviews. The order changes with your results.",
+"Travailler les finales": "Work on endgames",
+"Travailler les mats": "Work on checkmates",
+"Corriger mes erreurs": "Fix my mistakes",
+"Voir mes cours prioritaires": "See my priority lessons",
+"Modifier mon répertoire": "Change my repertoire",
+"Arrêter": "Stop",
+"Analyse terminée": "Analysis finished",
+"Voir mon bilan": "See my report",
+"Les gaffes": "Blunders",
+"Défaites rapides": "Quick losses",
+"Le temps": "Time",
+"Ton roi est trop exposé": "Your king is too exposed",
+"Les parties longues": "Long games",
+"Les Blancs": "White",
+"Les Noirs": "Black",
+"Rejouer après une défaite": "Playing on after a loss",
+"Tu abandonnes trop tôt": "You resign too early",
+"Tu ne joues pas ton répertoire": "You don't play your repertoire",
+"Ta phase la plus faible est la finale": "The endgame is your weakest phase",
+"Beaucoup de tes défaites finissent par un mat": "Many of your losses end in checkmate",
+"Tu perds des points dans les parties longues": "You lose points in long games",
+"Partie réelle": "Real game",
+"Vrai échiquier, en vidéo ou en photos": "Real board, by video or photos",
+"L'appli compare l'échiquier avant et après chaque coup, et note les coups pour analyser la partie ensuite.": "The app compares the board before and after each move and records the moves so you can analyse the game afterwards.",
+"Vue du dessus, la plus verticale possible. En vidéo, le téléphone ne doit pas bouger.": "View from above, as straight down as possible. For video, the phone must not move.",
+"En direct": "Live",
+"Filmer la partie": "Film the game",
+"Une photo après chaque coup": "One photo after each move",
+"Déjà pris": "Already taken",
+"Choisir une vidéo": "Choose a video",
+"Choisir des photos": "Choose photos",
+"Photos : la première montre la position de départ, puis une photo après chaque coup, dans l'ordre.": "Photos: the first shows the starting position, then one photo after each move, in order.",
+"Choisis au moins 2 photos": "Choose at least 2 photos",
+"Photo illisible sur ce téléphone": "This phone can't read the photo",
+"Première image : position de départ. Fais glisser les 4 ronds sur les coins de l'échiquier, avec « a1 » à gauche du joueur qui a les Blancs.": "First image: starting position. Drag the 4 circles onto the corners of the board, with \"a1\" on the left of the White player.",
+"Joue un coup, puis prends la photo.": "Play a move, then take the photo.",
+"Prendre la photo": "Take the photo",
+"Coup annulé.": "Move undone.",
+"Coup annulé. Remets la position de l'écran sur l'échiquier, puis prends la photo.": "Move undone. Set the board to match the screen, then take the photo.",
+"Photo de départ enregistrée": "Starting photo saved",
+"Aucun changement vu sur cette photo.": "No change seen in this photo.",
+"Je ne suis pas sûr du coup joué.": "I'm not sure which move was played.",
+"Choisis le coup, joue-le sur l'échiquier de l'appli, ou replace les 4 ronds et vérifie de nouveau.": "Pick the move, play it on the app's board, or adjust the 4 circles and check again.",
+"Vérifier de nouveau": "Check again",
+"L'écran correspond à la photo, continuer": "The screen matches the photo, continue",
+"Ignorer cette photo": "Skip this photo",
+"Toutes les photos sont lues.": "All photos have been read.",
+"Cette photo n'a pas le même cadrage.": "This photo is framed differently.",
+"Partie en pause.": "Game paused.",
+"Filmer une partie": "Film a game",
+"Vrai échiquier, coups notés tout seuls": "Real board, moves recorded for you",
+"Sur un vrai échiquier": "On a real board",
+"En réel": "Real board",
+"en réel": "real board",
+"Pose le téléphone au-dessus de l'échiquier, sans le bouger pendant la partie. L'appli suit les cases qui changent et note les coups.": "Set the phone above the board and don't move it during the game. The app tracks which squares change and records the moves.",
+"Téléphone fixe (trépied, pile de livres), le plus à la verticale possible.": "Phone fixed in place (tripod, pile of books), looking down as straight as possible.",
+"Tout l'échiquier visible, bien éclairé, sans ombre qui bouge.": "Whole board visible, well lit, no moving shadows.",
+"Pièces en position de départ, mains hors du plateau entre les coups.": "Pieces in the starting position, hands off the board between moves.",
+"Je joue avec": "I play",
+"Filmer en direct": "Film live",
+"Choisir une vidéo déjà filmée": "Choose a recorded video",
+"Les images restent sur ton téléphone : rien n'est envoyé ni enregistré.": "Images stay on your phone: nothing is sent or saved.",
+"La caméra ne marche que dans l'appli installée": "The camera only works in the installed app",
+"Autorise l'appareil photo pour cette appli dans les réglages": "Allow camera access for this app in settings",
+"Caméra indisponible": "Camera unavailable",
+"Vidéo illisible sur ce téléphone": "This phone can't read the video",
+"Réglage": "Setup",
+"Fais glisser les 4 ronds sur les coins de l'échiquier. Vérifie que « a1 » est bien à gauche du joueur qui a les Blancs, sinon touche « Tourner ».": "Drag the 4 circles onto the corners of the board. Check that \"a1\" is on the left of the White player; if not, tap \"Rotate\".",
+"C'est aligné, commencer": "Aligned, start",
+"Tourner": "Rotate",
+"Recaler": "Resync",
+"Terminer": "Finish",
+"Aucun coup pour l'instant.": "No moves yet.",
+"Coup annulé. Remets la position de l'écran sur l'échiquier, puis touche « Reprendre ».": "Move undone. Set the board to match the screen, then tap \"Resume\".",
+"L'image actuelle correspond à la position affichée": "The current image now matches the position shown",
+"Je ne suis pas sûr du coup joué. Choisis-le, ou joue-le sur l'échiquier de l'appli.": "I'm not sure which move was played. Pick it, or play it on the app's board.",
+"Aucun coup joué, continuer": "No move played, continue",
+"Vidéo terminée.": "Video finished.",
+"Aucun coup reconnu. Vérifie l'alignement des coins, l'éclairage, et que le téléphone ne bouge pas.": "No moves recognised. Check the corner alignment, the lighting, and that the phone doesn't move.",
+"Recommencer": "Start again",
+"Qui a gagné ?": "Who won?",
 "Rapide": "Rapid",
 "Par jour": "Daily",
 "Toutes cadences": "All time controls",
@@ -4595,6 +4701,25 @@ const EN_UI = {
 "Contre-gambit Albin": "Albin Countergambit"
 };
 const EN_RE = [
+  [/^Seulement (\d+) parties? : le bilan sera fiable à partir d'une trentaine\.$/, "Only $1 game(s): the report becomes reliable from about 30."],
+  [/^Fais analyser tes (?:(\d+) dernières parties|coups) par le moteur pour trouver tes erreurs typiques\. Compte environ (\d+) min, appli ouverte\.$/, "Let the engine analyse your latest games to find your typical mistakes. Allow about $2 min with the app open."],
+  [/^Analyse : partie (\d+) \/ (\d+)$/, "Analysing: game $1 / $2"],
+  [/^([\d.,]+) gaffes? et ([\d.,]+) erreurs? par partie, sur (\d+) parties analysées\. Avant.*$/, "$1 blunders and $2 mistakes per game, over $3 analysed games. Before each move, look at what your opponent threatens: checks, captures, attacks."],
+  [/^(\d+) % de tes défaites arrivent en 25 coups ou moins.*$/, "$1% of your losses come within 25 moves: usually the opening, or a piece lost early."],
+  [/^(\d+) % de tes défaites se font au temps\..*$/, "$1% of your losses are on time. Play longer games, or with an increment."],
+  [/^(\d+) % de tes défaites finissent par un mat\..*$/, "$1% of your losses end in checkmate. Study mating patterns to see them coming."],
+  [/^(\d+) % des points quand la partie dépasse 40 coups, contre (\d+) % en général.*$/, "$1% of points when the game passes move 40, against $2% overall: endgames cost you points."],
+  [/^(\d+) % des points avec cette couleur, contre (\d+) % avec l'autre\.$/, "$1% of points with this colour, against $2% with the other."],
+  [/^(\d+) % des points juste après une défaite, contre (\d+) % en général\..*$/, "$1% of points right after a loss, against $2% overall. Take a break or do a few puzzles before the next game."],
+  [/^(\d+) parties? abandonnées? alors que.*$/, "$1 game(s) resigned in a playable or even better position. Keep going until you are clearly losing."],
+  [/^(\d+) % de tes parties avec les Blancs sortent.*$/, "$1% of your games as White fall outside the openings you chose to learn. Play them, or change your repertoire."],
+  [/^(\d+) erreurs? pendant les cours$/, "$1 mistake(s) during lessons"],
+  [/^Coup (\d+) : tu joues (\S+), ton cours propose (\S+) \((\d+) fois\)\.$/, "Move $1: you play $2, your lesson suggests $3 ($4 times)."],
+  [/^(\d+) % de précision, contre (\d+) % en (.+)\.$/, "$1% accuracy, against $2% in your best phase."],
+  [/^Ta phase la plus faible : (ouverture|milieu de jeu|finale)$/, (m, a) => 'Your weakest phase: ' + ({ ouverture: 'opening', 'milieu de jeu': 'middlegame', finale: 'endgame' })[a]],
+  [/^(.+) : (\d+) % de victoires en (\d+) parties$/, (m, a, b, c) => `${EN_UI[a] || a}: ${b}% wins in ${c} games`],
+  [/^Photo (\d+) sur (\d+)$/, 'Photo $1 of $2'],
+  [/^(\d+) coups notés\.$/, '$1 moves recorded.'], [/^Lecture de la vidéo : (\d+) %$/, 'Reading the video: $1%'],
   [/^Téléchargement : (\d+) parties…$/, 'Downloading: $1 games…'], [/^Lecture : (\d+) \/ (\d+) parties…$/, 'Reading: $1 / $2 games…'],
   [/^(\d+) parties? ajoutées?(?:, (\d+) déjà importées?)?\.$/, (m, a, b) => `${a} games added${b ? `, ${b} already imported` : ''}.`],
   [/^Série de (\d+) jours?$/, '$1-day streak'],
@@ -4757,6 +4882,7 @@ const I = {
 const ICP = {
   puzzle: '<path d="M4.5 8.5h4.2c-.7-.6-1.1-1.3-1.1-2.1a2.4 2.4 0 0 1 4.8 0c0 .8-.4 1.5-1.1 2.1h4.2v4.2c.6-.7 1.3-1.1 2.1-1.1a2.4 2.4 0 0 1 0 4.8c-.8 0-1.5-.4-2.1-1.1v4.2h-11z"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5S9.400 5.900 12 3.500z"/>',
+  cam: '<path d="M4 8.500h3.500L9 6h6l1.500 2.500H20v10.500H4z"/><circle cx="12" cy="13.200" r="3.300"/>',
   duo: '<circle cx="7.500" cy="7.500" r="2.500"/><path d="M3.500 19h8c0-3-1.700-4.200-2.300-9H5.800c-.6 4.800-2.300 6-2.300 9z"/><circle cx="16.500" cy="7.500" r="2.500"/><path d="M14.200 19h6.300c0-3-1.700-4.200-2.300-9h-2.700"/>',
   knight: '<path d="M9 20h8c0-4-.5-7.500-2.500-10C13 8 11 7 9.500 7L9 5l-1.500 2.300C6 8 5 9.500 4.500 11l-.5 1.500 1.500 1 1.600-1 2-.3C7.600 13.800 7 15.500 7 17.500zM6 20h13"/>',
   king: '<path d="M12 3v4M10.200 4.800h3.600M8 19.500h8M8.500 16.500h7c2.500-1.600 4-3.200 4-5.200 0-3.300-4.500-4.300-7.500-.8-3-3.500-7.500-2.500-7.500.8 0 2 1.500 3.600 4 5.200z"/>',
@@ -4852,7 +4978,7 @@ function mergeState(a, b) {
       const before = JSON.stringify(S);
       S = mergeState(S, r);
       try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
-      if (JSON.stringify(S) !== before && !session && view !== 'dist' && view !== 'pz') (view === 'parcours' ? parcours : view === 'stats' ? stats : home)();
+      if (JSON.stringify(S) !== before && !session && view !== 'dist' && view !== 'pz' && view !== 'settings' && view !== 'cam') (view === 'parcours' ? parcours : view === 'stats' ? stats : home)();
       if (JSON.stringify(S) !== JSON.stringify(r)) pushRemote();
     } else pushRemote();
   } catch (e) {}
@@ -5133,7 +5259,8 @@ function candidates() {
   const t = today(), out = [], seen = new Set();
   const add = (c, id, kind) => { const k = pkey(c.id, id); if (!seen.has(k)) { seen.add(k); out.push({ c, id, kind }); } };
   dueList().forEach(x => add(x.c, x.id, 'rev'));
-  const F = CHAPTERS.filter(inFocus);
+  const F = planOrder(CHAPTERS.filter(inFocus)), er = Object.values(S.err || {});
+  for (const x of planList().slice(0, 3)) { const c = CHAPTERS.find(k => k.id === x.id), n = {}; er.forEach(e => { if (e.c === x.id && e.id) n[e.id] = (n[e.id] || 0) + (e.n || 1); }); c.items.filter(id => n[id]).sort((a, b) => n[b] - n[a]).slice(0, 1).forEach(id => add(c, id, 'prio')); const i = c.items.findIndex((id, k) => unlocked(c, k) && !prog(c.id, id)); if (i >= 0) add(c, c.items[i], 'prio'); }
   for (const c of F) c.items.forEach(id => { if (S.fav[pkey(c.id, id)]) add(c, id, 'fav'); });
   for (const c of F) { const i = c.items.findIndex((id, k) => unlocked(c, k) && !prog(c.id, id)); if (i >= 0) add(c, c.items[i], 'new'); }
   for (const c of F) c.items.forEach((id, k) => { if (unlocked(c, k)) add(c, id, 'done'); });
@@ -5180,18 +5307,18 @@ function importView() {
 // Accueil : accès direct aux jeux et à la connexion Google
 function playCard() {
   const t = (id, ic, b, sm) => `<button class="ptile" id="${id}"><i>${ic}</i><b>${b}</b><small>${sm}</small></button>`;
-  return `<div class="pgrid">${t('pc-pz', ic('puzzle'), 'Puzzles', `${(S.pz && S.pz.pts) || 0} points`)}${t('pc-dist', ic('globe'), 'À distance', distTurns ? `À toi : ${distTurns}` : 'Défie un ami')}${t('pc-bot', ic('knight'), "Contre l'ordi", '1000 à 2200')}${t('pc-duo', ic('duo'), 'À deux', 'Même écran')}</div>`;
+  return `<div class="pgrid">${t('pc-pz', ic('puzzle'), 'Puzzles', `${(S.pz && S.pz.pts) || 0} points`)}${t('pc-dist', ic('globe'), 'À distance', distTurns ? `À toi : ${distTurns}` : 'Défie un ami')}${t('pc-bot', ic('knight'), "Contre l'ordi", '1000 à 2200')}${t('pc-duo', ic('duo'), 'À deux', 'Même écran')}<button class="ptile wide" id="pc-cam"><i>${ic('cam')}</i><b>Partie réelle</b><small>Vrai échiquier, en vidéo ou en photos</small></button></div>`;
 }
 function bindPlayCard() {
   const on = (id, f) => document.getElementById(id).onclick = f;
-  on('pc-pz', pzHome); on('pc-dist', distHome); on('pc-duo', startDuo);
+  on('pc-pz', pzHome); on('pc-dist', distHome); on('pc-duo', startDuo); on('pc-cam', camView);
   on('pc-bot', () => { parcours(); const f = document.getElementById('fgo'); f.closest('.chap').scrollIntoView({ block: 'center' }); });
 }
 function home() {
   view = 'home'; session && (session.dead = true); session = null;
   const cs = candidates(); S.focus = S.focus % cs.length;
   const f = cs[S.focus], L = LINES[f.id], p = prog(f.c.id, f.id), k = pkey(f.c.id, f.id), t = today();
-  const tag = f.kind === 'rev' ? '<span class="tag rev">Révision</span>' : L.trap ? '<span class="tag">Piège</span>' : (!p ? '<span class="tag">Nouveau</span>' : '');
+  const tag = f.kind === 'prio' ? '<span class="tag rev">Priorité</span>' : f.kind === 'rev' ? '<span class="tag rev">Révision</span>' : L.trap ? '<span class="tag">Piège</span>' : (!p ? '<span class="tag">Nouveau</span>' : '');
   const status = p ? `<span class="stars">${'★'.repeat(p.box)}${'☆'.repeat(5 - p.box)}</span> · ${p.due <= t ? 'à réviser aujourd\'hui' : 'révision dans ' + (p.due - t) + ' j'}` : L.goal ? 'Exercice de finale' : `${Math.ceil(movesOf(L).length / 2)} coups à retenir`;
   const errN = errList(false).length;
   app.innerHTML = `<div class="ptop" style="margin-bottom:12px"><h1>Échecs</h1>${gearBtn()}</div>${streakCard()}
@@ -5629,23 +5756,25 @@ function levelRecord(lv) {
 function parcours() {
   view = 'parcours';
   const t = today(), rep = S.rep && S.rep.length ? S.rep : null;
+  const pr = new Set(planList().slice(0, 3).map(x => x.id)), np = c => !pr.has(c.id);
   let h = `<div class="ptop"><h1>Parcours</h1><button class="chip" id="rep-edit">${rep ? 'Mon répertoire' : 'Choisir'}</button></div>`;
   if (!rep) h += `<div class="repcta"><b>Concentre-toi sur un répertoire</b><p>Tout apprendre en même temps disperse ton travail. Choisis une ouverture avec les Blancs et une réponse à 1.e4 et à 1.d4 avec les Noirs (par exemple le répertoire de GothamChess) : l'appli te les proposera en priorité.</p><button class="cta" id="rep-go" style="background:var(--dark);color:var(--cream)">Choisir mon répertoire</button></div>`;
   const openings = CHAPTERS.filter(c => c.group !== 'f');
   const order = (x, y) => (x.color === y.color ? 0 : x.color === 'w' ? -1 : 1);
   const notaAll = NOTA.every(notaDone);
+  h += planCards(t);
   if (!notaAll) h += `<h3 class="grp">Les bases</h3>` + notaCard();
   if (rep) {
     h += `<h3 class="grp">Mon répertoire</h3>`;
-    rep.map(id => openings.find(c => c.id === id)).filter(Boolean).sort(order).forEach(c => h += chapterCard(c, t));
+    rep.map(id => openings.find(c => c.id === id)).filter(Boolean).filter(np).sort(order).forEach(c => h += chapterCard(c, t));
   } else {
-    h += `<h3 class="grp">Ouvertures avec les Blancs</h3>`; openings.filter(c => c.color === 'w').forEach(c => h += chapterCard(c, t));
-    h += `<h3 class="grp">Ouvertures avec les Noirs</h3>`; openings.filter(c => c.color === 'b').forEach(c => h += chapterCard(c, t));
+    h += `<h3 class="grp">Ouvertures avec les Blancs</h3>`; openings.filter(c => c.color === 'w' && np(c)).forEach(c => h += chapterCard(c, t));
+    h += `<h3 class="grp">Ouvertures avec les Noirs</h3>`; openings.filter(c => c.color === 'b' && np(c)).forEach(c => h += chapterCard(c, t));
   }
-  h += `<h3 class="grp">Finales et mats</h3>`; CHAPTERS.filter(c => c.group === 'f').forEach(c => h += chapterCard(c, t));
+  h += `<h3 class="grp">Finales et mats</h3>`; CHAPTERS.filter(c => c.group === 'f' && np(c)).forEach(c => h += chapterCard(c, t));
   if (notaAll) h += `<h3 class="grp">Les bases</h3>` + notaCard();
   if (rep) {
-    const others = openings.filter(c => !rep.includes(c.id)).sort(order);
+    const others = openings.filter(c => !rep.includes(c.id) && np(c)).sort(order);
     h += `<button class="grp grpbtn" id="others"><span>Autres ouvertures (${others.length})</span><span style="color:var(--mute);font-family:var(--sans);font-size:15px">${showOthers ? 'Masquer' : 'Afficher'}</span></button>`;
     if (showOthers) others.forEach(c => h += chapterCard(c, t));
   }
@@ -5767,6 +5896,7 @@ function logGame(gm, extra) {
   const o = Object.assign({}, old, { id: gm.id, src: gm.src || 'app', c: gm.color, r: gm.r, lv: gm.lv, n: gm.moves.length, op: openingName(gm.moves, gm.fen0) }, extra || {});
   if (old.c && old.c !== gm.color && !extra) for (const k of ['acc', 'oa', 'q', 'ph']) delete o[k];
   for (const k of ['end', 'ts', 'elo', 'oelo', 'tc', 'st']) if (gm[k] != null) o[k] = gm[k];
+  if (!gm.fen0 && o.dv === undefined) { try { o.dv = leaveBook(gm.moves, gm.color); } catch (e) {} }
   if (gm.src === 'pgn') o.k = hsh(gm.moves.join(' '));
   for (const k in o) if (o[k] == null) delete o[k];
   if (i >= 0) S.log[i] = o; else S.log.push(o);
@@ -5875,14 +6005,14 @@ function bindWdlTips(root) {
   });
 }
 let statTab = 'ov', statSrc = 'all';
-const SRC_LBL = { all: 'Toutes', app: "Contre l'ordi", pgn: 'En ligne', dist: 'À distance' };
+const SRC_LBL = { all: 'Toutes', app: "Contre l'ordi", pgn: 'En ligne', dist: 'À distance', otb: 'En réel' };
 function stats() {
   view = 'stats';
   try { if (logBackfill()) save(); } catch (e) {}
   let h = `<div class="ptop"><h1>Progression</h1>${gearBtn()}</div>
-    <div class="seg" id="seg-st" style="margin-bottom:14px"><button data-v="ov">Aperçu</button><button data-v="games">Parties</button><button data-v="open">Ouvertures</button></div>`;
-  if (statTab !== 'ov') h += `<div class="stf" id="seg-src">${Object.entries(SRC_LBL).map(([k, v]) => `<button class="chip" data-v="${k}">${v}</button>`).join('')}</div>`;
-  if (statTab !== 'ov') {
+    <div class="seg" id="seg-st" style="margin-bottom:14px"><button data-v="ov">Aperçu</button><button data-v="bilan">Bilan</button><button data-v="games">Parties</button><button data-v="open">Ouvertures</button></div>`;
+  if (statTab !== 'ov' && statTab !== 'bilan') h += `<div class="stf" id="seg-src">${Object.entries(SRC_LBL).map(([k, v]) => `<button class="chip" data-v="${k}">${v}</button>`).join('')}</div>`;
+  if (statTab !== 'ov' && statTab !== 'bilan') {
     const T = statTcs(); if (!T.includes(statTc)) statTc = '';
     if (T.length > 1) h += `<div class="stf" id="seg-tc"><button class="chip" data-v="">Toutes cadences</button>${T.map(k => `<button class="chip" data-v="${k}">${TC_LBL[k]}</button>`).join('')}</div>`;
     h += `<div class="seg" id="seg-per" style="margin-bottom:14px">${PERS.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div>`;
@@ -5893,7 +6023,7 @@ function stats() {
   segs('seg-st', () => statTab, v => statTab = v);
   segs('seg-src', () => statSrc, v => statSrc = v); segs('seg-tc', () => statTc, v => statTc = v); segs('seg-per', () => String(statPer), v => statPer = +v);
   const body = document.getElementById('stbody');
-  if (statTab === 'ov') statOverview(body); else { (statTab === 'games' ? statGames : statOpenings)(body); bindWdlTips(body); }
+  if (statTab === 'ov') statOverview(body); else if (statTab === 'bilan') { statBilan(body); bindWdlTips(body); } else { (statTab === 'games' ? statGames : statOpenings)(body); bindWdlTips(body); }
   window.scrollTo(0, 0);
 }
 function statOverview(body) {
@@ -5925,7 +6055,7 @@ function statOverview(body) {
 let statPer = 0, statTc = '', chTc = '';
 const PERS = [[7, '7 jours'], [30, '30 jours'], [90, '90 jours'], [365, '1 an'], [0, 'Tout']];
 const inPer = x => !statPer || (x.ts || x.id) >= Date.now() - statPer * 864e5;
-const statTcs = () => statSrc === 'app' || statSrc === 'dist' ? [] : Object.keys(TC_LBL).filter(k => (S.log || []).some(x => x.src === 'pgn' && x.tc === k));
+const statTcs = () => statSrc === 'app' || statSrc === 'dist' || statSrc === 'otb' ? [] : Object.keys(TC_LBL).filter(k => (S.log || []).some(x => x.src === 'pgn' && x.tc === k));
 const statList = () => (S.log || []).filter(x => x.src !== 'duo' && (statSrc === 'all' || x.src === statSrc) && inPer(x) && (!statTc || x.tc === statTc));
 const srcTxt = () => statSrc === 'pgn' ? ' importée' : statSrc === 'app' ? " contre l'ordi" : '';
 function emptyStat(body, txt) {
@@ -5941,7 +6071,7 @@ function statGames(body) {
   if (!done.length) return emptyStat(body, `Pas encore de partie terminée${srcTxt()}. Joue ou importe quelques parties pour voir tes statistiques.`);
   let run = 0, bestRun = 0; done.forEach(x => { run = x.r === 1 ? run + 1 : 0; bestRun = Math.max(bestRun, run); });
   // classement en ligne, une carte par cadence (et par site)
-  const on = statSrc === 'app' || statSrc === 'dist' ? [] : L.filter(x => x.src === 'pgn' && x.elo).sort((a, b) => (a.ts || a.id) - (b.ts || b.id)), rk = {};
+  const on = statSrc === 'app' || statSrc === 'dist' || statSrc === 'otb' ? [] : L.filter(x => x.src === 'pgn' && x.elo).sort((a, b) => (a.ts || a.id) - (b.ts || b.id)), rk = {};
   on.forEach(x => { const k = (x.tc || 'autre') + (x.st || 'c'); (rk[k] = rk[k] || []).push(x); });
   const RK = Object.entries(rk).sort((a, b) => b[1].length - a[1].length), sites = new Set(on.map(x => x.st || 'c')).size;
   const rkName = k => { const n = TC_LBL[k.slice(0, -1)] || 'Autres'; return n + (sites > 1 ? (k.slice(-1) === 'l' ? ' · Lichess' : ' · Chess.com') : ''); };
@@ -6028,6 +6158,105 @@ function statOpenings(body) {
   if (tr.length) h += `<h3 class="grp">Les ouvertures que tu travailles le plus</h3><div class="chap">${tr.map(x => `<div class="trrow"><span class="stl">${esc(x.c.title)}<small>${x.c.color === 'w' ? 'Blancs' : 'Noirs'}</small></span><span class="qbar"><i style="width:${x.n / x.c.items.length * 100}%;background:var(--curve)"></i></span><span class="stp">${x.n}/${x.c.items.length}</span></div>`).join('')}<p class="stnote">Lignes apprises par chapitre, dont ${tr.reduce((a, x) => a + x.m, 0)} maîtrisées.</p></div>`;
   h += `<p class="stnote" style="margin:4px 4px 0">Les noms d'ouverture sont reconnus à partir des premiers coups de chaque partie.</p>`;
   body.innerHTML = h;
+}
+// ---------- bilan : faiblesses, ouvertures difficiles et cours adaptés ----------
+const OP2CH = {
+  w: [[/ponziani/i, 'pw'], [/sicilienne/i, 'sw'], [/londres/i, 'lw'], [/viennoise/i, 'vw'], [/pirc|moderne|philidor|scandinave/i, 'pmw'], [/trompowsky/i, 'trw'], [/gambit dame|slave|pion dame|indienne|nimzo|hollandaise/i, 'qw'], [/espagnole|italienne|écossaise|cavaliers/i, 'ow'], [/gambit du roi|danois|gambit du centre/i, 'gw'], [/française|caro|petrov|alekhine|letton|partie ouverte|pion roi|owen/i, 'ew']],
+  b: [[/ponziani/i, 'pb'], [/sicilienne/i, 'sb'], [/caro/i, 'cb'], [/française/i, 'fb'], [/scandinave/i, 'kb'], [/hollandaise/i, 'hb'], [/owen|anglaise/i, 'xb'], [/pirc|moderne|est-indienne|grünfeld|défense indienne/i, 'ib'], [/gambit dame|londres|slave|pion dame|nimzo|trompowsky/i, 'qb'], [/ouverte|italienne|espagnole|écossaise|viennoise|gambit du roi|danois|petrov|philidor|cavaliers|partie du fou/i, 'eb']]
+};
+const opChap = (op, c) => { const x = OP2CH[c].find(([r]) => r.test(op || '')); return x && CHAPTERS.some(k => k.id === x[1]) ? x[1] : null; };
+// premier coup où le joueur quitte une ligne de ses cours : [demi-coup, coup joué, coup du cours]
+function leaveBook(moves, c) {
+  const g = new Chess(), idx = bookIdx();
+  for (let i = 0; i < Math.min(moves.length, 24); i++) {
+    const mine = g.turn() === c, n = idx.get(g.fen().split(' ').slice(0, 4).join(' ')); if (!n && i > 1) return null;
+    if (mine && n && !n[moves[i]]) { const k = Object.keys(n).filter(s => [...n[s].chs].some(id => { const h = CHAPTERS.find(x => x.id === id); return h && h.color === c && inFocus(h); })); if (!k.length || i < 2) { if (i > 1) return null; } else {
+      // coup du cours joué dans un autre ordre : ce n'est pas un écart
+      const later = k.some(s => [...n[s].chs].some(id => CHAPTERS.find(x => x.id === id).items.some(l => LINES[l] && !LINES[l].goal && movesOf(LINES[l]).some((m, j) => j > i && j % 2 === i % 2 && String(m).replace(/[+#]/g, '') === moves[i].replace(/[+#]/g, '')))));
+      return later ? null : [i, moves[i], k[0]]; } }
+    try { if (!g.move(moves[i])) return null; } catch (e) { return null; }
+  }
+  return null;
+}
+const pts = L => L.reduce((a, x) => a + x.r, 0);
+function diagnose() {
+  const G = (S.log || []).filter(x => x.src !== 'duo' && x.r != null && x.op !== POS_PERSO).slice(-300), n = G.length, avg = n ? pts(G) / n : .5;
+  const D = { n, avg, ops: [], weak: [], plan: [] }, exp = x => x.elo && x.oelo ? 1 / (1 + Math.pow(10, (x.oelo - x.elo) / 400)) : avg;
+  // ouvertures : résultat obtenu comparé au résultat attendu (niveau de l'adversaire), ramené vers 0 s'il y a peu de parties
+  const m = {}; G.forEach(x => { const f = famOf(x.op || ''); if (!f || f === 'Autre ouverture') return; const o = m[x.c + f] = m[x.c + f] || { f, c: x.c, L: [] }; o.L.push(x); });
+  D.ops = Object.values(m).map(o => { const dv = {}; o.L.forEach(x => { if (x.dv) { const k = x.dv.join('|'); dv[k] = (dv[k] || 0) + 1; } }); const t = Object.entries(dv).sort((a, b) => b[1] - a[1])[0];
+    return { ...o, n: o.L.length, w: wdlCount(o.L), d: o.L.reduce((a, x) => a + x.r - exp(x), 0) / (o.L.length + 4), ch: opChap(o.f, o.c), dv: t && t[1] >= 2 ? [...t[0].split('|'), t[1]] : null }; }).filter(o => o.n >= 3);
+  D.hard = D.ops.filter(o => o.d < -.03).sort((a, b) => a.d - b.d); D.good = D.ops.filter(o => o.d > .03).sort((a, b) => b.d - a.d);
+  const W = (p, ti, tx, act) => D.weak.push({ p, ti, tx, act }), P = x => Math.round(x * 100), lost = G.filter(x => x.r === 0), why = {};
+  const plan = (id, p, t) => { if (!id || !CHAPTERS.some(c => c.id === id)) return; if (!why[id]) why[id] = { id, p: 0, t }; why[id].p += p; };
+  // coups analysés
+  const A = G.filter(x => x.q), na = A.length;
+  if (na >= 2) {
+    const g = A.reduce((a, x) => a + (x.q[5] || 0), 0) / na, e = A.reduce((a, x) => a + (x.q[4] || 0), 0) / na;
+    if (g >= .8) W(3 + g, 'Les gaffes', `${dec(g)} gaffe${g >= 2 ? 's' : ''} et ${dec(e)} erreur${e >= 2 ? 's' : ''} par partie, sur ${na} parties analysées. Avant chaque coup, regarde ce que l'adversaire menace : échecs, captures, attaques.`, 'pz');
+    const ph = ['ouverture', 'milieu de jeu', 'finale'].map((l, j) => { const v = A.map(x => x.ph && x.ph[j]).filter(v => v != null); return { l, j, k: v.length, v: avgOf(v) }; }).filter(x => x.k >= 2).sort((a, b) => a.v - b.v);
+    if (ph.length > 1 && ph[ph.length - 1].v - ph[0].v >= 5) { W(3, `Ta phase la plus faible : ${ph[0].l}`, `${ph[0].v} % de précision, contre ${ph[ph.length - 1].v} % en ${ph[ph.length - 1].l}.`, ph[0].j === 2 ? 'ff' : ph[0].j === 1 ? 'pz' : 'err'); if (ph[0].j === 2) plan('ff', 3, 'Ta phase la plus faible est la finale'); }
+  }
+  if (lost.length >= 5) {
+    const sh = lost.filter(x => x.n && x.n <= 50).length / lost.length, tm = lost.filter(x => x.end === 'temps').length / lost.length, mt = lost.filter(x => x.end === 'mat').length / lost.length;
+    if (sh >= .35) W(2 + sh * 2, 'Défaites rapides', `${P(sh)} % de tes défaites arrivent en 25 coups ou moins : c'est souvent l'ouverture ou une pièce perdue tôt.`, 'plan');
+    if (tm >= .2) W(2 + tm * 3, 'Le temps', `${P(tm)} % de tes défaites se font au temps. Joue des parties plus longues, ou avec un incrément.`);
+    if (mt >= .4) { W(2 + mt, 'Ton roi est trop exposé', `${P(mt)} % de tes défaites finissent par un mat. Travaille les schémas de mat pour les voir venir.`, 'tf'); plan('tf', 2, 'Beaucoup de tes défaites finissent par un mat'); }
+  }
+  const lg = G.filter(x => x.n >= 80); if (lg.length >= 8 && pts(lg) / lg.length < avg - .06) { W(3, 'Les parties longues', `${P(pts(lg) / lg.length)} % des points quand la partie dépasse 40 coups, contre ${P(avg)} % en général : les finales te coûtent des points.`, 'ff'); plan('ff', 3, 'Tu perds des points dans les parties longues'); }
+  const cw = G.filter(x => x.c === 'w'), cb = G.filter(x => x.c === 'b');
+  if (cw.length >= 8 && cb.length >= 8) { const a = pts(cw) / cw.length, b = pts(cb) / cb.length; if (Math.abs(a - b) >= .1) W(1.5 + Math.abs(a - b) * 5, a < b ? 'Les Blancs' : 'Les Noirs', `${P(Math.min(a, b))} % des points avec cette couleur, contre ${P(Math.max(a, b))} % avec l'autre.`, 'plan'); }
+  const T = G.filter(x => x.ts).sort((a, b) => a.ts - b.ts), af = T.filter((x, i) => i && T[i - 1].r === 0 && x.ts - T[i - 1].ts < 36e5);
+  if (af.length >= 10 && pts(af) / af.length < avg - .08) W(2.5, 'Rejouer après une défaite', `${P(pts(af) / af.length)} % des points juste après une défaite, contre ${P(avg)} % en général. Fais une pause ou quelques puzzles avant de relancer.`, 'pz');
+  // abandons alors que la position tenait
+  const ab = (S.hist || []).filter(x => x.r === 0 && x.end !== 'mat' && x.end !== 'temps' && x.an && x.an.e && x.src !== 'duo' && (() => { const e = x.an.e[x.an.e.length - 1], t = (x.moves.length + (x.fen0 && x.fen0.split(' ')[1] === 'b' ? 1 : 0)) % 2 ? 'b' : 'w'; return e && e.cp != null && (t === x.color ? e.cp : -e.cp) > -100; })());
+  if (ab.length) W(2 + ab.length * .5, 'Tu abandonnes trop tôt', `${plur(ab.length, 'partie')} abandonnée${ab.length > 1 ? 's' : ''} alors que ta position était jouable, voire meilleure. Continue tant que tu n'es pas nettement perdant.`, 'games');
+  // répertoire choisi mais pas joué
+  if (S.rep && S.rep.length && cw.length >= 5) { const k = cw.filter(x => { const c = opChap(x.op, 'w'); return c && !S.rep.includes(c); }).length / cw.length; if (k > .6) W(2.2, 'Tu ne joues pas ton répertoire', `${P(k)} % de tes parties avec les Blancs sortent des ouvertures que tu as choisi d'apprendre. Joue-les, ou change ton répertoire.`, 'rep'); }
+  D.hard.forEach(o => plan(o.ch, 4 - o.d * 20 + Math.min(3, o.n / 10), `${o.f} : ${pct(o.w.w, o.n)} % de victoires en ${o.n} parties`));
+  // erreurs faites pendant les cours
+  const er = {}; Object.values(S.err || {}).forEach(e => { if (e.id && e.c) er[e.c] = (er[e.c] || 0) + (e.n || 1); });
+  Object.entries(er).filter(x => x[1] >= 3).forEach(([id, k]) => plan(id, Math.min(4, k / 5), `${plur(k, 'erreur')} pendant les cours`));
+  D.weak.sort((a, b) => b.p - a.p); D.plan = Object.values(why).sort((a, b) => b.p - a.p).slice(0, 4);
+  return D;
+}
+let planMemo = null;
+function planList() { const k = (S.log || []).length + '|' + Object.keys(S.err || {}).length + '|' + ((S.log || []).filter(x => x.q).length) + '|' + (S.rep || []).join() + '|' + LANG; if (!planMemo || planMemo.k !== k) { let L = []; try { L = diagnose().plan; } catch (e) {} planMemo = { k, L }; } return planMemo.L; }
+const planRank = id => { const i = planList().findIndex(x => x.id === id); return i < 0 ? 99 : i; };
+// les chapitres prioritaires passent devant, et leurs lignes ratées d'abord
+function planOrder(F) { const L = planList().map(x => CHAPTERS.find(c => c.id === x.id)).filter(Boolean); return [...L, ...F.filter(c => !L.includes(c))]; }
+function planCards(t) { const L = planList(); return L.length ? `<h3 class="grp">Priorités pour toi</h3><p class="stnote" style="margin:0 4px 10px">Choisies d'après tes parties et tes erreurs.</p>` + L.slice(0, 3).map(x => `<p class="planw">${ic('target', 17)}<span>${esc(x.t)}</span></p>` + chapterCard(CHAPTERS.find(c => c.id === x.id), t)).join('') : ''; }
+function statBilan(body) {
+  const D = diagnose(), todo = (S.hist || []).filter(x => x.src !== 'duo' && x.moves.length >= 10 && !(x.an && x.an.e)).slice(-10);
+  const AL = { pz: 'Faire des puzzles', ff: 'Travailler les finales', tf: 'Travailler les mats', err: 'Corriger mes erreurs', plan: 'Voir mes cours prioritaires', rep: 'Modifier mon répertoire', games: 'Voir mes parties' };
+  const op = o => `<div class="oprow"><div class="opt"><b>${esc(o.f)}</b><span class="stp">${pct(o.w.w, o.n)} %</span></div><small>${o.c === 'w' ? 'Blancs' : 'Noirs'} · ${plur(o.n, 'partie')}</small>${wdlBar(o.w)}${o.dv ? `<p class="stnote">Coup ${Math.floor(o.dv[0] / 2) + 1} : tu joues ${fr(o.dv[1])}, ton cours propose ${fr(o.dv[2])} (${o.dv[3]} fois).</p>` : ''}</div>`;
+  let h = '';
+  if (D.n < 10) h += `<div class="chap"><p style="margin:0">${D.n ? `Seulement ${plur(D.n, 'partie')} : le bilan sera fiable à partir d'une trentaine.` : 'Pas encore de partie terminée.'}</p><button class="cta" id="bi-imp">Importer mes parties Chess.com ou Lichess</button></div>`;
+  if (todo.length) h += `<div class="chap" id="bi-box"><p style="margin:0">Fais analyser tes ${todo.length === 1 ? 'coups' : todo.length + ' dernières parties'} par le moteur pour trouver tes erreurs typiques. Compte environ ${Math.max(1, Math.round(todo.reduce((a, x) => a + x.moves.length, 0) * .17 / 60))} min, appli ouverte.</p><button class="cta" id="bi-go">Lancer l'analyse</button></div>`;
+  h += `<h3 class="grp">Tes faiblesses</h3>` + (D.weak.length ? D.weak.slice(0, 5).map((w, i) => `<div class="chap wk"><h2 class="sth"><span>${i + 1}.</span> <span>${w.ti}</span></h2><p style="margin:6px 0 0">${w.tx}</p>${w.act ? `<button class="chip" data-act="${w.act}" style="margin-top:12px">${AL[w.act]}</button>` : ''}</div>`).join('') : `<div class="chap"><p style="margin:0;color:var(--mute)">Pas assez de parties pour dégager une faiblesse.</p></div>`);
+  if (D.ops.length) {
+    h += `<h3 class="grp">Les ouvertures difficiles pour toi</h3><div class="chap">${D.hard.length ? D.hard.slice(0, 5).map(op).join('') : '<p style="margin:0;color:var(--mute)">Aucune ne ressort pour l\'instant.</p>'}</div>`;
+    h += `<h3 class="grp">Celles que tu réussis</h3><div class="chap">${D.good.length ? D.good.slice(0, 5).map(op).join('') : '<p style="margin:0;color:var(--mute)">Aucune ne ressort pour l\'instant.</p>'}</div><p class="stnote" style="margin:-4px 4px 0">Classées selon tes résultats, en tenant compte du niveau de l'adversaire et du nombre de parties (3 au moins).</p>`;
+  }
+  if (D.plan.length) h += `<h3 class="grp" id="bi-plan">Tes cours adaptés</h3><div class="chap">${D.plan.map((x, i) => { const c = CHAPTERS.find(k => k.id === x.id); return `<button class="planr" data-ch="${x.id}"><b>${i + 1}</b><span><strong>${esc(c.title)}</strong><small>${esc(x.t)}</small></span><i>›</i></button>`; }).join('')}<p class="stnote">Ces chapitres passent en tête du Parcours, et l'accueil les propose juste après tes révisions du jour. L'ordre change avec tes résultats.</p></div>`;
+  body.innerHTML = h;
+  const act = { pz: pzHome, ff: () => goChap('ff'), tf: () => goChap('tf'), err: startErrors, plan: () => { const e = document.getElementById('bi-plan'); e ? e.scrollIntoView({ behavior: 'smooth' }) : parcours(); }, rep: repView, games: gamesView };
+  body.querySelectorAll('[data-act]').forEach(b => b.onclick = act[b.dataset.act]); body.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => goChap(b.dataset.ch));
+  const im = document.getElementById('bi-imp'); if (im) im.onclick = () => goImport(stats);
+  const go = document.getElementById('bi-go'); if (go) go.onclick = () => batchAnalyse(todo);
+}
+function goChap(id) { showOthers = true; parcours(); const e = app.querySelector(`.item[data-c="${id}"]`), c = e && e.closest('.chap'); if (c) window.scrollTo(0, Math.max(0, c.getBoundingClientRect().top + window.scrollY - 70)); }
+async function batchAnalyse(L) {
+  if (session) session.dead = true; const s = session = { type: 'batch', dead: false }, box = document.getElementById('bi-box'); let done = 0;
+  box.innerHTML = `<p id="bi-t" style="margin:0"></p><div class="pbar" style="visibility:visible;margin:14px 0"><i id="bi-b" style="width:0%"></i></div><button class="cta ghost" id="bi-stop">Arrêter</button>`;
+  const alive = () => !s.dead && !!document.getElementById('bi-b'); document.getElementById('bi-stop').onclick = () => { s.dead = true; stats(); };
+  for (const gm of L.slice().reverse()) {
+    if (!alive()) return; document.getElementById('bi-t').textContent = `Analyse : partie ${done + 1} / ${L.length}`;
+    const D = gameFens(gm), an = await analysePositions(D.fens, (i, n) => { const b = document.getElementById('bi-b'); if (b) b.style.width = (done + i / n) / L.length * 100 + '%'; }, alive, 130); if (!an || !alive()) return;
+    gm.an = an; const R = judgeGame(D, an), bad = i => R.J[i] && R.J[i].j !== 'best' && R.J[i].j !== 'good'; gm.acc = R.acc; an.pv = an.pv.map((p, i) => bad(i) || bad(i - 1) ? p : []);
+    await addGameErrors(gm, D, R); upsertGame(gm); try { logGame(gm, gameMetrics(gm, D, R)); } catch (e) {} save(); done++;
+  }
+  s.dead = true; toast('Analyse terminée'); if (view === 'stats') stats();
 }
 // ---------- play view ----------
 function playView(title, sub) {
@@ -6516,8 +6745,8 @@ function gameFens(gm) {
   for (const m of gm.moves) { let r = null; try { r = g.move(m); } catch (e) {} if (!r) break; sans.push(r.san); ucis.push(r.from + r.to + (r.promotion || '')); fens.push(g.fen()); }
   return { fens, sans, ucis };
 }
-async function analysePositions(fens, onProg, alive) {
-  const mt = fens.length > 110 ? 250 : 400, e = [], b = [], pv = [];
+async function analysePositions(fens, onProg, alive, fast) {
+  const mt = fast || fens.length > 110 ? 250 : 400, e = [], b = [], pv = [];
   for (let i = 0; i < fens.length; i++) {
     if (!alive()) return null;
     const g = new Chess(fens[i]);
@@ -6611,7 +6840,7 @@ function renderReview(gm, D, R, at) {
   const worst = keys.slice().sort((a, b) => R.J[b].delta - R.J[a].delta)[0];
   let k = at !== undefined ? at : worst !== undefined ? worst + 1 : 0, showBest = false;
   const duo = gm.src === 'duo', myName = duo ? (me === 'w' ? gm.wn : gm.bn) : '';
-  const opp = gm.src === 'pgn' ? 'Adversaire' : duo ? esc(me === 'w' ? gm.bn : gm.wn) : gm.src === 'dist' ? esc(gm.on || 'Adversaire') : 'Ordi';
+  const opp = gm.src === 'pgn' ? 'Adversaire' : duo ? esc(me === 'w' ? gm.bn : gm.wn) : gm.src === 'dist' || gm.src === 'otb' ? esc(gm.on || 'Adversaire') : 'Ordi';
   app.innerHTML = `<div class="bar"><button class="round sm" id="back" aria-label="Retour">${I.back}</button><div class="title"><b>Analyse de la partie</b><small>${gm.names ? esc(gm.names) + ' · ' : ''}${dateFr(gm.id)} · ${an.eng}</small></div><button class="round sm" id="flip" aria-label="Retourner">${I.flip}</button></div>
     <div class="lgtop">${langSeg()}</div><div class="revsum"><div class="acc"><b>${R.acc[me] != null ? R.acc[me] + ' %' : '–'}</b><span>${duo ? esc(myName) : 'Ta précision'}</span></div><div class="acc"><b>${R.acc[me === 'w' ? 'b' : 'w'] != null ? R.acc[me === 'w' ? 'b' : 'w'] + ' %' : '–'}</b><span>${opp}</span></div></div>
     <div class="cnts"><span><span class="jb blunder">??</span>${pl(cnt('blunder'), 'gaffe')}</span><span><span class="jb mistake">?</span>${pl(cnt('mistake'), 'erreur')}</span><span><span class="jb inacc">?!</span>${pl(cnt('inacc'), 'imprécision')}</span><span><span class="jb best">★</span>${pl(cnt('best'), 'meilleur coup').replace('meilleur coups', 'meilleurs coups')}</span></div>
@@ -6734,7 +6963,7 @@ function gamesView() {
   let h = `<div class="ptop"><button class="round sm" id="gback" aria-label="Retour">${I.back}</button><h1 style="margin-left:6px">Mes parties</h1></div>
     <p class="lead">Le moteur analyse chaque partie : ta précision, tes erreurs et le meilleur coup à chaque moment. Tes erreurs rejoignent ensuite « Mes erreurs ».</p>`;
   if (!list.length) h += `<div class="chap"><p style="margin:0;color:var(--mute)">Aucune partie pour l'instant. Joue contre l'ordi, ou colle plus bas une partie jouée en ligne.</p></div>`;
-  else h += `<div class="chap">${list.map(gm => `<button class="item gitem" data-g="${gm.id}"><span class="st">${resIcon(gm)}</span><span class="t">${gm.names ? esc(gm.names) : ('Contre l\'ordi ' + (LEVELS[gm.lv] ? LEVELS[gm.lv].label : ''))}<small>${dateFr(gm.id)} · ${gm.src === 'duo' ? 'à deux' : (gm.src === 'dist' ? 'à distance · ' : '') + (gm.color === 'w' ? 'Blancs' : 'Noirs')} · ${Math.ceil(gm.moves.length / 2)} coups${gm.acc && gm.acc[gm.color] != null ? ` · précision ${gm.acc[gm.color]} %` : ' · à analyser'}</small></span></button>`).join('')}</div>`;
+  else h += `<div class="chap">${list.map(gm => `<button class="item gitem" data-g="${gm.id}"><span class="st">${resIcon(gm)}</span><span class="t">${gm.names ? esc(gm.names) : ('Contre l\'ordi ' + (LEVELS[gm.lv] ? LEVELS[gm.lv].label : ''))}<small>${dateFr(gm.id)} · ${gm.src === 'duo' ? 'à deux' : (gm.src === 'dist' ? 'à distance · ' : gm.src === 'otb' ? 'en réel · ' : '') + (gm.color === 'w' ? 'Blancs' : 'Noirs')} · ${Math.ceil(gm.moves.length / 2)} coups${gm.acc && gm.acc[gm.color] != null ? ` · précision ${gm.acc[gm.color]} %` : ' · à analyser'}</small></span></button>`).join('')}</div>`;
   h += `<button class="cta" id="g-imp">Importer mes parties Chess.com ou Lichess</button><div class="chap" style="margin-top:14px"><div class="head"><div class="ic">♟</div><div><h2>Analyser une partie en ligne</h2><div class="sub">Lichess ou Chess.com : copie la partie (PGN) et colle-la ici</div></div></div>
     <textarea id="pgn" class="pgn" rows="5" placeholder="1. d4 d5 2. Bf4 Nf6 3. e3 ..."></textarea>
     <div class="seg" id="seg-pc" style="margin-top:8px"><button data-v="w">J'avais les Blancs</button><button data-v="b">J'avais les Noirs</button></div>
@@ -6922,6 +7151,292 @@ function duoReview(gm) {
   function go(c) { gm.color = c; gm.r = gm.rw == null ? null : c === 'w' ? gm.rw : (gm.rw === .5 ? .5 : 1 - gm.rw); upsertGame(gm); save(); reviewGame(gm); }
 }
 
+// ---------- partie réelle filmée ----------
+// On ne reconnaît pas les pièces : on compare l'échiquier avant et après chaque coup, et on cherche
+// le coup légal qui explique les cases modifiées. Aucune image ne quitte le téléphone.
+const CV = (() => {
+  const G = 9, SQ = []; for (let r = 8; r >= 1; r--) for (let f = 0; f < 8; f++) SQ.push('abcdefgh'[f] + r);
+  const IX = Object.fromEntries(SQ.map((s, i) => [s, i]));
+  // homographie du carré unité vers le quadrilatère p (4 points)
+  function homog(p) {
+    const [a, b, c, d] = p, dx1 = b.x - c.x, dx2 = d.x - c.x, dx3 = a.x - b.x + c.x - d.x, dy1 = b.y - c.y, dy2 = d.y - c.y, dy3 = a.y - b.y + c.y - d.y;
+    const D = dx1 * dy2 - dx2 * dy1, g = (dx3 * dy2 - dx2 * dy3) / D, h = (dx1 * dy3 - dx3 * dy1) / D;
+    return [b.x - a.x + g * b.x, d.x - a.x + h * d.x, a.x, b.y - a.y + g * b.y, d.y - a.y + h * d.y, a.y, g, h];
+  }
+  function sample(img, W, H, p) {
+    const m = homog(p), o = new Float32Array(64 * G * G * 3); let k = 0;
+    for (let s = 0; s < 64; s++) for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
+      const u = (s % 8 + .12 + .76 * j / (G - 1)) / 8, v = ((s >> 3) + .12 + .76 * i / (G - 1)) / 8, w = m[6] * u + m[7] * v + 1;
+      const x = Math.max(0, Math.min(W - 2, Math.round((m[0] * u + m[1] * v + m[2]) / w))), y = Math.max(0, Math.min(H - 2, Math.round((m[3] * u + m[4] * v + m[5]) / w)));
+      const q = (y * W + x) * 4, e = q + W * 4;
+      for (let c = 0; c < 3; c++) o[k++] = (img[q + c] + img[q + 4 + c] + img[e + c] + img[e + 4 + c]) / 4;
+    }
+    return o;
+  }
+  const med = a => { const b = Float32Array.from(a).sort(); return b[b.length >> 1]; };
+  // écart par case entre deux relevés, corrigé des variations de lumière
+  function diff(A, B, tol) {
+    tol = tol || 0; const n = A.length / 3, g = [1, 1, 1], t = new Float32Array(n);
+    for (let c = 0; c < 3; c++) { for (let i = 0; i < n; i++) t[i] = (A[i * 3 + c] + 8) / (B[i * 3 + c] + 8); g[c] = Math.max(.5, Math.min(2, med(t))); }
+    const d = new Float32Array(64), N = G * G;
+    for (let s = 0; s < 64; s++) {
+      d[s] = 1e9;
+      // à main levée, une pièce peut paraître décalée d'un rien : on garde le meilleur petit décalage
+      for (let a = -tol; a <= tol; a++) for (let b = -tol; b <= tol; b++) {
+        const e = []; for (let i = tol; i < G - tol; i++) for (let j = tol; j < G - tol; j++) { const q = (s * N + i * G + j) * 3, w = (s * N + (i + a) * G + j + b) * 3; e.push((Math.abs(A[q] - (B[w] + 8) * g[0] + 8) + Math.abs(A[q + 1] - (B[w + 1] + 8) * g[1] + 8) + Math.abs(A[q + 2] - (B[w + 2] + 8) * g[2] + 8)) / 3); }
+        e.sort((x, y) => x - y); let z = 0; const f = Math.floor(e.length * .6); for (let i = f; i < e.length; i++) z += e[i]; d[s] = Math.min(d[s], z / (e.length - f));
+      }
+    }
+    return d;
+  }
+  const limit = d => Math.max(11, 3 * med(d));
+  function squares(m) {
+    const E = [m.from, m.to], r = m.from[1];
+    if (m.flags.includes('k')) E.push('h' + r, 'f' + r); if (m.flags.includes('q')) E.push('a' + r, 'd' + r);
+    if (m.flags.includes('e')) E.push(m.to[0] + m.from[1]);
+    return E.map(s => IX[s]);
+  }
+  function score(d, thr, E) {
+    const s = Float32Array.from(d).sort(), top = Math.max(thr * 1.2, s[62]), n = i => Math.min(1, Math.max(0, d[i] - thr * .35) / (top - thr * .35));
+    let sum = 0, mn = 1, out = 0; for (const i of E) { const v = n(i); sum += v; mn = Math.min(mn, v); }
+    for (let i = 0; i < 64; i++) if (!E.includes(i)) { const near = E.some(e => Math.abs((e >> 3) - (i >> 3)) <= 1 && Math.abs(e % 8 - i % 8) <= 1); out = Math.max(out, n(i) * (near ? .5 : 1)); }
+    return .45 * sum / E.length + .55 * mn - .7 * out;
+  }
+  // coups possibles classés ; deux coups d'affilée sont essayés si un seul n'explique pas l'image
+  function rank(g, d, photo) {
+    const thr = limit(d), ch = [...d].filter(x => x > thr).length; if (!ch) return { none: true, list: [] };
+    const one = g.moves({ verbose: true }).filter(m => !m.promotion || m.promotion === 'q');
+    const list = one.map(m => ({ mv: [m], s: score(d, thr, squares(m)) })).sort((a, b) => b.s - a.s);
+    const gap = L => L.length < 2 ? 9 : L[0].s - L[1].s, sure = L => L.length && (photo ? L[0].s > -.1 && gap(L) > .28 || L[0].s > .6 && gap(L) > .15 : L[0].s > .33 && gap(L) > .1);
+    if (sure(list)) return { list, sure: true };
+    if (ch >= 3) {
+      const two = [];
+      for (const a of one) { const A = squares(a); if (!A.some(i => d[i] > thr)) continue; const h = new Chess(g.fen()); h.move(a.san); for (const b of h.moves({ verbose: true })) { if (b.promotion && b.promotion !== 'q') continue; const E = [...new Set([...A, ...squares(b)])]; two.push({ mv: [a, b], s: score(d, thr, E) }); } }
+      two.sort((a, b) => b.s - a.s); if (two.length && two[0].s > .45 && (two.length < 2 || two[0].s - two[1].s > .15) && (!list[0] || two[0].s > list[0].s + .1)) return { list: two, sure: true };
+    }
+    return { list };
+  }
+  // photo prise à main levée : recale les 4 coins sur l'image précédente (moindres carrés robustes, du flou vers le net)
+  const S1 = 112;
+  function rect(img, W, H, p) {
+    const m = homog(p), o = new Float32Array(S1 * S1); let k = 0;
+    for (let i = 0; i < S1; i++) for (let j = 0; j < S1; j++) {
+      const u = -.03 + 1.06 * j / (S1 - 1), v = -.03 + 1.06 * i / (S1 - 1), w = m[6] * u + m[7] * v + 1;
+      const x = Math.max(0, Math.min(W - 2, (m[0] * u + m[1] * v + m[2]) / w)), y = Math.max(0, Math.min(H - 2, (m[3] * u + m[4] * v + m[5]) / w)), x0 = x | 0, y0 = y | 0, a = x - x0, b = y - y0, q = (y0 * W + x0) * 4, e = q + W * 4, L = z => img[z] * .3 + img[z + 1] * .5 + img[z + 2] * .2;
+      o[k++] = (L(q) * (1 - a) + L(q + 4) * a) * (1 - b) + (L(e) * (1 - a) + L(e + 4) * a) * b;
+    }
+    return o;
+  }
+  function blur(o, r) {
+    if (!r) return o; let a = o;
+    for (let pass = 0; pass < 4; pass++) { const b = new Float32Array(a.length), sx = pass % 2 ? S1 : 1, sy = pass % 2 ? 1 : S1; for (let l = 0; l < S1; l++) for (let i = 0; i < S1; i++) { let z = 0, n = 0; for (let t = Math.max(0, i - r); t <= Math.min(S1 - 1, i + r); t++) { z += a[l * sy + t * sx]; n++; } b[l * sy + i * sx] = z / n; } a = b; }
+    return a;
+  }
+  function norm(o) { let m = 0, v = 0; for (const x of o) m += x; m /= o.length; for (const x of o) v += (x - m) * (x - m); v = Math.sqrt(v / o.length) || 1; return o.map(x => (x - m) / v); }
+  function solve(M, y) { const n = y.length; for (let i = 0; i < n; i++) { let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r; [M[i], M[p]] = [M[p], M[i]]; [y[i], y[p]] = [y[p], y[i]]; if (Math.abs(M[i][i]) < 1e-9) return null; for (let r = i + 1; r < n; r++) { const f = M[r][i] / M[i][i]; for (let k = i; k < n; k++) M[r][k] -= f * M[i][k]; y[r] -= f * y[i]; } } for (let i = n - 1; i >= 0; i--) { for (let k = i + 1; k < n; k++) y[i] -= M[i][k] * y[k]; y[i] /= M[i][i]; } return y; }
+  function refine(img, W, H, p, T0) {
+    let q = p.map(a => ({ ...a })); const e0 = { v: 1e9 }; let best = q;
+    for (const [r, its] of [[7, 8], [4, 8], [2, 8], [1, 6], [0, 5]]) {
+      const T = norm(blur(T0, r)), at = Q => norm(blur(rect(img, W, H, Q), r)), dl = r ? 1.5 : .7;
+      for (let it = 0; it < its; it++) {
+        const I = at(q), n = I.length, J = []; for (let k = 0; k < 8; k++) { const sh = s => at(q.map((a, i) => i === k >> 1 ? { x: a.x + (k & 1 ? 0 : s), y: a.y + (k & 1 ? s : 0) } : a)), A = sh(dl), B = sh(-dl); for (let i = 0; i < n; i++) A[i] = (A[i] - B[i]) / (2 * dl); J.push(A); }
+        const R = I.map((x, i) => T[i] - x), sg = 1.5 * med(R.map(Math.abs)) + .02, M = J.map(() => new Array(8).fill(0)), y = new Array(8).fill(0);
+        for (let i = 0; i < n; i++) { const z = R[i] / (2 * sg), w = 1 / (1 + z * z); for (let a = 0; a < 8; a++) { const f = w * J[a][i]; y[a] += f * R[i]; for (let b = a; b < 8; b++) M[a][b] += f * J[b][i]; } }
+        for (let a = 0; a < 8; a++) { for (let b = 0; b < a; b++) M[a][b] = M[b][a]; M[a][a] *= 1.01; }
+        const d = solve(M, y); if (!d) break; let mx = 0; q = q.map((a, i) => { const cl = v => { v = Math.max(-12, Math.min(12, v)); mx = Math.max(mx, Math.abs(v)); return v; }; return { x: a.x + cl(d[2 * i]), y: a.y + cl(d[2 * i + 1]) }; });
+        if (mx < .08) break;
+      }
+    }
+    return q;
+  }
+  return { sample, diff, limit, rank, refine, rect };
+})();
+let camPref = { wn: '', bn: '', me: 'w' };
+function camView() {
+  if (session) session.dead = true;
+  const s = session = { type: 'cam', dead: false }; view = 'cam'; showNav(false);
+  try { camPref = Object.assign(camPref, JSON.parse(localStorage.getItem(KEY + '-cam')) || {}); } catch (e) {}
+  app.innerHTML = `<div class="bar"><button class="round sm" id="back" aria-label="Retour">${I.back}</button><div class="title"><b>Partie réelle</b><small>Sur un vrai échiquier</small></div><span style="width:46px"></span></div>
+    <div class="chap"><p class="lead" style="margin:0 0 6px">L'appli compare l'échiquier avant et après chaque coup, et note les coups pour analyser la partie ensuite.</p>
+      <p class="mvs"><b>1</b>Vue du dessus, la plus verticale possible. En vidéo, le téléphone ne doit pas bouger.</p><p class="mvs"><b>2</b>Tout l'échiquier visible, bien éclairé, sans ombre qui bouge.</p><p class="mvs"><b>3</b>Pièces en position de départ, mains hors du plateau entre les coups.</p>
+      <label class="dlab" for="c-w">Joueur avec les Blancs</label><input class="din" id="c-w" maxlength="18" placeholder="Blancs" autocomplete="off" value="${esc(camPref.wn)}">
+      <label class="dlab" for="c-b">Joueur avec les Noirs</label><input class="din" id="c-b" maxlength="18" placeholder="Noirs" autocomplete="off" value="${esc(camPref.bn)}">
+      <label class="dlab">Je joue avec</label><div class="seg" id="c-me"><button data-v="w">Blancs</button><button data-v="b">Noirs</button></div>
+      <h4 class="ch4">En direct</h4><button class="cta" id="c-live">Filmer la partie</button><button class="cta ghost" id="c-shot">Une photo après chaque coup</button>
+      <h4 class="ch4">Déjà pris</h4><button class="cta ghost" id="c-file">Choisir une vidéo</button><button class="cta ghost" id="c-ph">Choisir des photos</button><p class="stnote">Photos : la première montre la position de départ, puis une photo après chaque coup, dans l'ordre.</p>
+      <input type="file" accept="video/*" id="c-in" style="display:none"><input type="file" accept="image/*" multiple id="c-pin" style="display:none">
+      <p class="stnote">Les images restent sur ton téléphone : rien n'est envoyé ni enregistré.</p></div>`;
+  const q = id => document.getElementById(id);
+  q('back').onclick = () => { s.dead = true; home(); };
+  const seg = app.querySelectorAll('#c-me button'), u = () => seg.forEach(b => b.classList.toggle('on', b.dataset.v === camPref.me)); seg.forEach(b => b.onclick = () => { camPref.me = b.dataset.v; u(); }); u();
+  const keep = () => { camPref.wn = q('c-w').value.trim(); camPref.bn = q('c-b').value.trim(); try { localStorage.setItem(KEY + '-cam', JSON.stringify(camPref)); } catch (e) {} };
+  const go = shot => async e => {
+    const bt = e.currentTarget; keep(); bt.disabled = true;
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } } });
+      if (s.dead) return st.getTracks().forEach(t => t.stop());
+      camRun(s, { stream: st, shot });
+    } catch (err) { bt.disabled = false; toast(window.FB_CONFIG === undefined ? "La caméra ne marche que dans l'appli installée" : err && err.name === 'NotAllowedError' ? "Autorise l'appareil photo pour cette appli dans les réglages" : 'Caméra indisponible'); }
+  };
+  q('c-live').onclick = go(false); q('c-shot').onclick = go(true);
+  q('c-ph').onclick = () => q('c-pin').click();
+  q('c-pin').onchange = () => {
+    const f = [...q('c-pin').files]; if (!f.length) return; if (f.length < 2) return toast('Choisis au moins 2 photos');
+    const pat = x => x.name.replace(/\d+/g, '#'), same = f.every(x => pat(x) === pat(f[0])) && new Set(f.map(x => x.name)).size === f.length;
+    f.sort((a, b) => same ? a.name.localeCompare(b.name, undefined, { numeric: true }) : a.lastModified - b.lastModified);
+    keep(); camRun(s, { photos: f });
+  };
+  q('c-file').onclick = () => q('c-in').click();
+  q('c-in').onchange = () => { const f = q('c-in').files[0]; if (f) { keep(); camRun(s, { file: f }); } };
+  window.scrollTo(0, 0);
+}
+async function camRun(s, src) {
+  app.innerHTML = `<div class="bar"><button class="round sm" id="back" aria-label="Retour">${I.back}</button><div class="title"><b>Partie réelle</b><small id="c-sub">Réglage</small></div><button class="round sm" id="flip" aria-label="Retourner">${I.flip}</button></div>
+    <div class="camw" id="camw">${src.photos ? '<img id="cv" alt="">' : '<video id="cv" playsinline muted></video>'}<svg id="cs" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
+    <div id="cinfo"></div><div id="cact"></div><div id="cplay" style="display:none"><div class="board" id="board" style="margin-top:12px"></div><div class="mlist" id="cml" style="margin-top:12px"></div></div>`;
+  const q = id => document.getElementById(id), v = q('cv'), svg = q('cs'), wrap = q('camw'), info = t => q('cinfo').innerHTML = msgHTML(t[0], t[1]);
+  const names = { w: camPref.wn || 'Blancs', b: camPref.bn || 'Noirs' }, me = camPref.me;
+  const still1 = !!(src.shot || src.photos); let pk = 0;
+  let url = null, lock = null, wake = null, g = new Chess(), ref = null, last = null, still = 0, odd = 0, ended = false, running = false, paused = false, busy = false, rot = 0, tick = 0;
+  let P = [{ x: .2, y: .2 }, { x: .8, y: .2 }, { x: .8, y: .8 }, { x: .2, y: .8 }];
+  const stop = () => { if (src.stream) src.stream.getTracks().forEach(t => t.stop()); if (url) URL.revokeObjectURL(url); if (!src.photos) v.srcObject = null; if (wake) { try { wake.release(); } catch (e) {} wake = null; } clearTimeout(lock); };
+  const leave = () => { s.dead = true; stop(); };
+  q('back').onclick = () => {
+    if (!g.history().length || ended) { leave(); return camView(); }
+    modal(`<h3>Quitter la partie ?</h3><p>Elle sera gardée dans « Mes parties » pour l'analyser.</p><button class="cta" id="m-y">Quitter</button><button class="cta ghost" id="m-n">Continuer</button>`, { 'm-y': () => { save1(null); leave(); gamesView(); }, 'm-n': () => {} });
+  };
+  const loadPh = async k => { if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(src.photos[k]); v.src = url; try { await v.decode(); return true; } catch (e) { return !!v.naturalWidth; } };
+  if (src.photos) ; else if (src.stream) v.srcObject = src.stream; else { url = URL.createObjectURL(src.file); v.src = url; }
+  const ready = src.photos ? await loadPh(0) : await new Promise(r => { if (v.readyState >= 2) return r(true); v.onloadeddata = () => r(true); v.onerror = () => r(false); setTimeout(() => r(v.readyState >= 1), 12000); try { const p = v.play(); if (p) p.then(() => { if (!src.stream) v.pause(); }).catch(() => {}); } catch (e) {} });
+  if (s.dead) return stop();
+  if (!ready || !(v.videoWidth || v.naturalWidth)) { stop(); toast(src.photos ? 'Photo illisible sur ce téléphone' : 'Vidéo illisible sur ce téléphone'); return camView(); }
+  if (src.photos) ; else if (src.stream) v.play().catch(() => {}); else { v.pause(); v.currentTime = 0; }
+  let W, H; const cx = document.createElement('canvas'), c2 = cx.getContext('2d', { willReadFrequently: true });
+  const fit = () => { const VW = v.videoWidth || v.naturalWidth, VH = v.videoHeight || v.naturalHeight; W = Math.min(640, VW); H = Math.round(W * VH / VW); cx.width = W; cx.height = H; wrap.style.aspectRatio = VW + '/' + VH; }; fit();
+  const corner = () => [0, 1, 2, 3].map(i => { const p = P[(i + rot) % 4]; return { x: p.x * W, y: p.y * H }; }); // a8, h8, h1, a1
+  const grab = () => { c2.drawImage(v, 0, 0, W, H); const im = c2.getImageData(0, 0, W, H).data, o = CV.sample(im, W, H, corner()); if (still1) o.rect = CV.rect(im, W, H, corner()); return o; };
+  const align = () => { c2.drawImage(v, 0, 0, W, H); const o = CV.refine(c2.getImageData(0, 0, W, H).data, W, H, corner(), ref.rect); o.forEach((p, i) => P[(i + rot) % 4] = { x: p.x / W, y: p.y / H }); };
+  // --- réglage des 4 coins ---
+  const NM = ['a8', 'h8', 'h1', 'a1'];
+  function overlay(edit) {
+    const L = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }), f = p => `${(p.x * 100).toFixed(2)} ${(p.y * 100).toFixed(2)}`;
+    let h = `<path d="M${P.map(f).join('L')}Z" class="q"/>`;
+    if (edit) for (let i = 1; i < 8; i++) h += `<path d="M${f(L(P[0], P[1], i / 8))}L${f(L(P[3], P[2], i / 8))}M${f(L(P[0], P[3], i / 8))}L${f(L(P[1], P[2], i / 8))}" class="g"/>`;
+    svg.innerHTML = h; wrap.querySelectorAll('.hd').forEach(x => x.remove());
+    if (edit) P.forEach((p, i) => { const b = document.createElement('button'); b.className = 'hd'; b.dataset.i = i; b.textContent = NM[(i - rot + 4) % 4]; b.style.left = p.x * 100 + '%'; b.style.top = p.y * 100 + '%'; wrap.appendChild(b); });
+  }
+  let drag = -1;
+  wrap.addEventListener('pointerdown', e => { const b = e.target.closest('.hd'); if (!b) return; drag = +b.dataset.i; wrap.setPointerCapture(e.pointerId); e.preventDefault(); });
+  wrap.addEventListener('pointermove', e => { if (drag < 0) return; const r = wrap.getBoundingClientRect(); P[drag] = { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) }; overlay(true); });
+  const up = () => drag = -1; wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+  try { const m = JSON.parse(localStorage.getItem(KEY + '-camq')); if (m && m.P && m.P.length === 4) { P = m.P; rot = m.rot || 0; } } catch (e) {}
+  overlay(true);
+  info(['neu', "Fais glisser les 4 ronds sur les coins de l'échiquier. Vérifie que « a1 » est bien à gauche du joueur qui a les Blancs, sinon touche « Tourner »."]);
+  q('cact').innerHTML = `<button class="cta" id="c-ok">C'est aligné, commencer</button><button class="cta ghost" id="c-rot">Tourner</button>`;
+  q('c-rot').onclick = () => { rot = (rot + 1) % 4; overlay(true); };
+  q('flip').style.visibility = 'hidden';
+  q('c-ok').onclick = start;
+  if (still1) info(['neu', "Première image : position de départ. Fais glisser les 4 ronds sur les coins de l'échiquier, avec « a1 » à gauche du joueur qui a les Blancs."]);
+  // --- suivi ---
+  let board = null;
+  function show(mv) { board.lastMove = mv || null; board.render(g, mv || null); const h = g.history(); q('cml').innerHTML = h.map((m, i) => `${i % 2 ? '' : `<i>${i / 2 + 1}.</i>`}<span class="${i === h.length - 1 ? 'on' : ''}">${fr(m)}</span>`).join(' ') || '<span class="mute">Aucun coup pour l\'instant.</span>'; q('cml').scrollTop = 1e6; q('c-sub').textContent = `${names.w} – ${names.b}`; }
+  const wait = () => info(['neu', `${esc(names[g.turn()])} ${g.inCheck() ? 'est en échec et ' : ''}doit jouer.`]);
+  function buttons() {
+    q('cact').innerHTML = `<div class="acts" style="flex-wrap:wrap"><button class="chip" id="c-un">↶ Annuler</button><button class="chip" id="c-pa">${paused ? 'Reprendre' : 'Pause'}</button><button class="chip" id="c-re">Recaler</button><button class="chip" id="c-end" style="margin-left:auto">Terminer</button></div>`;
+    q('c-un').onclick = () => { if (!g.history().length) return; g.undo(); ref = null; show(); paused = true; buttons(); info(['neu', "Coup annulé. Remets la position de l'écran sur l'échiquier, puis touche « Reprendre »."]); };
+    q('c-pa').onclick = () => { paused = !paused; if (!paused) { ref = null; last = null; odd = 0; wait(); } else info(['neu', 'Partie en pause.']); buttons(); };
+    q('c-re').onclick = () => { ref = null; last = null; odd = 0; paused = false; buttons(); toast("L'image actuelle correspond à la position affichée"); wait(); };
+    q('c-end').onclick = finish;
+  }
+  // --- mode photo : une image par coup ---
+  const pmsg = () => src.photos ? `Photo ${pk + 1} sur ${src.photos.length}` : 'Joue un coup, puis prends la photo.';
+  function shotBar() {
+    q('cact').innerHTML = `${src.photos ? '' : '<button class="cta" id="c-snap">Prendre la photo</button>'}<div class="acts" style="flex-wrap:wrap"><button class="chip" id="c-un">↶ Annuler</button><button class="chip" id="c-end" style="margin-left:auto">Terminer</button></div>`;
+    if (!src.photos) q('c-snap').onclick = () => { v.pause(); last = null; judge(true); };
+    q('c-un').onclick = () => { if (!g.history().length) return; g.undo(); show(); if (src.photos) unsure([], 'Coup annulé.'); else { info(['neu', "Coup annulé. Remets la position de l'écran sur l'échiquier, puis prends la photo."]); ref = null; } };
+    q('c-end').onclick = finish;
+  }
+  const resume = () => { overlay(false); wrap.classList.add('mini'); if (ended) return; if (src.photos) return nextPh(); v.play().catch(() => {}); shotBar(); info(['neu', pmsg()]); };
+  const took = () => { ref = last; if (g.isGameOver()) return finish(); resume(); };
+  function judge(auto) {
+    if (!ref) { last = ref = grab(); toast('Photo de départ enregistrée'); return resume(); }
+    if (auto) align(); last = grab(); const R = CV.rank(g, CV.diff(last, ref, 1), true); if (window.__dbg) window.__dbg(R, CV.diff(last, ref, 1), P);
+    if (R.sure) { let m = null; for (const x of R.list[0].mv) m = g.move(x.san); show(m); return took(); }
+    unsure(R.none ? [] : R.list.slice(0, 3), R.none ? 'Aucun changement vu sur cette photo.' : 'Je ne suis pas sûr du coup joué.');
+  }
+  function unsure(list, t) {
+    if (src.photos) q('c-sub').textContent = pmsg();
+    wrap.classList.remove('mini'); overlay(true); info(['neu', `<b>${t}</b> Choisis le coup, joue-le sur l'échiquier de l'appli, ou replace les 4 ronds et vérifie de nouveau.`]);
+    q('cact').innerHTML = `${list.length ? `<div style="display:grid;grid-template-columns:repeat(${list.length},1fr);gap:8px;margin-top:10px">${list.map((x, i) => `<button class="chip" data-i="${i}" style="justify-content:center">${fr(x.mv.map(m => m.san).join(' '))}</button>`).join('')}</div>` : ''}<button class="cta ghost" id="c-chk">Vérifier de nouveau</button><button class="cta ghost" id="c-same">L'écran correspond à la photo, continuer</button><button class="cta ghost" id="c-skip">Ignorer cette photo</button><div class="acts"><button class="chip" id="c-un">↶ Annuler</button><button class="chip" id="c-end" style="margin-left:auto">Terminer</button></div>`;
+    q('cact').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { let m = null; for (const x of list[+b.dataset.i].mv) m = g.move(x.san); show(m); took(); });
+    q('c-chk').onclick = () => judge(false); q('c-same').onclick = () => { last = grab(); took(); }; q('c-skip').onclick = resume; q('c-end').onclick = finish;
+    q('c-un').onclick = () => { if (g.history().length) { g.undo(); show(); } };
+  }
+  async function nextPh() {
+    if (++pk >= src.photos.length) { info(['ok', 'Toutes les photos sont lues.']); return finish(); }
+    q('c-sub').textContent = pmsg(); info(['neu', pmsg()]); shotBar(); await new Promise(r => setTimeout(r, 30));
+    const ok = await loadPh(pk); if (s.dead) return; if (!ok) return nextPh(); const o = W / H; fit(); if (Math.abs(o - W / H) > .05) return unsure([], "Cette photo n'a pas le même cadrage.");
+    judge(true);
+  }
+  function apply(list) { let m = null; for (const x of list) m = g.move(x.san); ref = last; odd = 0; still = 0; show(m); if (g.isGameOver()) { return finish(); } wait(); }
+  function ask(list) {
+    paused = true;
+    info(['neu', "Je ne suis pas sûr du coup joué. Choisis-le, ou joue-le sur l'échiquier de l'appli."]);
+    q('cact').innerHTML = `<div class="nopts" style="display:grid;grid-template-columns:repeat(${Math.max(1, list.length)},1fr);gap:8px;margin-top:10px">${list.map((x, i) => `<button class="chip" data-i="${i}" style="justify-content:center">${fr(x.mv.map(m => m.san).join(' '))}</button>`).join('')}</div><button class="cta ghost" id="c-no">Aucun coup joué, continuer</button>`;
+    q('cact').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { paused = false; apply(list[+b.dataset.i].mv); if (!ended) buttons(); });
+    q('c-no').onclick = () => { paused = false; ref = last; odd = 0; buttons(); wait(); };
+  }
+  function look() {
+    const cur = grab(), move = last ? Math.max(...CV.diff(cur, last)) : 99; last = cur;
+    if (move > 13) { still = 0; return; }
+    if (++still < (src.stream ? 3 : 2)) return;
+    if (!ref) { ref = cur; return; }
+    const d = CV.diff(cur, ref), R = CV.rank(g, d);
+    if (R.none) { odd = 0; for (let i = 0; i < ref.length; i++) ref[i] = ref[i] * .92 + cur[i] * .08; return; }
+    odd++;
+    if (R.sure) {
+      const m = R.list[0].mv[0], castle = m.piece === 'r' && g.moves({ verbose: true }).some(x => (x.flags.includes('k') && m.from[0] === 'h' && m.to[0] === 'f') || (x.flags.includes('q') && m.from[0] === 'a' && m.to[0] === 'd'));
+      if (castle && odd < 14) return; // la tour a peut-être été jouée avant le roi
+      return apply(R.list[0].mv);
+    }
+    if (odd > (src.stream ? 24 : 12)) ask(R.list.slice(0, 3));
+  }
+  async function loop() {
+    if (s.dead || ended) return;
+    if (src.stream) { if (!paused && v.readyState >= 2 && !document.hidden) look(); lock = setTimeout(loop, 250); return; }
+    if (!paused) {
+      if (tick >= v.duration) { info(['ok', 'Vidéo terminée.']); return finish(); }
+      await new Promise(r => { const t = setTimeout(r, 4000); v.onseeked = () => { clearTimeout(t); r(); }; v.currentTime = tick; }); if (s.dead) return;
+      look(); tick += .5; q('c-sub').textContent = `Lecture de la vidéo : ${Math.min(100, Math.round(tick / v.duration * 100))} %`;
+    }
+    lock = setTimeout(loop, paused ? 250 : 0);
+  }
+  async function start() {
+    try { localStorage.setItem(KEY + '-camq', JSON.stringify({ P, rot })); } catch (e) {}
+    overlay(false); wrap.classList.add('mini'); q('cplay').style.display = ''; q('flip').style.visibility = '';
+    board = new Board(q('board'), m => { let r = null; const h = new Chess(g.fen()); try { r = h.move(m); } catch (e) {} if (!r) return; if (still1) { g.move(r.san); return show(r); } paused = false; apply([r]); if (!ended) buttons(); });
+    board.orient = me; const setU = () => board.userColor = g.turn(); const rd = board.render.bind(board); board.render = (a, b) => { setU(); rd(a, b); };
+    q('flip').onclick = () => { board.orient = board.orient === 'w' ? 'b' : 'w'; board.render(g); };
+    show(); if (still1) { ref = last = grab(); shotBar(); } else { buttons(); wait(); }
+    try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) {}
+    if (still1) resume(); else loop();
+  }
+  document.addEventListener('visibilitychange', async function vis() { if (s.dead) return document.removeEventListener('visibilitychange', vis); if (!document.hidden && !ended && src.stream) { v.play().catch(() => {}); last = null; still = 0; try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) {} } });
+  function save1(rw) {
+    if (g.history().length < 2) return null;
+    const gm = { id: Date.now(), d: today(), lv: null, color: me, fen0: null, moves: g.history(), src: 'otb', rw, r: rw == null ? null : rw === .5 ? .5 : (rw === 1) === (me === 'w') ? 1 : 0, names: `${names.w} – ${names.b}`, on: names[me === 'w' ? 'b' : 'w'] };
+    gm.end = rw == null ? 'interrompue' : g.isCheckmate() ? 'mat' : rw === .5 ? 'nulle' : 'abandon'; upsertGame(gm); touchStreak(); save(); return gm;
+  }
+  function finish() {
+    if (ended) return; const over = g.isGameOver(), n = g.history().length;
+    if (n < 2) { info(['bad', "Aucun coup reconnu. Vérifie l'alignement des coins, l'éclairage, et que le téléphone ne bouge pas."]); paused = true; q('cact').innerHTML = '<button class="cta" id="c-ag">Recommencer</button>'; q('c-ag').onclick = () => { leave(); camView(); }; return; }
+    const bar = still1 ? () => { if (src.photos) { pk = Math.min(pk, src.photos.length - 1); unsure([], 'Partie en pause.'); } else resume(); } : buttons;
+    const done = rw => { ended = true; stop(); s.dead = true; const gm = save1(rw); reviewGame(gm); };
+    if (over) return modal(`<div class="big">${em(g.isCheckmate() ? 'trophy' : 'draw')}</div><h3>${g.isCheckmate() ? 'Échec et mat' : 'Partie nulle'}</h3><button class="cta" id="m-a">Analyser la partie</button><button class="cta ghost" id="m-n">Continuer</button>`, { 'm-a': () => done(g.isCheckmate() ? (g.turn() === 'w' ? 0 : 1) : .5), 'm-n': () => { paused = true; bar(); } });
+    paused = true; bar();
+    modal(`<h3>Qui a gagné ?</h3><p>${Math.ceil(n / 2)} coups notés.</p><button class="cta" id="m-w">${esc(names.w)} (Blancs)</button><button class="cta" id="m-b">${esc(names.b)} (Noirs)</button><button class="cta ghost" id="m-d">Partie nulle</button><button class="cta ghost" id="m-n">Continuer</button>`, { 'm-w': () => done(1), 'm-b': () => done(0), 'm-d': () => done(.5), 'm-n': () => {} });
+  }
+}
 // ---------- paramètres ----------
 const GEAR = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.200l1.300 2.500 2.500-.9.800 2.500 2.700.4-.4 2.700 1.900 1.600-1.900 1.600.4 2.700-2.700.4-.8 2.500-2.500-.9L12 20.800l-1.300-2.500-2.500.9-.8-2.500-2.700-.4.400-2.700L3.200 12l1.900-1.600-.4-2.700 2.700-.4.800-2.500 2.500.9z"/></svg>';
 const gearBtn = () => `<button class="round sm gear" aria-label="Paramètres">${GEAR}</button>`;
@@ -7022,11 +7537,11 @@ async function importSite(site, user, N) {
       const x = L[i];
       if (i % 10 === 0) { msg(`Lecture : ${i} / ${L.length} parties…`); await new Promise(r => setTimeout(r, 0)); }
       const R = pgnGame(x.pgn, x.w.toLowerCase() === user.toLowerCase() ? 'w' : 'b', (x.at || Date.now()) + i); if (!R) continue;
-      if (R.dup) { const e = S.log.find(y => y.id === R.gm.id); if (e) for (const k of ['tc', 'st', 'elo', 'oelo', 'ts', 'end']) if (R.gm[k] != null) e[k] = R.gm[k]; had++; continue; } if (!R.gm.ts && x.at) R.gm.ts = x.at; upsertGame(R.gm); add++;
+      if (R.dup) { const e = S.log.find(y => y.id === R.gm.id); if (e) for (const k of ['tc', 'st', 'elo', 'oelo', 'ts', 'end']) if (R.gm[k] != null) e[k] = R.gm[k]; if (e && !e.dv) { const v = leaveBook(R.gm.moves, R.gm.color); if (v) e.dv = v; } had++; continue; } if (!R.gm.ts && x.at) R.gm.ts = x.at; upsertGame(R.gm); add++;
     }
     S.ids[site] = user; S.ids.last = site; S.me = user; save();
     msg(!L.length ? 'Aucune partie trouvée pour ce pseudo.' : `${add} partie${add > 1 ? 's ajoutées' : ' ajoutée'}${had ? `, ${had} déjà importée${had > 1 ? 's' : ''}` : ''}.`);
-    if (add) { const e = document.getElementById('s-msg'); if (e) { e.insertAdjacentHTML('afterend', '<button class="cta" id="s-see">Voir mes statistiques</button>'); document.getElementById('s-see').onclick = () => { statTab = 'games'; statSrc = 'pgn'; stats(); }; } }
+    if (add) { const e = document.getElementById('s-msg'); if (e) { e.insertAdjacentHTML('afterend', '<button class="cta" id="s-bil">Voir mon bilan</button><button class="cta ghost" id="s-see">Voir mes statistiques</button>'); document.getElementById('s-bil').onclick = () => { statTab = 'bilan'; stats(); }; document.getElementById('s-see').onclick = () => { statTab = 'games'; statSrc = 'pgn'; stats(); }; } }
   } catch (e) {
     msg(e.message === 'nouser' ? 'Ce pseudo est introuvable. Vérifie son orthographe.' : navigator.onLine === false ? 'Pas de connexion internet.' : `${site === 'lichess' ? 'Lichess' : 'Chess.com'} ne répond pas pour l'instant. Réessaie plus tard, ou colle une partie (PGN).`);
   }
