@@ -326,6 +326,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .oprow small{display:block;color:var(--mute);font-size:12.5px;margin:2px 0 8px}
 .trrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 40px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #3a3a3a;font-size:14px}
 .trrow:first-child{border-top:0;padding-top:0}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+.ptile{background:var(--bg2);border-radius:20px;padding:14px 16px;text-align:left;color:var(--ink);display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+.ptile i{font-style:normal;font-size:24px;grid-row:1/3}
+.ptile b{font-size:15.5px}
+.ptile small{color:var(--mute);font-size:12.5px}
+.gline{width:100%;display:flex;justify-content:space-between;background:var(--bg2);color:var(--ink);border-radius:16px;padding:13px 16px;font-size:14.5px;font-weight:600;margin-bottom:6px}
+.gline span{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -4043,8 +4050,9 @@ function streakCard() {
 function showNav(on) {
   nav.style.display = on ? 'flex' : 'none';
   if (!on) return;
-  nav.innerHTML = `<button class="round" id="n-grid" aria-label="Parcours">${I.grid}</button><button class="pillbtn" id="n-go">${I.cap}<span>Pratique</span>${dueList().length ? '<span class="dot"></span>' : ''}</button><button class="round" id="n-stats" aria-label="Progression">${I.stats}</button>`;
-  document.getElementById('n-grid').onclick = parcours;
+  const atHome = view === 'home';
+  nav.innerHTML = `<button class="round" id="n-grid" aria-label="${atHome ? 'Parcours' : 'Accueil'}">${atHome ? I.grid : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg>'}</button><button class="pillbtn" id="n-go">${I.cap}<span>Pratique</span>${dueList().length ? '<span class="dot"></span>' : ''}</button><button class="round" id="n-stats" aria-label="Progression">${I.stats}</button>`;
+  document.getElementById('n-grid').onclick = atHome ? () => parcours() : home;
   document.getElementById('n-stats').onclick = stats;
   document.getElementById('n-go').onclick = () => { const c = candidates(), f = c[0]; const q = c.filter(x => x.kind === 'rev').slice(1); startLine(f.c.id, f.id, f.kind === 'rev' ? q : []); };
 }
@@ -4078,6 +4086,18 @@ function candidates() {
   if (!out.length) for (const c of CHAPTERS) c.items.forEach((id, k) => { if (unlocked(c, k)) add(c, id, 'done'); });
   return out;
 }
+// Accueil : accès direct aux jeux et à la connexion Google
+function playCard() {
+  let on = ''; try { on = localStorage.getItem(KEY + '-fb'); } catch (e) {}
+  const t = (id, ic, b, sm) => `<button class="ptile" id="${id}"><i>${ic}</i><b>${b}</b><small>${sm}</small></button>`;
+  return `<div class="pgrid">${t('pc-pz', '🧩', 'Puzzles', `${(S.pz && S.pz.pts) || 0} points · défis`)}${t('pc-dist', '🌍', 'À distance', distTurns ? `À toi : ${distTurns}` : 'Défie un ami')}${t('pc-bot', '🤖', "Contre l'ordi", 'De 1000 à 2200')}${t('pc-duo', '👥', 'À deux', 'Même écran')}</div>
+    <button class="gline" id="pc-g">${window.FB_CONFIG === undefined ? "Défis en ligne : ouvrir l'appli installée" : on ? 'Compte Google connecté' : 'Se connecter avec Google'}<span>›</span></button>`;
+}
+function bindPlayCard() {
+  const on = (id, f) => document.getElementById(id).onclick = f;
+  on('pc-pz', pzHome); on('pc-dist', distHome); on('pc-duo', startDuo); on('pc-g', distHome);
+  on('pc-bot', () => { parcours(); const f = document.getElementById('fgo'); f.closest('.chap').scrollIntoView({ block: 'center' }); });
+}
 function home() {
   view = 'home'; session && (session.dead = true); session = null;
   const cs = candidates(); S.focus = S.focus % cs.length;
@@ -4087,6 +4107,7 @@ function home() {
   const errN = errList(false).length;
   app.innerHTML = `${streakCard()}
     ${errN ? `<button class="errpill" id="h-err"><span class="n">${errN}</span>erreur${errN > 1 ? 's' : ''} à corriger<span style="margin-left:auto;color:var(--mute)">›</span></button>` : ''}
+    ${playCard()}
     <section class="hero">
       <div class="kicker">${tag}<span>${f.c.title}${f.c.group === 'f' ? '' : ' · ' + (f.c.color === 'w' ? 'Blancs' : 'Noirs')}</span></div>
       <h1 class="word">${fr(L.name)}</h1>
@@ -4107,6 +4128,7 @@ function home() {
   document.getElementById('h-next').onclick = () => { S.focus = (S.focus + 1) % cs.length; save(); home(); };
   document.getElementById('h-free').onclick = () => startFree(f.c.color, null);
   const he = document.getElementById('h-err'); if (he) he.onclick = startErrors;
+  bindPlayCard();
   distBanner();
   window.scrollTo(0, 0);
 }
@@ -5836,7 +5858,7 @@ function distShell(title, sub, back) {
   if (session) session.dead = true; session = null; view = 'dist'; showNav(false);
   if (distUnsub) { distUnsub(); distUnsub = null; }
   app.innerHTML = `<div class="bar"><button class="round sm" id="back" aria-label="Retour">${I.back}</button><div class="title"><b>${title}</b><small>${sub}</small></div><span style="width:46px"></span></div><div id="dbody"><p class="mute" style="text-align:center;margin-top:40px">Chargement…</p></div>`;
-  document.getElementById('back').onclick = back || parcours;
+  document.getElementById('back').onclick = back || home;
   window.scrollTo(0, 0);
   return document.getElementById('dbody');
 }
@@ -6317,6 +6339,12 @@ home();
 distBoot();
 setTimeout(() => SF.start(), 900);
 </script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => {
+  const had = !!navigator.serviceWorker.controller; let done = false, reg = null;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { reg = r; }).catch(() => {});
+  // nouvelle version : on recharge, sauf au milieu d'une partie
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done && !session && view === 'home') { done = true; location.reload(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && reg) reg.update().catch(() => {}); });
+});</script>
 </body>
 </html>
