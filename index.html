@@ -363,6 +363,11 @@ html[data-t=light] .board,html[data-t=light] .streak{box-shadow:0 8px 22px rgba(
 .thm button.on{box-shadow:inset 0 0 0 2px var(--act)}
 .thm i{display:grid;grid-template-columns:1fr 1fr;width:44px;height:44px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line2)}
 .thm.b i{grid-template-rows:1fr 1fr}
+.rkg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.rkc{text-align:left;padding:13px 14px;box-shadow:inset 0 0 0 2px transparent}.rkc.on{box-shadow:inset 0 0 0 2px var(--act)}
+.rkc span{font-size:13px;color:var(--mute);display:block}.rkc b{font-size:28px;display:block;line-height:1.2}.rkc small{font-size:12px;color:var(--mute)}
+.rkc em{font-style:normal;font-weight:700}.rkc .up{color:var(--tealT)}.rkc .dn{color:var(--salT)}
+#seg-per button{padding-left:2px;padding-right:2px;font-size:13px}
 .gear{margin-left:auto;color:var(--ink)}
 </style>
 <script>
@@ -3744,6 +3749,23 @@ for (const L of Object.values(LINES)) {
   } });
 }
 const EN_UI = {
+"Rapide": "Rapid",
+"Par jour": "Daily",
+"Toutes cadences": "All time controls",
+"7 jours": "7 days",
+"30 jours": "30 days",
+"90 jours": "90 days",
+"1 an": "1 year",
+"Tout": "All",
+"Autres": "Other",
+"Aucune partie avec ces filtres. Choisis une période plus longue ou une autre cadence.": "No games match these filters. Pick a longer period or another time control.",
+"Touche une cadence pour voir sa courbe. ▲ ▼ : évolution sur la période choisie.": "Tap a time control to see its curve. ▲ ▼: change over the chosen period.",
+"Classement moyen de tes adversaires": "Average opponent rating",
+"Quand tu gagnes": "When you win",
+"Quand tu fais nulle": "When you draw",
+"Quand tu perds": "When you lose",
+"Ta meilleure victoire": "Your best win",
+"Importer mes parties Chess.com ou Lichess": "Import my Chess.com or Lichess games",
 "Paramètres": "Settings",
 "Échecs": "Chess",
 "Compte": "Account",
@@ -5744,7 +5766,7 @@ function logGame(gm, extra) {
   const i = S.log.findIndex(x => x.id === gm.id), old = i >= 0 ? S.log[i] : {};
   const o = Object.assign({}, old, { id: gm.id, src: gm.src || 'app', c: gm.color, r: gm.r, lv: gm.lv, n: gm.moves.length, op: openingName(gm.moves, gm.fen0) }, extra || {});
   if (old.c && old.c !== gm.color && !extra) for (const k of ['acc', 'oa', 'q', 'ph']) delete o[k];
-  for (const k of ['end', 'ts', 'elo', 'oelo']) if (gm[k] != null) o[k] = gm[k];
+  for (const k of ['end', 'ts', 'elo', 'oelo', 'tc', 'st']) if (gm[k] != null) o[k] = gm[k];
   if (gm.src === 'pgn') o.k = hsh(gm.moves.join(' '));
   for (const k in o) if (o[k] == null) delete o[k];
   if (i >= 0) S.log[i] = o; else S.log.push(o);
@@ -5775,6 +5797,13 @@ function tsFromPgn(hdr) {
   return hdr.UTCDate && t ? Date.UTC(+d[1], d[2] - 1, +d[3], +t[1], +t[2]) : null;
 }
 // Elo estimé contre l'ordi : calcul Elo classique (départ 1300) à partir des résultats contre chaque niveau
+// Cadence d'une partie importée, avec les seuils de Chess.com (temps estimé sur 40 coups)
+function tcOf(t) {
+  t = String(t || ''); if (/^1\//.test(t)) return 'daily';
+  const m = t.match(/^(\d+)(?:\+(\d+))?$/); if (!m) return null;
+  const e = +m[1] + 40 * (+m[2] || 0); return e < 180 ? 'bullet' : e < 600 ? 'blitz' : 'rapid';
+}
+const TC_LBL = { rapid: 'Rapide', blitz: 'Blitz', bullet: 'Bullet', daily: 'Par jour' };
 function eloSeries() {
   let e = 1300; const out = [];
   (S.games || []).forEach((g, i) => {
@@ -5853,11 +5882,16 @@ function stats() {
   let h = `<div class="ptop"><h1>Progression</h1>${gearBtn()}</div>
     <div class="seg" id="seg-st" style="margin-bottom:14px"><button data-v="ov">Aperçu</button><button data-v="games">Parties</button><button data-v="open">Ouvertures</button></div>`;
   if (statTab !== 'ov') h += `<div class="stf" id="seg-src">${Object.entries(SRC_LBL).map(([k, v]) => `<button class="chip" data-v="${k}">${v}</button>`).join('')}</div>`;
+  if (statTab !== 'ov') {
+    const T = statTcs(); if (!T.includes(statTc)) statTc = '';
+    if (T.length > 1) h += `<div class="stf" id="seg-tc"><button class="chip" data-v="">Toutes cadences</button>${T.map(k => `<button class="chip" data-v="${k}">${TC_LBL[k]}</button>`).join('')}</div>`;
+    h += `<div class="seg" id="seg-per" style="margin-bottom:14px">${PERS.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div>`;
+  }
   app.innerHTML = h + '<div id="stbody"></div>'; showNav(true);
   const segs = (id, get, set) => document.getElementById(id) && document.getElementById(id).querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === get()); b.onclick = () => { if (b.dataset.v === get()) return; set(b.dataset.v); stats(); }; });
   bindGear(stats);
   segs('seg-st', () => statTab, v => statTab = v);
-  segs('seg-src', () => statSrc, v => statSrc = v);
+  segs('seg-src', () => statSrc, v => statSrc = v); segs('seg-tc', () => statTc, v => statTc = v); segs('seg-per', () => String(statPer), v => statPer = +v);
   const body = document.getElementById('stbody');
   if (statTab === 'ov') statOverview(body); else { (statTab === 'games' ? statGames : statOpenings)(body); bindWdlTips(body); }
   window.scrollTo(0, 0);
@@ -5888,20 +5922,36 @@ function statOverview(body) {
   const im = document.getElementById('st-im'); if (im) im.onclick = importView;
   document.getElementById('st-games').onclick = gamesView;
 }
-const statList = () => (S.log || []).filter(x => x.src !== 'duo' && (statSrc === 'all' || x.src === statSrc));
+let statPer = 0, statTc = '', chTc = '';
+const PERS = [[7, '7 jours'], [30, '30 jours'], [90, '90 jours'], [365, '1 an'], [0, 'Tout']];
+const inPer = x => !statPer || (x.ts || x.id) >= Date.now() - statPer * 864e5;
+const statTcs = () => statSrc === 'app' || statSrc === 'dist' ? [] : Object.keys(TC_LBL).filter(k => (S.log || []).some(x => x.src === 'pgn' && x.tc === k));
+const statList = () => (S.log || []).filter(x => x.src !== 'duo' && (statSrc === 'all' || x.src === statSrc) && inPer(x) && (!statTc || x.tc === statTc));
 const srcTxt = () => statSrc === 'pgn' ? ' importée' : statSrc === 'app' ? " contre l'ordi" : '';
 function emptyStat(body, txt) {
-  body.innerHTML = `<div class="chap"><p style="margin:0;color:var(--mute)">${txt}</p><button class="cta" id="st-play" style="margin-top:14px">Jouer contre l'ordi</button><button class="cta ghost" id="st-imp">Importer une partie jouée en ligne</button></div>`;
+  body.innerHTML = `<div class="chap"><p style="margin:0;color:var(--mute)">${txt}</p><button class="cta" id="st-play" style="margin-top:14px">Jouer contre l'ordi</button><button class="cta ghost" id="st-imp">Importer mes parties Chess.com ou Lichess</button></div>`;
   document.getElementById('st-play').onclick = () => startFree(freeColor, null);
-  document.getElementById('st-imp').onclick = gamesView;
+  document.getElementById('st-imp').onclick = () => goImport(stats);
 }
 const avgOf = a => a.length ? Math.round(a.reduce((s, v) => s + v, 0) / a.length) : null;
 const dec = v => v.toFixed(1).replace('.', LANG === 'en' ? '.' : ',');
 function statGames(body) {
   const L = statList(), done = L.filter(x => x.r != null), all = wdlCount(done);
+  if (!done.length && (statPer || statTc)) { body.innerHTML = '<div class="chap"><p style="margin:0;color:var(--mute)">Aucune partie avec ces filtres. Choisis une période plus longue ou une autre cadence.</p></div>'; return; }
   if (!done.length) return emptyStat(body, `Pas encore de partie terminée${srcTxt()}. Joue ou importe quelques parties pour voir tes statistiques.`);
   let run = 0, bestRun = 0; done.forEach(x => { run = x.r === 1 ? run + 1 : 0; bestRun = Math.max(bestRun, run); });
-  let h = `<div class="chap"><div class="stbig"><div><b>${pct(all.w, all.n)} %</b><span>de victoires sur ${plur(all.n, 'partie')}</span></div><div><b>${bestRun}</b><span>ta plus longue série de victoires</span></div></div>
+  // classement en ligne, une carte par cadence (et par site)
+  const on = statSrc === 'app' || statSrc === 'dist' ? [] : L.filter(x => x.src === 'pgn' && x.elo).sort((a, b) => (a.ts || a.id) - (b.ts || b.id)), rk = {};
+  on.forEach(x => { const k = (x.tc || 'autre') + (x.st || 'c'); (rk[k] = rk[k] || []).push(x); });
+  const RK = Object.entries(rk).sort((a, b) => b[1].length - a[1].length), sites = new Set(on.map(x => x.st || 'c')).size;
+  const rkName = k => { const n = TC_LBL[k.slice(0, -1)] || 'Autres'; return n + (sites > 1 ? (k.slice(-1) === 'l' ? ' · Lichess' : ' · Chess.com') : ''); };
+  if (!rk[chTc]) chTc = RK.length ? RK[0][0] : '';
+  let hr = '';
+  if (RK.length) {
+    hr = `<h3 class="grp">Ton classement en ligne</h3><div class="rkg">${RK.map(([k, v]) => { const c = v[v.length - 1].elo, d = c - v[0].elo; return `<button class="tile rkc${k === chTc ? ' on' : ''}" data-k="${k}"><span>${rkName(k)}</span><b>${c}</b><small>${d ? `<em class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}</em> · ` : ''}max ${Math.max(...v.map(x => x.elo))}</small></button>`; }).join('')}</div>
+      <div class="chap"><div class="chart" id="ch-online"></div><p class="stnote">Touche une cadence pour voir sa courbe. ▲ ▼ : évolution sur la période choisie.</p></div>`;
+  }
+  let h = hr + `<div class="chap"><div class="stbig"><div><b>${pct(all.w, all.n)} %</b><span>de victoires sur ${plur(all.n, 'partie')}</span></div><div><b>${bestRun}</b><span>ta plus longue série de victoires</span></div></div>
     ${wdlBar(all, true)}${wdlLegend(all)}
     ${statRow('Avec les Blancs', wdlCount(done.filter(x => x.c === 'w')))}${statRow('Avec les Noirs', wdlCount(done.filter(x => x.c === 'b')))}
     <p class="stnote">Nombre de parties, résultats et pourcentage de victoires selon ta couleur. Touche une barre pour le détail.</p></div>`;
@@ -5931,6 +5981,12 @@ function statGames(body) {
     h += `<h3 class="grp">Comment tes parties se terminent</h3><div class="chap">${row('Victoires', ended.filter(x => x.r === 1))}${row('Défaites', ended.filter(x => x.r === 0))}${row('Nulles', ended.filter(x => x.r === .5))}
       <p class="stnote">Durée moyenne : ${Math.round(done.reduce((a, x) => a + (x.n || 0), 0) / done.length / 2)} coups.</p></div>`;
   }
+  // niveau des adversaires
+  const oe = r => avgOf(done.filter(x => x.r === r && x.oelo).map(x => x.oelo)), O = [['Quand tu gagnes', oe(1)], ['Quand tu fais nulle', oe(.5)], ['Quand tu perds', oe(0)]].filter(x => x[1]);
+  if (O.length) {
+    const bw = done.filter(x => x.r === 1 && x.oelo).reduce((a, x) => !a || x.oelo > a.oelo ? x : a, null);
+    h += `<h3 class="grp">Classement moyen de tes adversaires</h3><div class="chap">${O.map(([l, v]) => `<div class="endrow"><span class="stl" style="flex:1">${l}</span><b>${v}</b></div>`).join('')}${bw ? `<div class="endrow"><span class="stl" style="flex:1">Ta meilleure victoire</span><b>${bw.oelo}</b></div>` : ''}</div>`;
+  }
   // moment de la journée
   const timed = done.filter(x => x.src === 'app' || x.ts);
   const sl = [['Matin', 6, 12], ['Après-midi', 12, 18], ['Soir', 18, 24], ['Nuit', 0, 6]].map(([l, a, b]) => ({ l, c: wdlCount(timed.filter(x => { const hh = new Date(x.ts || x.id).getHours(); return hh >= a && hh < b; })) })).filter(x => x.c.n);
@@ -5943,23 +5999,18 @@ function statGames(body) {
       <div class="chart" id="ch-elo"></div><p class="stnote">Estimation calculée comme un classement Elo (départ à 1300) d'après tes résultats contre chaque niveau. Ce n'est pas ton Elo Chess.com.</p>
       ${lv.map(x => statRow('Niveau ' + x.v.label, x.c)).join('')}</div>`;
   }
-  // en ligne : classement importé
-  const on = statSrc !== 'app' ? L.filter(x => x.src === 'pgn' && x.elo).sort((a, b) => (a.ts || a.id) - (b.ts || b.id)) : [];
-  if (on.length) {
-    const bw = on.filter(x => x.r === 1 && x.oelo).reduce((a, x) => !a || x.oelo > a.oelo ? x : a, null);
-    h += `<h3 class="grp">Ton classement en ligne</h3><div class="chap"><div class="stbig"><div><b>${on[on.length - 1].elo}</b><span>ton dernier classement</span></div><div><b>${bw ? bw.oelo : '—'}</b><span>ta meilleure victoire (classement adverse)</span></div></div>
-      <div class="chart" id="ch-online"></div><p class="stnote">D'après les parties Lichess ou Chess.com que tu as importées.</p></div>`;
-  }
-  h += `<button class="cta ghost" id="st-games">Mes parties et analyses</button>`;
-  body.innerHTML = h;
+  h += `<button class="cta ghost" id="st-imp2">Importer mes parties Chess.com ou Lichess</button><button class="cta ghost" id="st-games">Mes parties et analyses</button>`;
+  body.innerHTML = h; document.getElementById('st-imp2').onclick = () => goImport(stats);
   document.getElementById('st-games').onclick = gamesView;
   const ae = document.getElementById('st-an'); if (ae) ae.onclick = gamesView;
   const ca = document.getElementById('ch-acc'); if (ca) lineChart(ca, an.slice(-30).map(x => ({ v: x.acc, lab: `${dateFr(x.ts || x.id)} · ${x.op || ''}` })), { color: 'var(--curve)', unit: ' %', step: 25, min: 50, max: 100, label: 'Précision par partie' });
   const ce = document.getElementById('ch-elo'); if (ce) lineChart(ce, es.slice(-60), { color: 'var(--curve)', label: "Elo estimé contre l'ordi" });
-  const co = document.getElementById('ch-online'); if (co) lineChart(co, on.map(x => ({ v: x.elo, lab: `${dateFr(x.ts || x.id)} · ${x.r === 1 ? 'victoire' : x.r === 0 ? 'défaite' : 'nulle'}` })), { color: 'var(--curve)', label: 'Classement en ligne' });
+  const drawR = () => { const co = document.getElementById('ch-online'); if (co) lineChart(co, rk[chTc].slice(-200).map(x => ({ v: x.elo, lab: `${dateFr(x.ts || x.id)} · ${x.r === 1 ? 'victoire' : x.r === 0 ? 'défaite' : 'nulle'}` })), { color: 'var(--curve)', label: 'Classement en ligne' }); };
+  drawR(); body.querySelectorAll('.rkc').forEach(b => b.onclick = () => { chTc = b.dataset.k; body.querySelectorAll('.rkc').forEach(x => x.classList.toggle('on', x === b)); drawR(); });
 }
 function statOpenings(body) {
   const L = statList().filter(x => x.r != null && x.op && x.op !== POS_PERSO);
+  if (!L.length && (statPer || statTc)) { body.innerHTML = '<div class="chap"><p style="margin:0;color:var(--mute)">Aucune partie avec ces filtres. Choisis une période plus longue ou une autre cadence.</p></div>'; return; }
   if (!L.length) return emptyStat(body, `Pas encore de partie terminée${srcTxt()}. Joue ou importe quelques parties pour voir tes ouvertures les plus jouées.`);
   const group = c => {
     const m = {};
@@ -6684,12 +6735,13 @@ function gamesView() {
     <p class="lead">Le moteur analyse chaque partie : ta précision, tes erreurs et le meilleur coup à chaque moment. Tes erreurs rejoignent ensuite « Mes erreurs ».</p>`;
   if (!list.length) h += `<div class="chap"><p style="margin:0;color:var(--mute)">Aucune partie pour l'instant. Joue contre l'ordi, ou colle plus bas une partie jouée en ligne.</p></div>`;
   else h += `<div class="chap">${list.map(gm => `<button class="item gitem" data-g="${gm.id}"><span class="st">${resIcon(gm)}</span><span class="t">${gm.names ? esc(gm.names) : ('Contre l\'ordi ' + (LEVELS[gm.lv] ? LEVELS[gm.lv].label : ''))}<small>${dateFr(gm.id)} · ${gm.src === 'duo' ? 'à deux' : (gm.src === 'dist' ? 'à distance · ' : '') + (gm.color === 'w' ? 'Blancs' : 'Noirs')} · ${Math.ceil(gm.moves.length / 2)} coups${gm.acc && gm.acc[gm.color] != null ? ` · précision ${gm.acc[gm.color]} %` : ' · à analyser'}</small></span></button>`).join('')}</div>`;
-  h += `<div class="chap"><div class="head"><div class="ic">♟</div><div><h2>Analyser une partie en ligne</h2><div class="sub">Lichess ou Chess.com : copie la partie (PGN) et colle-la ici</div></div></div>
+  h += `<button class="cta" id="g-imp">Importer mes parties Chess.com ou Lichess</button><div class="chap" style="margin-top:14px"><div class="head"><div class="ic">♟</div><div><h2>Analyser une partie en ligne</h2><div class="sub">Lichess ou Chess.com : copie la partie (PGN) et colle-la ici</div></div></div>
     <textarea id="pgn" class="pgn" rows="5" placeholder="1. d4 d5 2. Bf4 Nf6 3. e3 ..."></textarea>
     <div class="seg" id="seg-pc" style="margin-top:8px"><button data-v="w">J'avais les Blancs</button><button data-v="b">J'avais les Noirs</button></div>
     <button class="cta" id="pgngo">Analyser cette partie</button></div>`;
   app.innerHTML = h; showNav(true);
   document.getElementById('gback').onclick = parcours;
+  document.getElementById('g-imp').onclick = () => goImport(gamesView);
   app.querySelectorAll('.gitem').forEach(b => b.onclick = () => { const gm = (S.hist || []).find(x => x.id === +b.dataset.g); if (gm) (gm.src === 'duo' && !gm.an ? duoReview(gm) : reviewGame(gm)); });
   const seg = document.getElementById('seg-pc'); const upd = () => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === pc));
   seg.querySelectorAll('button').forEach(b => b.onclick = () => { pc = b.dataset.v; upd(); }); upd();
@@ -6912,6 +6964,7 @@ function settings(back) {
   }
   setAccount(); window.scrollTo(0, 0);
 }
+function goImport(back) { settings(back); const e = document.getElementById('s-imp').previousElementSibling; window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 16); }
 function setAccount() {
   const el = document.getElementById('s-acc'); if (!el) return;
   if (!window.FB_CONFIG) { el.innerHTML = `<p class="lead" style="margin:0 0 4px">La connexion Google sert aux parties à distance, aux défis et au classement. Elle marche dans l'appli installée, pas dans la version Claude.</p><a class="cta" href="${DIST_URL}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Ouvrir l'appli complète</a>`; return; }
@@ -6937,6 +6990,7 @@ function pgnGame(txt, pc, id) {
   const k = hsh(moves.join(' ')), dup = (S.log || []).find(x => x.src === 'pgn' && x.k === k), ts = tsFromPgn(hdr);
   const gm = { id: dup ? dup.id : id || Date.now(), d: today(), lv: null, color: pc, fen0: hdr.FEN || null, moves, r, src: 'pgn', names: `${hdr.White || 'Blancs'} – ${hdr.Black || 'Noirs'}` };
   const end = endFromPgn(hdr, moves, res), me = +hdr[pc === 'w' ? 'WhiteElo' : 'BlackElo'], op = +hdr[pc === 'w' ? 'BlackElo' : 'WhiteElo'];
+  const tc = tcOf(hdr.TimeControl), sx = String(hdr.Site || '') + (hdr.Link || ''); if (tc) gm.tc = tc; gm.st = /lichess/i.test(sx) ? 'l' : 'c';
   if (end) gm.end = end; if (ts) gm.ts = ts; if (me > 0) gm.elo = me; if (op > 0) gm.oelo = op;
   return { gm, dup: !!dup, hdr };
 }
@@ -6968,7 +7022,7 @@ async function importSite(site, user, N) {
       const x = L[i];
       if (i % 10 === 0) { msg(`Lecture : ${i} / ${L.length} parties…`); await new Promise(r => setTimeout(r, 0)); }
       const R = pgnGame(x.pgn, x.w.toLowerCase() === user.toLowerCase() ? 'w' : 'b', (x.at || Date.now()) + i); if (!R) continue;
-      if (R.dup) { had++; continue; } if (!R.gm.ts && x.at) R.gm.ts = x.at; upsertGame(R.gm); add++;
+      if (R.dup) { const e = S.log.find(y => y.id === R.gm.id); if (e) for (const k of ['tc', 'st', 'elo', 'oelo', 'ts', 'end']) if (R.gm[k] != null) e[k] = R.gm[k]; had++; continue; } if (!R.gm.ts && x.at) R.gm.ts = x.at; upsertGame(R.gm); add++;
     }
     S.ids[site] = user; S.ids.last = site; S.me = user; save();
     msg(!L.length ? 'Aucune partie trouvée pour ce pseudo.' : `${add} partie${add > 1 ? 's ajoutées' : ' ajoutée'}${had ? `, ${had} déjà importée${had > 1 ? 's' : ''}` : ''}.`);
