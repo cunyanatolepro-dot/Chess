@@ -6133,11 +6133,35 @@ function pzNorm(j) {
   }
   throw new Error('Puzzle illisible');
 }
-async function pzFetch(daily) {
-  const r = await fetch(daily ? 'https://lichess.org/api/puzzle/daily' : `https://lichess.org/api/puzzle/next?difficulty=${pzDiff}`, { headers: { Accept: 'application/json' } });
+async function pzNet(daily, diff) {
+  const r = await fetch(daily ? 'https://lichess.org/api/puzzle/daily' : `https://lichess.org/api/puzzle/next?difficulty=${diff}`, { headers: { Accept: 'application/json' } });
   if (!r.ok) throw new Error('Lichess ' + r.status);
   return pzNorm(await r.json());
 }
+// Réserve de puzzles sur le téléphone, pour jouer sans connexion
+const PZ_STOCK = 15;
+let pzFilling = false;
+function pzStock(v) { const k = KEY + '-pzq'; try { if (v) localStorage.setItem(k, JSON.stringify(v)); else return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) {} return {}; }
+const pzStockN = () => PZ_DIFF.reduce((a, [d]) => a + (pzStock()[d] || []).length, 0);
+async function pzFetch(daily) {
+  try { return await pzNet(daily, pzDiff); }
+  catch (e) {
+    const q = pzStock(); if (daily || !(q[pzDiff] || []).length) throw e;
+    const p = q[pzDiff].shift(); pzStock(q); return p;
+  }
+}
+async function pzFill() {
+  if (pzFilling || !pzOnline() || navigator.onLine === false) return; pzFilling = true;
+  try {
+    for (const [d] of PZ_DIFF) for (let t = 0; t < PZ_STOCK + 5 && (pzStock()[d] || []).length < PZ_STOCK; t++) {
+      const p = await pzNet(false, d), q = pzStock(); q[d] = q[d] || [];
+      if (!q[d].some(x => x.id === p.id)) { q[d].push(p); pzStock(q); }
+      const el = document.getElementById('p-stk'); if (el) el.textContent = pzStkTxt();
+      await new Promise(r => setTimeout(r, 1500));
+    }
+  } catch (e) {} finally { pzFilling = false; }
+}
+const pzStkTxt = () => `${pzStockN()} puzzles prêts sans connexion.`;
 const pzValue = (p, mistakes, daily) => mistakes > 1 ? 0 : Math.round(Math.max(5, p.rating / 100) * (mistakes ? .5 : 1) * (daily ? 2 : 1));
 async function pzAddScore(pts, ok) {
   const s = pzS(), wk = weekKey();
@@ -6145,14 +6169,30 @@ async function pzAddScore(pts, ok) {
   s.pts += pts; s.wpts += pts; if (ok) { s.ok++; s.run++; s.best = Math.max(s.best, s.run); } else { s.ko++; s.run = 0; }
   save();
   if (!window.FB_CONFIG) return;
+  // points gagnés sans connexion : gardés, puis envoyés au classement à la prochaine occasion
+  const pk = KEY + '-pzp'; let P = { pts: 0, ok: 0, n: 0, wpts: 0, wk };
+  try { if (!localStorage.getItem(KEY + '-fb')) return; P = Object.assign(P, JSON.parse(localStorage.getItem(pk)) || {}); } catch (e) {}
+  if (P.wk !== wk) { P.wk = wk; P.wpts = 0; }
+  P.pts += pts; P.wpts += pts; P.ok += ok ? 1 : 0; P.n++;
+  try { localStorage.setItem(pk, JSON.stringify(P)); } catch (e) {}
+  return pzFlush();
+}
+let pzFlushing = false;
+async function pzFlush() {
+  const pk = KEY + '-pzp', wk = weekKey(); let P = null;
+  try { P = JSON.parse(localStorage.getItem(pk)); } catch (e) {}
+  if (!P || !P.n || pzFlushing || !window.FB_CONFIG) return; pzFlushing = true;
   try {
     await fbLoad(); if (!distUser) return;
     const { F, db } = FB, ref = F.doc(db, 'scores', distUser.uid);
     await F.runTransaction(db, async t => {
       const c = (await t.get(ref)).data() || {};
-      t.set(ref, { name: myName(), photo: distUser.photoURL || '', pts: (c.pts || 0) + pts, wk, wpts: (c.wk === wk ? c.wpts || 0 : 0) + pts, ok: (c.ok || 0) + (ok ? 1 : 0), n: (c.n || 0) + 1, at: Date.now() });
+      t.set(ref, { name: myName(), photo: distUser.photoURL || '', pts: (c.pts || 0) + P.pts, wk, wpts: (c.wk === wk ? c.wpts || 0 : 0) + (P.wk === wk ? P.wpts : 0), ok: (c.ok || 0) + P.ok, n: (c.n || 0) + P.n, at: Date.now() });
     });
-  } catch (e) { console.warn(e); }
+    // on ne retire que ce qui a été envoyé (d'autres points ont pu arriver entre-temps)
+    const Q = JSON.parse(localStorage.getItem(pk)) || P; for (const k of ['pts', 'ok', 'n', 'wpts']) Q[k] = Math.max(0, Q[k] - P[k]);
+    localStorage.setItem(pk, JSON.stringify(Q));
+  } catch (e) { console.warn(e); } finally { pzFlushing = false; }
 }
 function pzHome() {
   if (session) session.dead = true; session = null; view = 'pz'; showNav(true);
@@ -6162,7 +6202,7 @@ function pzHome() {
     <div class="chap"><div class="stbig"><div><b>${s.pts}</b><span>points au total</span></div><div><b>${wpts}</b><span>points cette semaine</span></div></div>
       <p class="stnote" style="margin:0">${s.ok} réussis · ${s.ko} ratés · meilleure série ${s.best}. Points d'un puzzle : son classement ÷ 100 (1 600 → 16 points), moitié s'il faut 2 essais, double pour le puzzle du jour.</p></div>
     ${pzOnline() ? `<button class="cta" id="p-day"${dayDone ? ' disabled' : ''}>${dayDone ? 'Puzzle du jour réussi ou tenté ✓' : 'Puzzle du jour (points ×2)'}</button>
-    <div class="chap"><h2 class="sth">Série de puzzles</h2><div class="seg" id="p-diff">${PZ_DIFF.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div><button class="cta" id="p-run">Commencer</button></div>
+    <div class="chap"><h2 class="sth">Série de puzzles</h2><div class="seg" id="p-diff">${PZ_DIFF.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div><button class="cta" id="p-run">Commencer</button><p class="stnote" id="p-stk">${pzStkTxt()}</p></div>
     <div class="chap"><h2 class="sth">Défi puzzles</h2><p class="lead" style="margin-top:0">Les mêmes 5 puzzles pour toi et ton adversaire : le plus de points gagne.</p><button class="cta" id="p-duel">Lancer un défi</button><button class="cta ghost" id="p-board">Classement</button><div id="p-duels"></div></div>`
     : moveCard('Les puzzles viennent de Lichess.')}`;
   if (!pzOnline()) return bindMove();
@@ -6172,7 +6212,7 @@ function pzHome() {
   document.getElementById('p-run').onclick = () => pzRun({});
   document.getElementById('p-duel').onclick = () => pzNeedLogin(pzDuelNew);
   document.getElementById('p-board').onclick = () => pzNeedLogin(pzBoard);
-  pzDuelList();
+  pzDuelList(); pzFill(); pzFlush();
   window.scrollTo(0, 0);
 }
 async function pzNeedLogin(fn) {
@@ -6197,7 +6237,7 @@ function pzRun(opts) {
     if (s.dead) return;
     if (list && idx >= list.length) return finish();
     acts.innerHTML = ''; say('neu', 'Chargement du puzzle…');
-    try { P = list ? list[idx] : await pzFetch(opts.daily); } catch (e) { say('bad', "Impossible de charger un puzzle depuis Lichess. Vérifie ta connexion."); acts.innerHTML = `<button class="cta" id="pr">Réessayer</button>`; document.getElementById('pr').onclick = next; return; }
+    try { P = list ? list[idx] : await pzFetch(opts.daily); } catch (e) { say('bad', "Pas de connexion et plus de puzzle en réserve à ce niveau. Reconnecte-toi un instant pour en recharger."); acts.innerHTML = `<button class="cta" id="pr">Réessayer</button>`; document.getElementById('pr').onclick = next; return; }
     if (s.dead) return;
     g = new Chess(P.fen); i = 0; mistakes = 0; me = g.turn(); board.orient = me; board.userColor = me; board.marks = {}; board.lastMove = P.last; board.locked = false; board.render(g);
     sub(); say('neu', `${me === 'w' ? 'Les Blancs' : 'Les Noirs'} jouent : trouve le meilleur coup.${P.themes.length ? '' : ''}`);
@@ -6397,6 +6437,8 @@ function startFree(color, fen, hist) {
 }
 home();
 distBoot();
+setTimeout(() => { pzFill(); pzFlush(); }, 8000);
+addEventListener('online', () => { pzFill(); pzFlush(); });
 setTimeout(() => SF.start(), 900);
 </script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => {
