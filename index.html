@@ -363,6 +363,7 @@ html[data-t=light] .board,html[data-t=light] .streak{box-shadow:0 8px 22px rgba(
 .thm button.on{box-shadow:inset 0 0 0 2px var(--act)}
 .thm i{display:grid;grid-template-columns:1fr 1fr;width:44px;height:44px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line2)}
 .thm.b i{grid-template-rows:1fr 1fr}
+.gear{margin-left:auto;color:var(--ink)}
 </style>
 <script>
 // thème appliqué avant l'affichage, pour éviter un flash
@@ -3743,6 +3744,34 @@ for (const L of Object.values(LINES)) {
   } });
 }
 const EN_UI = {
+"Paramètres": "Settings",
+"Échecs": "Chess",
+"Compte": "Account",
+"Appli": "App",
+"Pour passer ta progression d'une version de l'appli à l'autre (version Claude, appli installée, autre téléphone) : copie le code d'un côté, colle-le de l'autre.": "To move your progress between versions of the app (Claude version, installed app, another phone): copy the code on one side and paste it on the other.",
+"Coller une progression": "Paste progress",
+"Progression copiée": "Progress copied",
+"Copie impossible sur cet appareil": "Can't copy on this device",
+"Mes parties en ligne": "My online games",
+"Récupère tes 20 dernières parties avec ton pseudo : elles alimentent tes statistiques, et tu peux analyser les plus récentes.": "Fetch your last 20 games with your username: they feed your statistics, and you can analyse the most recent ones.",
+"Ton pseudo": "Your username",
+"Importer mes parties": "Import my games",
+"Disponible dans l'appli installée : la version Claude bloque ces sites.": "Available in the installed app: the Claude version blocks these sites.",
+"Coller une seule partie (PGN)": "Paste a single game (PGN)",
+"La connexion Google sert aux parties à distance, aux défis et au classement. Elle marche dans l'appli installée, pas dans la version Claude.": "Google sign-in is for online games, challenges and the leaderboard. It works in the installed app, not in the Claude version.",
+"Connecte-toi pour jouer à distance, lancer des défis et apparaître au classement.": "Sign in to play online, send challenges and appear on the leaderboard.",
+"Connecté": "Signed in",
+"Pas de connexion internet : la connexion Google n'est pas disponible.": "No internet connection: Google sign-in is unavailable.",
+"Pas de connexion internet.": "No internet connection.",
+"Écris ton pseudo.": "Enter your username.",
+"Recherche de tes parties…": "Looking for your games…",
+"Aucune partie trouvée pour ce pseudo.": "No games found for this username.",
+"Voir mes parties": "See my games",
+"Ce pseudo est introuvable. Vérifie son orthographe.": "Username not found. Check the spelling.",
+"Lichess ne répond pas pour l'instant. Réessaie plus tard, ou colle une partie (PGN).": "Lichess isn't responding right now. Try later, or paste a game (PGN).",
+"Chess.com ne répond pas pour l'instant. Réessaie plus tard, ou colle une partie (PGN).": "Chess.com isn't responding right now. Try later, or paste a game (PGN).",
+"Dans l'autre version de l'appli, ouvre les Paramètres et touche « Copier ma progression ». Puis colle ici.": "In the other version of the app, open Settings and tap \"Copy my progress\". Then paste it here.",
+"Lance-la depuis sa nouvelle icône, ouvre les Paramètres (roue dentée en haut à droite) et touche « Coller une progression ».": "Launch it from its new icon, open Settings (gear at the top right) and tap \"Paste progress\".",
 "Thème": "Theme",
 "Thème et langue": "Theme and language",
 "Sombre": "Dark",
@@ -4543,6 +4572,7 @@ const EN_UI = {
 "Contre-gambit Albin": "Albin Countergambit"
 };
 const EN_RE = [
+  [/^(\d+) parties? ajoutées?(?:, (\d+) déjà importées?)?\.$/, (m, a, b) => `${a} games added${b ? `, ${b} already imported` : ''}.`],
   [/^Série de (\d+) jours?$/, '$1-day streak'],
   [/^(\d+) points?$/, '$1 points'], [/^(\d+) pts$/, '$1 pts'],
   [/^À toi : (\d+)$/, 'Your turn: $1'],
@@ -4776,7 +4806,7 @@ function mergeState(a, b) {
   m.rep = b.rep || a.rep || null;
   m.games = ((b.games || []).length >= (a.games || []).length ? b.games : a.games) || [];
   const hm = new Map(); [...(a.hist || []), ...(b.hist || [])].forEach(x => { const o = hm.get(x.id); if (!o || (x.an && !o.an) || (x.moves || []).length > (o.moves || []).length) hm.set(x.id, x); });
-  m.hist = [...hm.values()].sort((x, y) => x.id - y.id).slice(-15);
+  m.hist = [...hm.values()].sort((x, y) => x.id - y.id).slice(-25);
   if (a.pz || b.pz) m.pz = a.pz && b.pz ? (a.pz.pts >= b.pz.pts ? a.pz : b.pz) : a.pz || b.pz;
   const lm = new Map(); [...(a.log || []), ...(b.log || [])].forEach(x => { const o = lm.get(x.id); if (!o || (x.q && !o.q)) lm.set(x.id, x); });
   m.log = [...lm.values()].sort((x, y) => x.id - y.id).slice(-250);
@@ -5092,7 +5122,7 @@ function moveCard(why) {
   return `<div class="chap"><p class="lead" style="margin-top:0">${why} Cette version-ci tourne dans Claude, qui bloque ces connexions. L'autre appli fait <b>tout</b> : passes-y une fois, avec ta progression.</p>
     <p class="mvs"><b>1</b>Copie ta progression.</p><button class="cta" id="mv-c">Copier ma progression</button><textarea class="din" id="mv-t" readonly rows="3" style="display:none;margin-top:10px"></textarea>
     <p class="mvs"><b>2</b>Ouvre l'appli complète dans Safari, puis Partager, Sur l'écran d'accueil.</p><a class="cta ghost" href="${DIST_URL}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Ouvrir l'appli complète</a>
-    <p class="mvs"><b>3</b>Lance-la depuis sa nouvelle icône et touche « Récupérer ma progression ».</p></div>`;
+    <p class="mvs"><b>3</b>Lance-la depuis sa nouvelle icône, ouvre les Paramètres (roue dentée en haut à droite) et touche « Coller une progression ».</p></div>`;
 }
 function bindMove() {
   const b = document.getElementById('mv-c'); if (!b) return;
@@ -5114,7 +5144,7 @@ function parseMove(t) {
   return { why: 'coupe' };
 }
 function importView() {
-  const o = modal(`<h3>Récupérer ma progression</h3><p>Dans la version Claude, ouvre « À distance » et touche « Copier ma progression ». Puis colle ici.</p><textarea class="din" id="im-t" rows="4" placeholder="Colle ici" style="background:#e9e4da;color:var(--dark)"></textarea><p id="im-e" style="color:#b3382c;margin:8px 0 0"></p>${navigator.clipboard && navigator.clipboard.readText ? '<button class="cta" id="im-p">Coller et récupérer</button><button class="cta ghost" id="im-go">Récupérer le texte ci-dessus</button>' : '<button class="cta" id="im-go">Récupérer</button>'}<button class="cta ghost" id="m-x">Annuler</button>`, { 'm-x': () => {} });
+  const o = modal(`<h3>Récupérer ma progression</h3><p>Dans l'autre version de l'appli, ouvre les Paramètres et touche « Copier ma progression ». Puis colle ici.</p><textarea class="din" id="im-t" rows="4" placeholder="Colle ici" style="background:#e9e4da;color:var(--dark)"></textarea><p id="im-e" style="color:#b3382c;margin:8px 0 0"></p>${navigator.clipboard && navigator.clipboard.readText ? '<button class="cta" id="im-p">Coller et récupérer</button><button class="cta ghost" id="im-go">Récupérer le texte ci-dessus</button>' : '<button class="cta" id="im-go">Récupérer</button>'}<button class="cta ghost" id="m-x">Annuler</button>`, { 'm-x': () => {} });
   const ip = o.querySelector('#im-p');
   if (ip) ip.onclick = async () => { try { o.querySelector('#im-t').value = await navigator.clipboard.readText(); } catch (e) { o.querySelector('#im-e').textContent = 'Colle le code dans le cadre, puis touche « Récupérer le texte ci-dessus ».'; return; } o.querySelector('#im-go').click(); };
   o.querySelector('#im-go').onclick = () => {
@@ -5125,14 +5155,12 @@ function importView() {
 }
 // Accueil : accès direct aux jeux et à la connexion Google
 function playCard() {
-  let on = ''; try { on = localStorage.getItem(KEY + '-fb'); } catch (e) {}
   const t = (id, ic, b, sm) => `<button class="ptile" id="${id}"><i>${ic}</i><b>${b}</b><small>${sm}</small></button>`;
-  return `<div class="pgrid">${t('pc-pz', ic('puzzle'), 'Puzzles', `${(S.pz && S.pz.pts) || 0} points`)}${t('pc-dist', ic('globe'), 'À distance', distTurns ? `À toi : ${distTurns}` : 'Défie un ami')}${t('pc-bot', ic('knight'), "Contre l'ordi", '1000 à 2200')}${t('pc-duo', ic('duo'), 'À deux', 'Même écran')}</div>
-    <button class="gline" id="pc-g">${window.FB_CONFIG === undefined ? "Tout avoir dans une seule appli" : on ? 'Compte Google connecté' : 'Se connecter avec Google'}<span>›</span></button>${window.FB_CONFIG && !S.xp ? '<button class="gline" id="pc-im">Récupérer ma progression<span>›</span></button>' : ''}<button class="gline" id="pc-set">Thème et langue<span>›</span></button>`;
+  return `<div class="pgrid">${t('pc-pz', ic('puzzle'), 'Puzzles', `${(S.pz && S.pz.pts) || 0} points`)}${t('pc-dist', ic('globe'), 'À distance', distTurns ? `À toi : ${distTurns}` : 'Défie un ami')}${t('pc-bot', ic('knight'), "Contre l'ordi", '1000 à 2200')}${t('pc-duo', ic('duo'), 'À deux', 'Même écran')}</div>`;
 }
 function bindPlayCard() {
   const on = (id, f) => document.getElementById(id).onclick = f;
-  on('pc-pz', pzHome); on('pc-dist', distHome); on('pc-duo', startDuo); on('pc-g', distHome); on('pc-set', () => { statTab = 'ov'; stats(); const t = document.querySelector('.thm').previousElementSibling; window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - 20); }); if (document.getElementById('pc-im')) on('pc-im', importView);
+  on('pc-pz', pzHome); on('pc-dist', distHome); on('pc-duo', startDuo);
   on('pc-bot', () => { parcours(); const f = document.getElementById('fgo'); f.closest('.chap').scrollIntoView({ block: 'center' }); });
 }
 function home() {
@@ -5142,7 +5170,7 @@ function home() {
   const tag = f.kind === 'rev' ? '<span class="tag rev">Révision</span>' : L.trap ? '<span class="tag">Piège</span>' : (!p ? '<span class="tag">Nouveau</span>' : '');
   const status = p ? `<span class="stars">${'★'.repeat(p.box)}${'☆'.repeat(5 - p.box)}</span> · ${p.due <= t ? 'à réviser aujourd\'hui' : 'révision dans ' + (p.due - t) + ' j'}` : L.goal ? 'Exercice de finale' : `${Math.ceil(movesOf(L).length / 2)} coups à retenir`;
   const errN = errList(false).length;
-  app.innerHTML = `${streakCard()}
+  app.innerHTML = `<div class="ptop" style="margin-bottom:12px"><h1>Échecs</h1>${gearBtn()}</div>${streakCard()}
     ${errN ? `<button class="errpill" id="h-err"><span class="n">${errN}</span>erreur${errN > 1 ? 's' : ''} à corriger<span style="margin-left:auto;color:var(--mute)">›</span></button>` : ''}
     ${playCard()}
     <section class="hero">
@@ -5165,7 +5193,7 @@ function home() {
   document.getElementById('h-next').onclick = () => { S.focus = (S.focus + 1) % cs.length; save(); home(); };
   document.getElementById('h-free').onclick = () => startFree(f.c.color, null);
   const he = document.getElementById('h-err'); if (he) he.onclick = startErrors;
-  bindPlayCard();
+  bindPlayCard(); bindGear(home);
   distBanner();
   window.scrollTo(0, 0);
 }
@@ -5820,11 +5848,12 @@ const SRC_LBL = { all: 'Toutes', app: "Contre l'ordi", pgn: 'En ligne', dist: '�
 function stats() {
   view = 'stats';
   try { if (logBackfill()) save(); } catch (e) {}
-  let h = `<div class="ptop"><h1>Progression</h1></div>
+  let h = `<div class="ptop"><h1>Progression</h1>${gearBtn()}</div>
     <div class="seg" id="seg-st" style="margin-bottom:14px"><button data-v="ov">Aperçu</button><button data-v="games">Parties</button><button data-v="open">Ouvertures</button></div>`;
   if (statTab !== 'ov') h += `<div class="stf" id="seg-src">${Object.entries(SRC_LBL).map(([k, v]) => `<button class="chip" data-v="${k}">${v}</button>`).join('')}</div>`;
   app.innerHTML = h + '<div id="stbody"></div>'; showNav(true);
   const segs = (id, get, set) => document.getElementById(id) && document.getElementById(id).querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === get()); b.onclick = () => { if (b.dataset.v === get()) return; set(b.dataset.v); stats(); }; });
+  bindGear(stats);
   segs('seg-st', () => statTab, v => statTab = v);
   segs('seg-src', () => statSrc, v => statSrc = v);
   const body = document.getElementById('stbody');
@@ -5853,15 +5882,9 @@ function statOverview(body) {
       <div class="tile"><b>${bestBeat || '—'}</b><span>meilleur niveau d'ordi battu</span></div>
       <div class="tile"><b>${avgAcc != null ? avgAcc + ' %' : '—'}</b><span>précision moyenne (5 dernières analyses)</span></div>
     </div>
-    <button class="cta ghost" id="st-games">Mes parties et analyses</button>
-    ${themePick()}<h3 class="grp">Langue · Language</h3>${langSeg()}
-    <p class="enginfo" id="enginfo">Moteur : chargement…</p>
-    ${window.FB_CONFIG ? '<button class="cta ghost" id="st-im">Récupérer ma progression depuis Claude</button>' : ''}
-    <button class="cta ghost" id="reset">Réinitialiser la progression</button>`;
+    <button class="cta ghost" id="st-games">Mes parties et analyses</button>`;
   const im = document.getElementById('st-im'); if (im) im.onclick = importView;
-  document.getElementById('st-games').onclick = gamesView; bindLang(stats); bindTheme();
-  SF.start().then(ok => { const el = document.getElementById('enginfo'); if (el) el.textContent = ok ? `Moteur : ${SF.kind}, directement dans ton navigateur.` : 'Moteur : interne (Stockfish ne peut pas se charger ici).'; });
-  document.getElementById('reset').onclick = () => modal(`<div class="big">${em('warn')}</div><h3>Tout effacer ?</h3><p>XP, série, lignes apprises et statistiques seront remis à zéro.</p><button class="cta" id="m-yes">Oui, effacer</button><button class="cta ghost" id="m-no">Annuler</button>`, { 'm-yes': () => { S = { xp: 0, streak: 0, best: 0, lastDay: null, days: [], prog: {}, wins: 0, fav: {}, focus: 0, tests: {}, err: {}, games: [], hist: [], coord: {}, log: [], rep: S.rep || null }; save(); home(); }, 'm-no': () => {} });
+  document.getElementById('st-games').onclick = gamesView;
 }
 const statList = () => (S.log || []).filter(x => x.src !== 'duo' && (statSrc === 'all' || x.src === statSrc));
 const srcTxt = () => statSrc === 'pgn' ? ' importée' : statSrc === 'app' ? " contre l'ordi" : '';
@@ -6434,7 +6457,7 @@ function uciSan(fen, u) { try { return new Chess(fen).move(uciMove(u)).san; } ca
 function pvSan(fen, pv) { const t = new Chess(fen), out = []; for (const u of pv || []) { try { out.push(t.move(uciMove(u)).san); } catch (e) { break; } } return out; }
 function lineTxt(fen, sans) { return sans.map((m, j) => { const lb = plyLabel(j, fen); return (j === 0 || lb.endsWith('.') ? lb : '') + m; }).join(' '); }
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-function upsertGame(gm) { S.hist = (S.hist || []).filter(x => x.id !== gm.id); S.hist.push(gm); S.hist.sort((a, b) => a.id - b.id); if (S.hist.length > 15) S.hist = S.hist.slice(-15); try { logGame(gm); } catch (e) {} }
+function upsertGame(gm) { S.hist = (S.hist || []).filter(x => x.id !== gm.id); S.hist.push(gm); S.hist.sort((a, b) => a.id - b.id); if (S.hist.length > 25) S.hist = S.hist.slice(-25); try { logGame(gm); } catch (e) {} }
 function gameFens(gm) {
   const g = new Chess(gm.fen0 || undefined), fens = [g.fen()], sans = [], ucis = [];
   for (const m of gm.moves) { let r = null; try { r = g.move(m); } catch (e) {} if (!r) break; sans.push(r.san); ucis.push(r.from + r.to + (r.promotion || '')); fens.push(g.fen()); }
@@ -6675,16 +6698,9 @@ function gamesView() {
   });
   document.getElementById('pgngo').onclick = () => {
     const txt = document.getElementById('pgn').value.trim(); if (!txt) return toast('Colle d\'abord une partie');
-    const t = new Chess(); try { t.loadPgn(txt); } catch (e) { return toast('Je n\'arrive pas à lire cette partie'); }
-    const hdr = (t.getHeaders ? t.getHeaders() : t.header()) || {}, moves = t.history();
-    if (moves.length < 2) return toast('Partie trop courte');
-    const res = hdr.Result, r = res === '1-0' ? (pc === 'w' ? 1 : 0) : res === '0-1' ? (pc === 'b' ? 1 : 0) : res === '1/2-1/2' ? .5 : null;
-    const nm = hdr[pc === 'w' ? 'White' : 'Black']; if (nm && nm !== '?') S.me = nm;
-    const k = hsh(moves.join(' ')), dup = (S.log || []).find(x => x.src === 'pgn' && x.k === k);
-    const gm = { id: dup ? dup.id : Date.now(), d: today(), lv: null, color: pc, fen0: hdr.FEN || null, moves, r, src: 'pgn', names: `${hdr.White || 'Blancs'} – ${hdr.Black || 'Noirs'}` };
-    const end = endFromPgn(hdr, moves, res), ts = tsFromPgn(hdr), me = +hdr[pc === 'w' ? 'WhiteElo' : 'BlackElo'], op = +hdr[pc === 'w' ? 'BlackElo' : 'WhiteElo'];
-    if (end) gm.end = end; if (ts) gm.ts = ts; if (me > 0) gm.elo = me; if (op > 0) gm.oelo = op;
-    const old = dup && (S.hist || []).find(x => x.id === dup.id);
+    const R = pgnGame(txt, pc); if (!R) return toast('Je n\'arrive pas à lire cette partie');
+    const { gm, dup, hdr } = R, moves = gm.moves, nm = hdr[pc === 'w' ? 'White' : 'Black']; if (nm && nm !== '?') S.me = nm;
+    const old = dup && (S.hist || []).find(x => x.id === gm.id);
     if (old && old.an && old.color === pc && old.moves.join(' ') === moves.join(' ')) { gm.an = old.an; gm.acc = old.acc; gm.added = old.added; }
     if (dup) toast('Tu avais déjà importé cette partie : je la mets à jour');
     upsertGame(gm); save(); reviewGame(gm);
@@ -6852,6 +6868,107 @@ function duoReview(gm) {
   function go(c) { gm.color = c; gm.r = gm.rw == null ? null : c === 'w' ? gm.rw : (gm.rw === .5 ? .5 : 1 - gm.rw); upsertGame(gm); save(); reviewGame(gm); }
 }
 
+// ---------- paramètres ----------
+const GEAR = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.200l1.300 2.500 2.500-.9.800 2.500 2.700.4-.4 2.700 1.900 1.600-1.900 1.600.4 2.700-2.700.4-.8 2.500-2.500-.9L12 20.800l-1.300-2.500-2.500.9-.8-2.500-2.700-.4.400-2.700L3.200 12l1.900-1.600-.4-2.700 2.700-.4.800-2.500 2.500.9z"/></svg>';
+const gearBtn = () => `<button class="round sm gear" aria-label="Paramètres">${GEAR}</button>`;
+function bindGear(back) { const g = app.querySelector('.gear'); if (g) g.onclick = () => settings(back); }
+let setBack = null;
+const copyText = async t => { try { await navigator.clipboard.writeText(t); return true; } catch (e) {} const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok; };
+function settings(back) {
+  if (session) session.dead = true; session = null; view = 'settings'; showNav(false);
+  if (distUnsub) { distUnsub(); distUnsub = null; }
+  if (back) setBack = back;
+  const full = window.FB_CONFIG !== undefined;
+  app.innerHTML = `<div class="ptop"><button class="round sm" id="back" aria-label="Retour">${I.back}</button><h1 style="margin-left:6px">Paramètres</h1></div>
+    <h3 class="grp">Compte</h3><div class="chap" id="s-acc"></div>
+    <h3 class="grp">Récupérer ma progression</h3><div class="chap"><p class="lead" style="margin:0 0 4px">Pour passer ta progression d'une version de l'appli à l'autre (version Claude, appli installée, autre téléphone) : copie le code d'un côté, colle-le de l'autre.</p>
+      <button class="cta" id="s-in">Coller une progression</button><button class="cta ghost" id="s-out">Copier ma progression</button></div>
+    <h3 class="grp">Mes parties en ligne</h3><div class="chap" id="s-imp"><p class="lead" style="margin:0 0 8px">Récupère tes 20 dernières parties avec ton pseudo : elles alimentent tes statistiques, et tu peux analyser les plus récentes.</p>
+      ${full ? `<div class="seg" id="s-site"><button data-v="chesscom">Chess.com</button><button data-v="lichess">Lichess</button></div>
+      <input class="din" id="s-user" placeholder="Ton pseudo" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" style="margin-top:10px">
+      <button class="cta" id="s-go">Importer mes parties</button><p class="stnote" id="s-msg"></p>` : `<p class="stnote" style="margin:0">Disponible dans l'appli installée : la version Claude bloque ces sites.</p>`}
+      <button class="cta ghost" id="s-pgn">Coller une seule partie (PGN)</button></div>
+    ${themePick()}
+    <h3 class="grp">Langue · Language</h3>${langSeg()}
+    <h3 class="grp">Appli</h3><div class="chap"><p class="enginfo" id="enginfo" style="margin:0">Moteur : chargement…</p><button class="cta ghost" id="reset">Réinitialiser la progression</button></div>`;
+  const on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };
+  on('back', () => (setBack || home)());
+  bindTheme(); bindLang(() => { const y = window.scrollY; settings(); window.scrollTo(0, y); });
+  on('s-in', importView); on('s-pgn', gamesView);
+  on('s-out', async () => toast(await copyText(MOVE_TAG + JSON.stringify(S)) ? 'Progression copiée' : 'Copie impossible sur cet appareil'));
+  SF.start().then(ok => { const el = document.getElementById('enginfo'); if (el) el.textContent = ok ? `Moteur : ${SF.kind}, directement dans ton navigateur.` : 'Moteur : interne (Stockfish ne peut pas se charger ici).'; });
+  on('reset', () => modal(`<div class="big">${em('warn')}</div><h3>Tout effacer ?</h3><p>XP, série, lignes apprises et statistiques seront remis à zéro.</p><button class="cta" id="m-yes">Oui, effacer</button><button class="cta ghost" id="m-no">Annuler</button>`, { 'm-yes': () => { S = { xp: 0, streak: 0, best: 0, lastDay: null, days: [], prog: {}, wins: 0, fav: {}, focus: 0, tests: {}, err: {}, games: [], hist: [], coord: {}, log: [], rep: S.rep || null }; save(); home(); }, 'm-no': () => {} }));
+  if (full) {
+    const ids = S.ids = S.ids || {}; let site = ids.last || 'chesscom';
+    const u = document.getElementById('s-user'), seg = document.querySelectorAll('#s-site button');
+    const upd = () => { seg.forEach(b => b.classList.toggle('on', b.dataset.v === site)); u.value = ids[site] || ''; };
+    seg.forEach(b => b.onclick = () => { site = b.dataset.v; upd(); }); upd();
+    on('s-go', () => importSite(site, u.value.trim()));
+  }
+  setAccount(); window.scrollTo(0, 0);
+}
+function setAccount() {
+  const el = document.getElementById('s-acc'); if (!el) return;
+  if (!window.FB_CONFIG) { el.innerHTML = `<p class="lead" style="margin:0 0 4px">La connexion Google sert aux parties à distance, aux défis et au classement. Elle marche dans l'appli installée, pas dans la version Claude.</p><a class="cta" href="${DIST_URL}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Ouvrir l'appli complète</a>`; return; }
+  const draw = () => {
+    if (!document.body.contains(el)) return;
+    if (distUser) {
+      el.innerHTML = `<div style="display:flex;align-items:center;gap:12px">${distUser.photoURL ? `<img src="${esc(distUser.photoURL)}" alt="" referrerpolicy="no-referrer" style="width:44px;height:44px;border-radius:50%">` : ''}<div style="flex:1;min-width:0"><b>${esc(distUser.displayName || 'Connecté')}</b><div class="mute" style="font-size:13px;overflow:hidden;text-overflow:ellipsis">${esc(distUser.email || '')}</div></div></div><button class="cta ghost" id="s-lo">Déconnexion</button>`;
+      document.getElementById('s-lo').onclick = async () => { try { await FB.Au.signOut(FB.auth); distUser = null; draw(); } catch (e) { distErr(e); } };
+    } else {
+      el.innerHTML = `<p class="lead" style="margin:0 0 4px">Connecte-toi pour jouer à distance, lancer des défis et apparaître au classement.</p><button class="cta" id="s-li"${FB ? '' : ' disabled'}>${FB ? 'Se connecter avec Google' : 'Chargement…'}</button>`;
+      document.getElementById('s-li').onclick = async () => { try { await distSignIn(); draw(); if (distUser) { toast('Connecté'); pzFlush(); } } catch (e) { distErr(e); } };
+    }
+  };
+  draw();
+  // chargé à l'avance : la fenêtre Google doit s'ouvrir dès le toucher, sinon l'iPhone la bloque
+  fbLoad().then(draw).catch(() => { if (document.body.contains(el)) { el.innerHTML = `<p class="lead" style="margin:0 0 4px">Pas de connexion internet : la connexion Google n'est pas disponible.</p><button class="cta ghost" id="s-re">Réessayer</button>`; document.getElementById('s-re').onclick = setAccount; } });
+}
+// Ajoute une partie PGN à l'historique ; renvoie la partie, ou null si elle est illisible
+function pgnGame(txt, pc, id) {
+  const t = new Chess(); try { t.loadPgn(txt); } catch (e) { return null; }
+  const hdr = (t.getHeaders ? t.getHeaders() : t.header()) || {}, moves = t.history(); if (moves.length < 2) return null;
+  const res = hdr.Result, r = res === '1-0' ? (pc === 'w' ? 1 : 0) : res === '0-1' ? (pc === 'b' ? 1 : 0) : res === '1/2-1/2' ? .5 : null;
+  const k = hsh(moves.join(' ')), dup = (S.log || []).find(x => x.src === 'pgn' && x.k === k), ts = tsFromPgn(hdr);
+  const gm = { id: dup ? dup.id : id || Date.now(), d: today(), lv: null, color: pc, fen0: hdr.FEN || null, moves, r, src: 'pgn', names: `${hdr.White || 'Blancs'} – ${hdr.Black || 'Noirs'}` };
+  const end = endFromPgn(hdr, moves, res), me = +hdr[pc === 'w' ? 'WhiteElo' : 'BlackElo'], op = +hdr[pc === 'w' ? 'BlackElo' : 'WhiteElo'];
+  if (end) gm.end = end; if (ts) gm.ts = ts; if (me > 0) gm.elo = me; if (op > 0) gm.oelo = op;
+  return { gm, dup: !!dup, hdr };
+}
+async function siteGames(site, user) {
+  const N = 20, U = encodeURIComponent(user), out = [];
+  const get = async (u, h) => { const r = await fetch(u, { headers: h || {} }); if (r.status === 404) throw new Error('nouser'); if (!r.ok) throw new Error('http'); return r; };
+  if (site === 'lichess') {
+    const t = await (await get(`https://lichess.org/api/games/user/${U}?max=${N}&pgnInJson=true&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence`, { Accept: 'application/x-ndjson' })).text();
+    for (const l of t.split('\n')) if (l.trim()) { const g = JSON.parse(l); if (g.pgn) out.push({ pgn: g.pgn, at: g.createdAt, w: ((g.players.white.user || {}).name || '') }); }
+  } else {
+    const base = `https://api.chess.com/pub/player/${U.toLowerCase()}/games/archives`, L = (await (await get(base)).json()).archives || [];
+    for (let i = L.length - 1; i >= 0 && out.length < N && i >= L.length - 6; i--) {
+      const u = String(L[i]).replace(/^http:/, 'https:'); if (!u.startsWith('https://api.chess.com/')) continue;
+      const g = ((await (await get(u)).json()).games || []).filter(x => x.rules === 'chess' && x.pgn).reverse();
+      g.forEach(x => out.push({ pgn: x.pgn, at: (x.end_time || 0) * 1000, w: (x.white || {}).username || '' }));
+    }
+  }
+  return out.slice(0, N);
+}
+async function importSite(site, user) {
+  const msg = t => { const e = document.getElementById('s-msg'); if (e) e.textContent = t; }, btn = document.getElementById('s-go');
+  if (!user) return msg('Écris ton pseudo.');
+  btn.disabled = true; msg('Recherche de tes parties…');
+  try {
+    const L = await siteGames(site, user); let add = 0, had = 0;
+    L.reverse().forEach((x, i) => {
+      const R = pgnGame(x.pgn, x.w.toLowerCase() === user.toLowerCase() ? 'w' : 'b', (x.at || Date.now()) + i); if (!R) return;
+      if (R.dup) { had++; return; } if (!R.gm.ts && x.at) R.gm.ts = x.at; upsertGame(R.gm); add++;
+    });
+    S.ids[site] = user; S.ids.last = site; S.me = user; save();
+    msg(!L.length ? 'Aucune partie trouvée pour ce pseudo.' : `${add} partie${add > 1 ? 's ajoutées' : ' ajoutée'}${had ? `, ${had} déjà importée${had > 1 ? 's' : ''}` : ''}.`);
+    if (add) { const e = document.getElementById('s-msg'); if (e) { e.insertAdjacentHTML('afterend', '<button class="cta" id="s-see">Voir mes parties</button>'); document.getElementById('s-see').onclick = gamesView; } }
+  } catch (e) {
+    msg(e.message === 'nouser' ? 'Ce pseudo est introuvable. Vérifie son orthographe.' : navigator.onLine === false ? 'Pas de connexion internet.' : `${site === 'lichess' ? 'Lichess' : 'Chess.com'} ne répond pas pour l'instant. Réessaie plus tard, ou colle une partie (PGN).`);
+  }
+  if (btn) btn.disabled = false;
+}
 // ---------- parties à distance (connexion Google via Firebase) ----------
 const DIST_URL = 'https://cunyanatolepro-dot.github.io/Chess/';
 const CAD = [[0, 'Sans limite'], [1, '1 jour par coup'], [3, '3 jours par coup'], [7, '7 jours par coup']];
@@ -7182,13 +7299,14 @@ function pzHome() {
   if (session) session.dead = true; session = null; view = 'pz'; showNav(true);
   if (typeof distUnsub === 'function') { distUnsub(); distUnsub = null; }
   const s = pzS(), wk = weekKey(), wpts = s.wk === wk ? s.wpts : 0, dayDone = s.day === String(today());
-  app.innerHTML = `<div class="ptop"><h1>Puzzles</h1></div>
+  app.innerHTML = `<div class="ptop"><h1>Puzzles</h1>${gearBtn()}</div>
     <div class="chap"><div class="stbig"><div><b>${s.pts}</b><span>points au total</span></div><div><b>${wpts}</b><span>points cette semaine</span></div></div>
       <p class="stnote" style="margin:0">${s.ok} réussis · ${s.ko} ratés · meilleure série ${s.best}. Points d'un puzzle : son classement ÷ 100 (1 600 → 16 points), moitié s'il faut 2 essais, double pour le puzzle du jour.</p></div>
     ${pzOnline() ? `<button class="cta" id="p-day"${dayDone ? ' disabled' : ''}>${dayDone ? 'Puzzle du jour réussi ou tenté ✓' : 'Puzzle du jour (points ×2)'}</button>
     <div class="chap"><h2 class="sth">Série de puzzles</h2><div class="seg" id="p-diff">${PZ_DIFF.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div><button class="cta" id="p-run">Commencer</button><p class="stnote" id="p-stk">${pzStkTxt()}</p></div>
     <div class="chap"><h2 class="sth">Défi puzzles</h2><p class="lead" style="margin-top:0">Les mêmes 5 puzzles pour toi et ton adversaire : le plus de points gagne.</p><button class="cta" id="p-duel">Lancer un défi</button><button class="cta ghost" id="p-board">Classement</button><div id="p-duels"></div></div>`
     : moveCard('Les puzzles viennent de Lichess.')}`;
+  bindGear(pzHome);
   if (!pzOnline()) return bindMove();
   const dsel = document.getElementById('p-diff'), u = () => dsel.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === pzDiff));
   dsel.querySelectorAll('button').forEach(b => b.onclick = () => { pzDiff = b.dataset.v; u(); }); u();
