@@ -3753,7 +3753,8 @@ const EN_UI = {
 "Progression copiée": "Progress copied",
 "Copie impossible sur cet appareil": "Can't copy on this device",
 "Mes parties en ligne": "My online games",
-"Récupère tes 20 dernières parties avec ton pseudo : elles alimentent tes statistiques, et tu peux analyser les plus récentes.": "Fetch your last 20 games with your username: they feed your statistics, and you can analyse the most recent ones.",
+"Importe ton historique avec ton pseudo : toutes ces parties comptent dans tes statistiques (résultats, ouvertures, classement), et tu peux analyser les 25 plus récentes.": "Import your history with your username: all these games count in your statistics (results, openings, rating), and you can analyse the 25 most recent.",
+"Voir mes statistiques": "See my statistics",
 "Ton pseudo": "Your username",
 "Importer mes parties": "Import my games",
 "Disponible dans l'appli installée : la version Claude bloque ces sites.": "Available in the installed app: the Claude version blocks these sites.",
@@ -4572,6 +4573,7 @@ const EN_UI = {
 "Contre-gambit Albin": "Albin Countergambit"
 };
 const EN_RE = [
+  [/^Téléchargement : (\d+) parties…$/, 'Downloading: $1 games…'], [/^Lecture : (\d+) \/ (\d+) parties…$/, 'Reading: $1 / $2 games…'],
   [/^(\d+) parties? ajoutées?(?:, (\d+) déjà importées?)?\.$/, (m, a, b) => `${a} games added${b ? `, ${b} already imported` : ''}.`],
   [/^Série de (\d+) jours?$/, '$1-day streak'],
   [/^(\d+) points?$/, '$1 points'], [/^(\d+) pts$/, '$1 pts'],
@@ -4809,7 +4811,7 @@ function mergeState(a, b) {
   m.hist = [...hm.values()].sort((x, y) => x.id - y.id).slice(-25);
   if (a.pz || b.pz) m.pz = a.pz && b.pz ? (a.pz.pts >= b.pz.pts ? a.pz : b.pz) : a.pz || b.pz;
   const lm = new Map(); [...(a.log || []), ...(b.log || [])].forEach(x => { const o = lm.get(x.id); if (!o || (x.q && !o.q)) lm.set(x.id, x); });
-  m.log = [...lm.values()].sort((x, y) => x.id - y.id).slice(-250);
+  m.log = [...lm.values()].sort((x, y) => x.id - y.id).slice(-600);
   m.coord = {}; for (const o of [a.coord || {}, b.coord || {}]) for (const [k, v] of Object.entries(o)) m.coord[k] = Math.max(m.coord[k] || 0, v || 0);
   m.ts = Math.max(a.ts || 0, b.ts || 0);
   return m;
@@ -5746,7 +5748,7 @@ function logGame(gm, extra) {
   if (gm.src === 'pgn') o.k = hsh(gm.moves.join(' '));
   for (const k in o) if (o[k] == null) delete o[k];
   if (i >= 0) S.log[i] = o; else S.log.push(o);
-  S.log.sort((a, b) => a.id - b.id); if (S.log.length > 250) S.log = S.log.slice(-250);
+  S.log.sort((a, b) => a.id - b.id); if (S.log.length > 600) S.log = S.log.slice(-600);
 }
 function logBackfill() {
   let ch = false;
@@ -6883,9 +6885,10 @@ function settings(back) {
     <h3 class="grp">Compte</h3><div class="chap" id="s-acc"></div>
     <h3 class="grp">Récupérer ma progression</h3><div class="chap"><p class="lead" style="margin:0 0 4px">Pour passer ta progression d'une version de l'appli à l'autre (version Claude, appli installée, autre téléphone) : copie le code d'un côté, colle-le de l'autre.</p>
       <button class="cta" id="s-in">Coller une progression</button><button class="cta ghost" id="s-out">Copier ma progression</button></div>
-    <h3 class="grp">Mes parties en ligne</h3><div class="chap" id="s-imp"><p class="lead" style="margin:0 0 8px">Récupère tes 20 dernières parties avec ton pseudo : elles alimentent tes statistiques, et tu peux analyser les plus récentes.</p>
+    <h3 class="grp">Mes parties en ligne</h3><div class="chap" id="s-imp"><p class="lead" style="margin:0 0 8px">Importe ton historique avec ton pseudo : toutes ces parties comptent dans tes statistiques (résultats, ouvertures, classement), et tu peux analyser les 25 plus récentes.</p>
       ${full ? `<div class="seg" id="s-site"><button data-v="chesscom">Chess.com</button><button data-v="lichess">Lichess</button></div>
       <input class="din" id="s-user" placeholder="Ton pseudo" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" style="margin-top:10px">
+      <div class="seg" id="s-n" style="margin-top:10px"><button data-v="20">20 parties</button><button data-v="100">100 parties</button><button data-v="500">500 parties</button></div>
       <button class="cta" id="s-go">Importer mes parties</button><p class="stnote" id="s-msg"></p>` : `<p class="stnote" style="margin:0">Disponible dans l'appli installée : la version Claude bloque ces sites.</p>`}
       <button class="cta ghost" id="s-pgn">Coller une seule partie (PGN)</button></div>
     ${themePick()}
@@ -6903,7 +6906,9 @@ function settings(back) {
     const u = document.getElementById('s-user'), seg = document.querySelectorAll('#s-site button');
     const upd = () => { seg.forEach(b => b.classList.toggle('on', b.dataset.v === site)); u.value = ids[site] || ''; };
     seg.forEach(b => b.onclick = () => { site = b.dataset.v; upd(); }); upd();
-    on('s-go', () => importSite(site, u.value.trim()));
+    let N = 100; const ns = document.querySelectorAll('#s-n button'), un = () => ns.forEach(b => b.classList.toggle('on', +b.dataset.v === N));
+    ns.forEach(b => b.onclick = () => { N = +b.dataset.v; un(); }); un();
+    on('s-go', () => importSite(site, u.value.trim(), N));
   }
   setAccount(); window.scrollTo(0, 0);
 }
@@ -6935,35 +6940,39 @@ function pgnGame(txt, pc, id) {
   if (end) gm.end = end; if (ts) gm.ts = ts; if (me > 0) gm.elo = me; if (op > 0) gm.oelo = op;
   return { gm, dup: !!dup, hdr };
 }
-async function siteGames(site, user) {
-  const N = 20, U = encodeURIComponent(user), out = [];
+async function siteGames(site, user, N, prog) {
+  const U = encodeURIComponent(user), out = [];
   const get = async (u, h) => { const r = await fetch(u, { headers: h || {} }); if (r.status === 404) throw new Error('nouser'); if (!r.ok) throw new Error('http'); return r; };
   if (site === 'lichess') {
     const t = await (await get(`https://lichess.org/api/games/user/${U}?max=${N}&pgnInJson=true&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence`, { Accept: 'application/x-ndjson' })).text();
     for (const l of t.split('\n')) if (l.trim()) { const g = JSON.parse(l); if (g.pgn) out.push({ pgn: g.pgn, at: g.createdAt, w: ((g.players.white.user || {}).name || '') }); }
   } else {
     const base = `https://api.chess.com/pub/player/${U.toLowerCase()}/games/archives`, L = (await (await get(base)).json()).archives || [];
-    for (let i = L.length - 1; i >= 0 && out.length < N && i >= L.length - 6; i--) {
+    for (let i = L.length - 1; i >= 0 && out.length < N && i >= L.length - 60; i--) {
       const u = String(L[i]).replace(/^http:/, 'https:'); if (!u.startsWith('https://api.chess.com/')) continue;
       const g = ((await (await get(u)).json()).games || []).filter(x => x.rules === 'chess' && x.pgn).reverse();
+      prog(Math.min(N, out.length + g.length));
       g.forEach(x => out.push({ pgn: x.pgn, at: (x.end_time || 0) * 1000, w: (x.white || {}).username || '' }));
     }
   }
   return out.slice(0, N);
 }
-async function importSite(site, user) {
+async function importSite(site, user, N) {
   const msg = t => { const e = document.getElementById('s-msg'); if (e) e.textContent = t; }, btn = document.getElementById('s-go');
   if (!user) return msg('Écris ton pseudo.');
   btn.disabled = true; msg('Recherche de tes parties…');
   try {
-    const L = await siteGames(site, user); let add = 0, had = 0;
-    L.reverse().forEach((x, i) => {
-      const R = pgnGame(x.pgn, x.w.toLowerCase() === user.toLowerCase() ? 'w' : 'b', (x.at || Date.now()) + i); if (!R) return;
-      if (R.dup) { had++; return; } if (!R.gm.ts && x.at) R.gm.ts = x.at; upsertGame(R.gm); add++;
-    });
+    const L = await siteGames(site, user, N, n => msg(`Téléchargement : ${n} parties…`)); let add = 0, had = 0;
+    L.reverse();
+    for (let i = 0; i < L.length; i++) {
+      const x = L[i];
+      if (i % 10 === 0) { msg(`Lecture : ${i} / ${L.length} parties…`); await new Promise(r => setTimeout(r, 0)); }
+      const R = pgnGame(x.pgn, x.w.toLowerCase() === user.toLowerCase() ? 'w' : 'b', (x.at || Date.now()) + i); if (!R) continue;
+      if (R.dup) { had++; continue; } if (!R.gm.ts && x.at) R.gm.ts = x.at; upsertGame(R.gm); add++;
+    }
     S.ids[site] = user; S.ids.last = site; S.me = user; save();
     msg(!L.length ? 'Aucune partie trouvée pour ce pseudo.' : `${add} partie${add > 1 ? 's ajoutées' : ' ajoutée'}${had ? `, ${had} déjà importée${had > 1 ? 's' : ''}` : ''}.`);
-    if (add) { const e = document.getElementById('s-msg'); if (e) { e.insertAdjacentHTML('afterend', '<button class="cta" id="s-see">Voir mes parties</button>'); document.getElementById('s-see').onclick = gamesView; } }
+    if (add) { const e = document.getElementById('s-msg'); if (e) { e.insertAdjacentHTML('afterend', '<button class="cta" id="s-see">Voir mes statistiques</button>'); document.getElementById('s-see').onclick = () => { statTab = 'games'; statSrc = 'pgn'; stats(); }; } }
   } catch (e) {
     msg(e.message === 'nouser' ? 'Ce pseudo est introuvable. Vérifie son orthographe.' : navigator.onLine === false ? 'Pas de connexion internet.' : `${site === 'lichess' ? 'Lichess' : 'Chess.com'} ne répond pas pour l'instant. Réessaie plus tard, ou colle une partie (PGN).`);
   }
