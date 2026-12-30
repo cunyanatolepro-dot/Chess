@@ -350,6 +350,7 @@ html[data-t=light]{--bg:#efebe4;--bg2:#fbf9f5;--bg3:#e4dfd6;--ink:#1d1d1d;--mute
 html[data-t=blue]{--bg:#161d2a;--bg2:#1f2838;--bg3:#2b374b;--ink:#eef2f8;--mute:#93a0b5;--line:#2f3b50;--line2:#46556e;--soft:#cfd8e6;--teal:#9cc3e6;--curve:#9cc3e6;--sqL:#e1e8f0;--sqD:#7c98ba}
 html[data-t=wood]{--bg:#241c16;--bg2:#30261e;--bg3:#3f3329;--ink:#f6eee3;--mute:#aa9a88;--line:#43362b;--line2:#5d4c3d;--soft:#e2d6c6;--teal:#c3c48c;--curve:#c3c48c;--salmon:#eca27c;--sqL:#f0d9b5;--sqD:#b58863}
 html[data-t=green]{--bg:#17211c;--bg2:#202c26;--bg3:#2c3b33;--ink:#eff4ee;--mute:#94a398;--line:#31413a;--line2:#4a5d53;--soft:#d3ddd4;--teal:#a3cf9f;--curve:#a3cf9f;--sqL:#eeeed2;--sqD:#769656}
+html[data-t=club]{--bg:#2c2a27;--bg2:#383532;--bg3:#474440;--ink:#f7f6f4;--mute:#a9a6a0;--line:#494641;--line2:#625e58;--soft:#d9d7d2;--act:#578638;--actT:#ffffff;--teal:#a5cb7f;--curve:#a5cb7f;--sqL:#edeed3;--sqD:#76965a;--last:rgba(247,236,90,.5);--sel:rgba(247,236,90,.72)}
 html[data-b=teal]{--sqL:#ece6da;--sqD:#86a8a6}
 html[data-b=wood]{--sqL:#f0d9b5;--sqD:#b58863}
 html[data-b=green]{--sqL:#eeeed2;--sqD:#769656}
@@ -362,6 +363,7 @@ html[data-t=light] .board,html[data-t=light] .streak{box-shadow:0 8px 22px rgba(
 .thm button{background:var(--bg2);border-radius:18px;padding:10px 8px;font-size:13.5px;font-weight:600;display:flex;flex-direction:column;gap:8px;align-items:center;box-shadow:inset 0 0 0 2px transparent}
 .thm button.on{box-shadow:inset 0 0 0 2px var(--act)}
 .thm i{display:grid;grid-template-columns:1fr 1fr;width:44px;height:44px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line2)}
+.thm.p i{width:84px;height:84px;grid-template-rows:1fr 1fr}.thm.p u{display:flex;align-items:center;justify-content:center;background:var(--sqD)}.thm.p u:nth-child(1),.thm.p u:nth-child(4){background:var(--sqL)}.thm.p svg{width:92%;height:92%}
 .thm.b i{grid-template-rows:1fr 1fr}
 .wk .chip{border:1px solid var(--line2);background:var(--bg3)}.planw{display:flex;gap:8px;align-items:center;margin:4px 6px 8px;font-size:14px;color:var(--soft)}.planw svg{flex:none}
 .planr{display:flex;width:100%;gap:12px;align-items:center;text-align:left;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit}.planr>b{font-size:20px;width:20px}.planr span{flex:1;min-width:0}.planr strong{display:block}.planr small{display:block;color:var(--mute);margin-top:2px}.planr i{font-style:normal;color:var(--mute)}
@@ -3759,6 +3761,12 @@ for (const L of Object.values(LINES)) {
   } });
 }
 const EN_UI = {
+"Pièces": "Pieces",
+"Club vert": "Club green",
+"Moderne": "Modern",
+"Jetons": "Tokens",
+"Pixel": "Pixel",
+"Lettres": "Letters",
 "Défense Caro-Kann": "Caro-Kann Defence",
 "Bilan": "Report",
 "Priorité": "Priority",
@@ -4817,15 +4825,17 @@ new MutationObserver(L => { if (LANG !== 'en') return; for (const m of L) { if (
   .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 document.documentElement.lang = LANG;
 function setLang(l) { LANG = l; try { localStorage.setItem('echecs-lang', l); } catch (e) {} document.documentElement.lang = l; }
-const THEMES = [['dark', 'Sombre', '#232323', '#f4978e'], ['light', 'Clair', '#efebe4', '#1d1d1d'], ['auto', 'Auto', '#232323', '#efebe4'], ['blue', 'Nuit bleue', '#161d2a', '#9cc3e6'], ['wood', 'Bois', '#241c16', '#eca27c'], ['green', 'Forêt', '#17211c', '#a3cf9f']];
+const THEMES = [['dark', 'Sombre', '#232323', '#f4978e'], ['light', 'Clair', '#efebe4', '#1d1d1d'], ['auto', 'Auto', '#232323', '#efebe4'], ['blue', 'Nuit bleue', '#161d2a', '#9cc3e6'], ['wood', 'Bois', '#241c16', '#eca27c'], ['green', 'Forêt', '#17211c', '#a3cf9f'], ['club', 'Club vert', '#2c2a27', '#76965a']];
 const BOARDS = [['', 'Selon le thème', 'var(--sqL)', 'var(--sqD)'], ['teal', 'Sauge', '#ece6da', '#86a8a6'], ['wood', 'Noyer', '#f0d9b5', '#b58863'], ['green', 'Vert', '#eeeed2', '#769656'], ['blue', 'Bleu', '#e1e8f0', '#7c98ba'], ['grey', 'Gris', '#e6e6e6', '#9a9a9a']];
 function themePick() {
   let t = 'dark', b = ''; try { t = localStorage.getItem('echecs-theme') || 'dark'; b = localStorage.getItem('echecs-board') || ''; } catch (e) {}
   return `<h3 class="grp">Thème</h3><div class="thm">${THEMES.map(([k, n, x, y]) => `<button data-th="${k}" class="${k === t ? 'on' : ''}"><i><u style="background:${x}"></u><u style="background:${y}"></u></i>${n}</button>`).join('')}</div>
-    <h3 class="grp">Échiquier</h3><div class="thm b">${BOARDS.map(([k, n, x, y]) => `<button data-bd="${k}" class="${k === b ? 'on' : ''}"><i><u style="background:${x}"></u><u style="background:${y}"></u><u style="background:${y}"></u><u style="background:${x}"></u></i>${n}</button>`).join('')}</div>`;
+    <h3 class="grp">Échiquier</h3><div class="thm b">${BOARDS.map(([k, n, x, y]) => `<button data-bd="${k}" class="${k === b ? 'on' : ''}"><i><u style="background:${x}"></u><u style="background:${y}"></u><u style="background:${y}"></u><u style="background:${x}"></u></i>${n}</button>`).join('')}</div>
+    <h3 class="grp">Pièces</h3><div class="thm p">${PSETS.map(([k, n]) => `<button data-ps="${k}" class="${k === PSET ? 'on' : ''}"><i><u>${pieceSVG({ type: 'k', color: 'w' }, k)}</u><u>${pieceSVG({ type: 'n', color: 'b' }, k)}</u><u>${pieceSVG({ type: 'p', color: 'b' }, k)}</u><u>${pieceSVG({ type: 'q', color: 'w' }, k)}</u></i>${n}</button>`).join('')}</div>`;
 }
 function bindTheme() {
-  const go = (sel, key, at) => app.querySelectorAll(sel).forEach(b => b.onclick = () => { try { localStorage.setItem(key, b.dataset[at]); } catch (e) {} applyTheme(); app.querySelectorAll(sel).forEach(x => x.classList.toggle('on', x === b)); });
+  app.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { PSET = b.dataset.ps; try { localStorage.setItem('echecs-pieces', PSET); } catch (e) {} app.querySelectorAll('[data-ps]').forEach(x => x.classList.toggle('on', x === b)); });
+  const go = (sel, key, at) => app.querySelectorAll(sel).forEach(b => b.onclick = () => { try { localStorage.setItem(key, b.dataset[at]); } catch (e) {} if (key === 'echecs-theme' && b.dataset[at] === 'club') { try { localStorage.removeItem('echecs-board'); } catch (e) {} app.querySelectorAll('[data-bd]').forEach(x => x.classList.toggle('on', !x.dataset.bd)); } applyTheme(); app.querySelectorAll(sel).forEach(x => x.classList.toggle('on', x === b)); });
   go('[data-th]', 'echecs-theme', 'th'); go('[data-bd]', 'echecs-board', 'bd');
 }
 const langSeg = () => `<div class="seg lang" role="group" aria-label="Language"><button data-l="fr" class="${LANG === 'fr' ? 'on' : ''}">Français</button><button data-l="en" class="${LANG === 'en' ? 'on' : ''}">English</button></div>`;
@@ -4922,9 +4932,37 @@ const PIECE_PATHS = {
   n: '<path d="M34 75c3.5-8 9.5-14 11.5-21.5-6 1-11.5 3-17 4.5-4.5 1-7.5-2-6.5-6 1-5 5-9 9-13 4-6 7-13 13-18.5V12l5 6.5c12 2 21 13 22 30 .7 12-1.3 20-3 26.5z"/><circle cx="37.5" cy="33" r="2.2" class="cut"/><path d="M56.5 24c7 7 10 17 9.5 31" class="cut" fill="none"/><path d="M24 54.5l6-1" class="cut" fill="none"/>'
 };
 for (const k in PIECE_PATHS) PIECE_PATHS[k] += BASE;
-function pieceSVG(p) {
-  const w = p.color === 'w';
-  const fill = w ? '#fbf8f2' : '#1d1d1d', stroke = w ? '#1d1d1d' : '#f3efe6';
+// jeux de pièces : dessins originaux de l'appli
+const PSETS = [['classic', 'Classique'], ['modern', 'Moderne'], ['wood', 'Bois'], ['token', 'Jetons'], ['pixel', 'Pixel'], ['letter', 'Lettres']];
+let PSET = 'classic'; try { const k = localStorage.getItem('echecs-pieces'); if (PSETS.some(x => x[0] === k)) PSET = k; } catch (e) {}
+const MB = '<rect x="23" y="78" width="54" height="14" rx="6"/>';
+const MODERN = {
+  p: '<path d="M42 48h16l8 30H34z"/><circle cx="50" cy="37" r="15"/>' + MB,
+  r: '<path d="M28 18h11v9h6v-9h10v9h6v-9h11v23l-7 7v30H35V48l-7-7z"/>' + MB,
+  b: '<path d="M50 19c15 11 21 24 14 36-4 6-4 12-3 23H39c1-11 1-17-3-23-7-12-1-25 14-36z"/><circle cx="50" cy="15" r="6"/><path d="M58 31L47 45" data-c/>' + MB,
+  q: '<path d="M21 30l14 15 3-24 12 21 12-21 3 24 14-15-10 48H31z"/><circle cx="21" cy="27" r="5"/><circle cx="38" cy="18" r="5"/><circle cx="62" cy="18" r="5"/><circle cx="79" cy="27" r="5"/>' + MB,
+  k: '<path d="M46 8h8v8h8v8h-8v12h-8V24h-8v-8h8z"/><path d="M50 40c5-10 28-10 28 6 0 13-12 18-12 32H34c0-14-12-19-12-32 0-16 23-16 28-6z"/>' + MB,
+  n: '<path d="M34 78c0-14 13-17 14-28l-15 7c-7 3-14-4-10-11l12-19 1-14 11 9c20 1 29 16 28 35-1 9-3 13-3 21z"/><circle cx="42" cy="33" r="1.6" data-c/><path d="M58 32c6 6 8 13 7 22" data-c/>' + MB
+};
+const PIX = {
+  p: ['............', '............', '............', '.....##.....', '....####....', '....####....', '.....##.....', '....####....', '.....##.....', '....####....', '...######...', '...######...'],
+  r: ['............', '..##.##.##..', '..##.##.##..', '..########..', '...######...', '....####....', '....####....', '....####....', '....####....', '...######...', '..########..', '..########..'],
+  n: ['............', '....#.#.....', '....####....', '...######...', '..##.#####..', '.#########..', '.###.#####..', '.....#####..', '....#####...', '...######...', '..########..', '..########..'],
+  b: ['.....##.....', '.....##.....', '....####....', '...###.##...', '...##.###...', '...######...', '....####....', '...######...', '.....##.....', '....####....', '..########..', '..########..'],
+  q: ['.#...##...#.', '.#...##...#.', '.##.####.##.', '.##########.', '..########..', '...######...', '....####....', '....####....', '....####....', '...######...', '..########..', '..########..'],
+  k: ['.....##.....', '...######...', '.....##.....', '..########..', '.##########.', '.##########.', '..########..', '...######...', '....####....', '...######...', '..########..', '..########..']
+};
+const PIXD = {}; for (const k in PIX) PIXD[k] = PIX[k].map((l, y) => [...l].map((c, x) => c === '#' ? `M${8 + x * 7} ${8 + y * 7}h7v7h-7z` : '').join('')).join('');
+function pieceSet(p, set) {
+  const w = p.color === 'w', V = b => `<svg viewBox="2 0 96 96">${b}</svg>`;
+  if (set === 'modern') { const f = w ? '#ffffff' : '#3b3a40', k = w ? '#3b3a40' : '#1b1a1e', c = w ? '#3b3a40' : '#ffffff'; return V(`<g fill="${f}" stroke="${k}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">${MODERN[p.type].replace(/data-c\/>/g, `style="fill:none;stroke:${c}"/>`)}</g>`); }
+  if (set === 'token') { const f = w ? '#fbf8f2' : '#26262b', c = w ? '#26262b' : '#fbf8f2'; return V(`<circle cx="50" cy="48" r="42" fill="${f}" stroke="${w ? '#26262b' : '#fbf8f2'}" stroke-width="2"/><circle cx="50" cy="48" r="36.500" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="1.500"/><g transform="translate(20 17) scale(.6)" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${MODERN[p.type].replace(/data-c\/>/g, `style="fill:none;stroke:${f};stroke-width:5"/>`)}</g>`); }
+  if (set === 'pixel') return V(`<path d="${PIXD[p.type]}" fill="none" stroke="${w ? '#26262b' : '#f3efe6'}" stroke-width="${w ? 5 : 3}"/><path d="${PIXD[p.type]}" fill="${w ? '#fffdf7' : '#26262b'}" stroke="${w ? '#fffdf7' : '#26262b'}" stroke-width=".4"/>`);
+  if (set === 'letter') { const t = LANG === 'en' ? { k: 'K', q: 'Q', r: 'R', b: 'B', n: 'N', p: 'P' }[p.type] : { k: 'R', q: 'D', r: 'T', b: 'F', n: 'C', p: 'P' }[p.type], sm = p.type === 'p'; return V(`<rect x="${sm ? 20 : 11}" y="${sm ? 18 : 9}" width="${sm ? 60 : 78}" height="${sm ? 60 : 78}" rx="${sm ? 16 : 20}" fill="${w ? '#fbf8f2' : '#26262b'}" stroke="${w ? '#26262b' : '#fbf8f2'}" stroke-width="2.500"/><text x="50" y="${sm ? 61 : 67}" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="${sm ? 38 : 54}" fill="${w ? '#26262b' : '#fbf8f2'}">${t}</text>`); }
+}
+function pieceSVG(p, set) {
+  set = set || PSET; const w = p.color === 'w', x = pieceSet(p, set); if (x) return x;
+  const wd = set === 'wood', fill = wd ? (w ? '#f0cf98' : '#5f3218') : w ? '#fbf8f2' : '#1d1d1d', stroke = wd ? (w ? '#6b3f1b' : '#f0d3a8') : w ? '#1d1d1d' : '#f3efe6';
   const body = PIECE_PATHS[p.type].replace(/class="cut"/g, `fill="${stroke}" stroke="${stroke}" stroke-width="2" stroke-linecap="round"`).replace(/fill="[^"]*" stroke="([^"]*)" stroke-width="2" stroke-linecap="round" fill="none"/g, 'fill="none" stroke="$1" stroke-width="2" stroke-linecap="round"');
   return `<svg viewBox="2 0 96 96"><g fill="${fill}" stroke="${stroke}" stroke-width="${w ? 2.2 : 1.6}" stroke-linejoin="round">${body}</g></svg>`;
 }
