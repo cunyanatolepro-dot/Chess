@@ -328,7 +328,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .oprow small{display:block;color:var(--mute);font-size:12.5px;margin:2px 0 8px}
 .trrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 40px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
 .trrow:first-child{border-top:0;padding-top:0}
-.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 10px}
 .ptile{background:var(--bg2);border-radius:20px;padding:14px 12px;text-align:left;color:var(--ink);display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;white-space:nowrap}
 .ptile i{grid-row:1/3;width:38px;height:38px;border-radius:50%;background:var(--act);color:var(--actT);display:flex;align-items:center;justify-content:center}
 .ptile b{font-size:14.5px}
@@ -366,6 +366,9 @@ html[data-t=light] .board,html[data-t=light] .streak{box-shadow:0 8px 22px rgba(
 .thm.p i{width:84px;height:84px;grid-template-rows:1fr 1fr}.thm.p u{display:flex;align-items:center;justify-content:center;background:var(--sqD)}.thm.p u:nth-child(1),.thm.p u:nth-child(4){background:var(--sqL)}.thm.p svg{width:92%;height:92%}
 .thm.b i{grid-template-rows:1fr 1fr}
 .wk .chip{border:1px solid var(--line2);background:var(--bg3)}.planw{display:flex;gap:8px;align-items:center;margin:4px 6px 8px;font-size:14px;color:var(--soft)}.planw svg{flex:none}
+.planr.on strong{color:var(--tealT)}.pev{font-style:normal;font-weight:700}
+.ppic{width:58%;margin:0 auto 12px}.ppic canvas{width:100%;display:block;border-radius:14px}
+.ptl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 10px}.ptl button{background:var(--bg2);border-radius:14px;padding:8px 2px;color:var(--ink);box-shadow:inset 0 0 0 2px transparent}.ptl button.on{box-shadow:inset 0 0 0 2px var(--act)}.ptl i{display:flex;height:34px;align-items:center;justify-content:center;font-style:normal;font-size:20px}.ptl svg{width:34px;height:34px}.ptl small{font-size:12px;color:var(--mute)}.half{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
 .planr{display:flex;width:100%;gap:12px;align-items:center;text-align:left;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit}.planr>b{font-size:20px;width:20px}.planr span{flex:1;min-width:0}.planr strong{display:block}.planr small{display:block;color:var(--mute);margin-top:2px}.planr i{font-style:normal;color:var(--mute)}
 #seg-st button{padding-left:4px;padding-right:4px;font-size:14px}
 .ptile.wide{grid-column:1/-1}
@@ -3761,6 +3764,51 @@ for (const L of Object.values(LINES)) {
   } });
 }
 const EN_UI = {
+"Vidéo ou photos": "Video or photos",
+"Position": "Position",
+"Analyser une position": "Analyse a position",
+"À partir d'une photo": "From a photo",
+"Prends l'échiquier en photo : l'appli repère les cases occupées et la couleur des pièces, tu corriges leur nom, puis Stockfish donne les meilleurs coups.": "Take a photo of the board: the app finds the occupied squares and the colour of the pieces, you correct which pieces they are, then Stockfish gives the best moves.",
+"Photo du dessus, la plus verticale possible, avec les 4 coins visibles.": "Photo from above, as straight down as possible, with all 4 corners visible.",
+"Une lumière régulière, sans reflet ni ombre forte.": "Even lighting, no glare or strong shadows.",
+"Prendre ou choisir une photo": "Take or choose a photo",
+"Placer les pièces à la main": "Place the pieces by hand",
+"La photo reste sur ton téléphone.": "The photo stays on your phone.",
+"Fais glisser les 4 ronds sur les coins de l'échiquier. « a1 » doit être à gauche du joueur qui a les Blancs, sinon touche « Tourner ».": "Drag the 4 circles onto the corners of the board. \"a1\" must be on the left of the White player; if not, tap \"Rotate\".",
+"Lire la position": "Read the position",
+"Vérifie les pièces": "Check the pieces",
+"Couleur": "Colour",
+"Vider": "Clear",
+"Choisis une pièce, puis touche ses cases. Une pièce déjà posée garde sa couleur ; « Couleur » l'inverse.": "Pick a piece, then tap its squares. A piece already on the board keeps its colour; \"Colour\" switches it.",
+"Pièces ajoutées sur une case vide": "Pieces added on an empty square",
+"Blanches": "White",
+"Noires": "Black",
+"C'est à qui de jouer ?": "Whose turn is it?",
+"Aux Blancs": "White",
+"Aux Noirs": "Black",
+"Trouver le meilleur coup": "Find the best move",
+"Tout vider": "Clear all",
+"Il ne faut qu'un seul roi blanc.": "There must be only one white king.",
+"Il ne faut qu'un seul roi noir.": "There must be only one black king.",
+"Place le roi blanc.": "Place the white king.",
+"Place le roi noir.": "Place the black king.",
+"Un pion ne peut pas être sur la première ou la dernière rangée.": "A pawn can't be on the first or last rank.",
+"Il y a trop de pièces ou de pions blancs.": "There are too many white pieces or pawns.",
+"Il y a trop de pièces ou de pions noirs.": "There are too many black pieces or pawns.",
+"Le roi noir est en échec : c'est donc aux Noirs de jouer.": "The black king is in check, so it is Black's turn.",
+"Le roi blanc est en échec : c'est donc aux Blancs de jouer.": "The white king is in check, so it is White's turn.",
+"La partie est finie : échec et mat.": "The game is over: checkmate.",
+"La partie est finie : nulle.": "The game is over: draw.",
+"Position impossible. Vérifie les pièces.": "Impossible position. Check the pieces.",
+"Aux Blancs de jouer": "White to move",
+"Aux Noirs de jouer": "Black to move",
+"Jouer la suite contre l'ordi": "Play on against the computer",
+"Modifier la position": "Edit the position",
+"Autre position": "Another position",
+"Analyse impossible. Réessaie.": "Analysis failed. Try again.",
+"La position est équilibrée.": "The position is balanced.",
+"Touche un coup pour le voir sur l'échiquier. Une évaluation positive est à l'avantage des Blancs.": "Tap a move to see it on the board. A positive evaluation favours White.",
+"Position connue de tes cours : voici un ordre de coups possible, pas forcément celui de la partie.": "This position is in your lessons: here is one possible move order, not necessarily the one from the game.",
 "Pièces": "Pieces",
 "Club vert": "Club green",
 "Moderne": "Modern",
@@ -4709,6 +4757,8 @@ const EN_UI = {
 "Contre-gambit Albin": "Albin Countergambit"
 };
 const EN_RE = [
+  [/^(\d+) pièces trouvées\. Vérifie.*$/, '$1 pieces found. Check them: the app sees squares and colours, but it guesses which piece is which.'],
+  [/^Les (Blancs|Noirs) (matent en (\d+)|sont un peu mieux|sont nettement mieux|sont gagnants)\.$/, (m, a, b, n) => (a === 'Blancs' ? 'White ' : 'Black ') + (n ? 'mates in ' + n : ({ 'sont un peu mieux': 'is slightly better', 'sont nettement mieux': 'is clearly better', 'sont gagnants': 'is winning' })[b]) + '.'],
   [/^Seulement (\d+) parties? : le bilan sera fiable à partir d'une trentaine\.$/, "Only $1 game(s): the report becomes reliable from about 30."],
   [/^Fais analyser tes (?:(\d+) dernières parties|coups) par le moteur pour trouver tes erreurs typiques\. Compte environ (\d+) min, appli ouverte\.$/, "Let the engine analyse your latest games to find your typical mistakes. Allow about $2 min with the app open."],
   [/^Analyse : partie (\d+) \/ (\d+)$/, "Analysing: game $1 / $2"],
@@ -5345,11 +5395,11 @@ function importView() {
 // Accueil : accès direct aux jeux et à la connexion Google
 function playCard() {
   const t = (id, ic, b, sm) => `<button class="ptile" id="${id}"><i>${ic}</i><b>${b}</b><small>${sm}</small></button>`;
-  return `<div class="pgrid">${t('pc-pz', ic('puzzle'), 'Puzzles', `${(S.pz && S.pz.pts) || 0} points`)}${t('pc-dist', ic('globe'), 'À distance', distTurns ? `À toi : ${distTurns}` : 'Défie un ami')}${t('pc-bot', ic('knight'), "Contre l'ordi", '1000 à 2200')}${t('pc-duo', ic('duo'), 'À deux', 'Même écran')}<button class="ptile wide" id="pc-cam"><i>${ic('cam')}</i><b>Partie réelle</b><small>Vrai échiquier, en vidéo ou en photos</small></button></div>`;
+  return `<div class="pgrid">${t('pc-pz', ic('puzzle'), 'Puzzles', `${(S.pz && S.pz.pts) || 0} points`)}${t('pc-dist', ic('globe'), 'À distance', distTurns ? `À toi : ${distTurns}` : 'Défie un ami')}${t('pc-bot', ic('knight'), "Contre l'ordi", '1000 à 2200')}${t('pc-duo', ic('duo'), 'À deux', 'Même écran')}<button class="ptile" id="pc-cam"><i>${ic('cam')}</i><b>Partie réelle</b><small>Vidéo ou photos</small></button><button class="ptile" id="pc-pos"><i>${ic('search')}</i><b>Position</b><small>Meilleur coup</small></button></div>`;
 }
 function bindPlayCard() {
   const on = (id, f) => document.getElementById(id).onclick = f;
-  on('pc-pz', pzHome); on('pc-dist', distHome); on('pc-duo', startDuo); on('pc-cam', camView);
+  on('pc-pz', pzHome); on('pc-dist', distHome); on('pc-duo', startDuo); on('pc-cam', camView); on('pc-pos', posView);
   on('pc-bot', () => { parcours(); const f = document.getElementById('fgo'); f.closest('.chap').scrollIntoView({ block: 'center' }); });
 }
 function home() {
@@ -7287,7 +7337,33 @@ const CV = (() => {
     }
     return q;
   }
-  return { sample, diff, limit, rank, refine, rect };
+  // vue redressée de l'échiquier, n × n pixels
+  function warp(img, W, H, p, n) {
+    const m = homog(p), o = new Uint8ClampedArray(n * n * 4);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const u = (j + .5) / n, v = (i + .5) / n, w = m[6] * u + m[7] * v + 1, x = Math.max(0, Math.min(W - 1, Math.round((m[0] * u + m[1] * v + m[2]) / w))), y = Math.max(0, Math.min(H - 1, Math.round((m[3] * u + m[4] * v + m[5]) / w))), a = (y * W + x) * 4, b = (i * n + j) * 4; for (let c = 0; c < 3; c++) o[b + c] = img[a + c]; o[b + 3] = 255; }
+    return o;
+  }
+  // cases occupées et couleur des pièces : on estime la couleur des cases vides (claires puis foncées, avec un dégradé de lumière), et on compte ce qui s'en écarte
+  function occupied(R0, n) {
+    // flou léger : efface le grain de la photo
+    let R = Float32Array.from(R0); for (const st of [4, n * 4]) { const o = new Float32Array(R.length); for (let i = 0; i < R.length; i++) { let z = 0, k = 0; for (let d = -3; d <= 3; d++) { const j = i + d * st; if (j < 0 || j >= R.length || (st === 4 && ((j / 4 / n) | 0) !== ((i / 4 / n) | 0))) continue; z += R[j]; k++; } o[i] = z / k; } R = o; }
+    const c = n / 8, ratio = new Float32Array(64), lum = new Float32Array(64), Y = a => R[a] * .3 + R[a + 1] * .59 + R[a + 2] * .11;
+    for (const par of [0, 1]) {
+      const px = []; for (let i = 0; i < n; i += 2) for (let j = 0; j < n; j += 2) { const r = (i / c) | 0, f = (j / c) | 0, u = i / c - r, v = j / c - f; if ((r + f) % 2 !== par || u < .1 || u > .9 || v < .1 || v > .9) continue; const a = (i * n + j) * 4; px.push({ s: r * 8 + f, x: j / n - .5, y: i / n - .5, c: [R[a], R[a + 1], R[a + 2]], l: Y(a), d: Math.hypot(u - .5, v - .5) }); }
+      const hs = new Float32Array(68); px.forEach(p => { const b = p.l / 4 | 0; hs[b + 2] += 1; hs[b + 1] += .7; hs[b + 3] += .7; }); const mo = (hs.indexOf(Math.max(...hs)) - 2) * 4 + 2;
+      let I = px.filter(p => Math.abs(p.l - mo) < 22), B = null, T = 30;
+      for (let it = 0; it < 6; it++) {
+        B = [0, 1, 2].map(k => { const M = [0, 1, 2].map(() => [0, 0, 0]), y = [0, 0, 0]; for (const p of I) { const z = [1, p.x, p.y]; for (let a = 0; a < 3; a++) { y[a] += z[a] * p.c[k]; for (let b = 0; b < 3; b++) M[a][b] += z[a] * z[b]; } } M[1][1] += I.length * .02; M[2][2] += I.length * .02; return solve(M, y) || [mo, 0, 0]; });
+        px.forEach(p => p.e = Math.hypot(...[0, 1, 2].map(k => p.c[k] - B[k][0] - B[k][1] * p.x - B[k][2] * p.y))); const md = med(I.map(p => p.e)); T = Math.max(13, Math.min(48, 3.2 * md)); I = px.filter(p => p.e < T); if (I.length < 50) break;
+      }
+      const cn = new Float32Array(64), tot = new Float32Array(64), cl = {}; px.forEach(p => { if (p.d < .34) { tot[p.s]++; if (p.e > T) cn[p.s]++; } if (p.d < .2) (cl[p.s] = cl[p.s] || []).push(p.l); }); for (let k = 0; k < 64; k++) if (tot[k]) { ratio[k] = cn[k] / tot[k]; lum[k] = med(cl[k]); }
+    }
+    const so = [...ratio].sort((a, b) => a - b); let cut = .2, g = 0; for (let i = 0; i < 63; i++) if (so[i] < .38 && so[i + 1] > .1 && so[i + 1] - so[i] > g) { g = so[i + 1] - so[i]; cut = (so[i] + so[i + 1]) / 2; } cut = Math.max(.1, Math.min(.4, cut));
+    const oc = []; for (let k = 0; k < 64; k++) if (ratio[k] > cut) oc.push(k); if (!oc.length) return {};
+    let a = Math.min(...oc.map(k => lum[k])), b = Math.max(...oc.map(k => lum[k])); const one = b - a < 45; let mid = 0; for (let i = 0; i < 12; i++) { mid = (a + b) / 2; const A = oc.filter(k => lum[k] < mid), Z = oc.filter(k => lum[k] >= mid); if (A.length) a = A.reduce((t, k) => t + lum[k], 0) / A.length; if (Z.length) b = Z.reduce((t, k) => t + lum[k], 0) / Z.length; } if (one) mid = 118;
+    return Object.fromEntries(oc.map(k => [SQ[k], lum[k] >= mid ? 'w' : 'b']));
+  }
+  return { sample, diff, limit, rank, refine, rect, warp, occupied };
 })();
 let camPref = { wn: '', bn: '', me: 'w' };
 function camView() {
@@ -7474,6 +7550,97 @@ async function camRun(s, src) {
     paused = true; bar();
     modal(`<h3>Qui a gagné ?</h3><p>${Math.ceil(n / 2)} coups notés.</p><button class="cta" id="m-w">${esc(names.w)} (Blancs)</button><button class="cta" id="m-b">${esc(names.b)} (Noirs)</button><button class="cta ghost" id="m-d">Partie nulle</button><button class="cta ghost" id="m-n">Continuer</button>`, { 'm-w': () => done(1), 'm-b': () => done(0), 'm-d': () => done(.5), 'm-n': () => {} });
   }
+}
+// ---------- analyser une position à partir d'une photo ----------
+const PTL = [['k', 'Roi'], ['q', 'Dame'], ['r', 'Tour'], ['b', 'Fou'], ['n', 'Cavalier'], ['p', 'Pion'], ['c', 'Couleur'], ['x', 'Vider']];
+const HOME_T = { a: 'r', b: 'n', c: 'b', d: 'q', e: 'k', f: 'b', g: 'n', h: 'r' };
+// type supposé : la pièce d'origine sur sa case de départ, sinon un pion (à corriger)
+const guessType = (sq, c) => sq[1] === (c === 'w' ? '1' : '8') ? HOME_T[sq[0]] : '18'.includes(sq[1]) ? 'r' : 'p';
+function posView() {
+  if (session) session.dead = true;
+  const s = session = { type: 'pos', dead: false }; view = 'cam'; showNav(false);
+  app.innerHTML = `<div class="bar"><button class="round sm" id="back" aria-label="Retour">${I.back}</button><div class="title"><b>Analyser une position</b><small>À partir d'une photo</small></div><span style="width:46px"></span></div>
+    <div class="chap"><p class="lead" style="margin:0 0 6px">Prends l'échiquier en photo : l'appli repère les cases occupées et la couleur des pièces, tu corriges leur nom, puis Stockfish donne les meilleurs coups.</p>
+      <p class="mvs"><b>1</b>Photo du dessus, la plus verticale possible, avec les 4 coins visibles.</p><p class="mvs"><b>2</b>Une lumière régulière, sans reflet ni ombre forte.</p>
+      <button class="cta" id="p-ph">Prendre ou choisir une photo</button><button class="cta ghost" id="p-man">Placer les pièces à la main</button><input type="file" accept="image/*" id="p-in" style="display:none">
+      <p class="stnote">La photo reste sur ton téléphone.</p></div>`;
+  const q = id => document.getElementById(id);
+  q('back').onclick = () => { s.dead = true; home(); }; q('p-ph').onclick = () => q('p-in').click(); q('p-man').onclick = () => posEdit(s, {}, null, 'w');
+  q('p-in').onchange = () => { const f = q('p-in').files[0]; if (f) posCorners(s, f); }; window.scrollTo(0, 0);
+}
+async function posCorners(s, file) {
+  app.innerHTML = `<div class="bar"><button class="round sm" id="back" aria-label="Retour">${I.back}</button><div class="title"><b>Analyser une position</b><small>Réglage</small></div><span style="width:46px"></span></div><div class="camw" id="camw"><img id="cv" alt=""><svg id="cs" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
+    ${msgHTML('neu', "Fais glisser les 4 ronds sur les coins de l'échiquier. « a1 » doit être à gauche du joueur qui a les Blancs, sinon touche « Tourner ».")}<button class="cta" id="p-ok">Lire la position</button><button class="cta ghost" id="p-rot">Tourner</button>`;
+  const q = id => document.getElementById(id), im = q('cv'), wrap = q('camw'), url = URL.createObjectURL(file); im.src = url; q('back').onclick = () => { URL.revokeObjectURL(url); posView(); };
+  try { await im.decode(); } catch (e) {} if (s.dead) return; if (!im.naturalWidth) { toast('Photo illisible sur ce téléphone'); return posView(); }
+  wrap.style.aspectRatio = im.naturalWidth + '/' + im.naturalHeight; const NM = ['a8', 'h8', 'h1', 'a1'];
+  let rot = 0, drag = -1, P = [{ x: .15, y: .15 }, { x: .85, y: .15 }, { x: .85, y: .85 }, { x: .15, y: .85 }];
+  const draw = () => {
+    const L = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }), f = p => `${(p.x * 100).toFixed(2)} ${(p.y * 100).toFixed(2)}`; let h = `<path d="M${P.map(f).join('L')}Z" class="q"/>`;
+    for (let i = 1; i < 8; i++) h += `<path d="M${f(L(P[0], P[1], i / 8))}L${f(L(P[3], P[2], i / 8))}M${f(L(P[0], P[3], i / 8))}L${f(L(P[1], P[2], i / 8))}" class="g"/>`;
+    q('cs').innerHTML = h; wrap.querySelectorAll('.hd').forEach(x => x.remove()); P.forEach((p, i) => { const b = document.createElement('button'); b.className = 'hd'; b.dataset.i = i; b.textContent = NM[(i - rot + 4) % 4]; b.style.left = p.x * 100 + '%'; b.style.top = p.y * 100 + '%'; wrap.appendChild(b); });
+  };
+  wrap.onpointerdown = e => { const b = e.target.closest('.hd'); if (!b) return; drag = +b.dataset.i; wrap.setPointerCapture(e.pointerId); e.preventDefault(); };
+  wrap.onpointermove = e => { if (drag < 0) return; const r = wrap.getBoundingClientRect(); P[drag] = { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) }; draw(); };
+  wrap.onpointerup = wrap.onpointercancel = () => drag = -1; draw(); if (window.__pcor) window.__pcor(p => { P = p; draw(); });
+  q('p-rot').onclick = () => { rot = (rot + 1) % 4; draw(); };
+  q('p-ok').onclick = () => {
+    const W = Math.min(1200, im.naturalWidth), H = Math.round(W * im.naturalHeight / im.naturalWidth), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(im, 0, 0, W, H);
+    const px = x.getImageData(0, 0, W, H).data, co = [0, 1, 2, 3].map(i => { const p = P[(i + rot) % 4]; return { x: p.x * W, y: p.y * H }; }), R = CV.warp(px, W, H, co, 320), oc = CV.occupied(R, 320), M = {};
+    for (const [sq, col] of Object.entries(oc)) M[sq] = { type: guessType(sq, col), color: col };
+    const v = document.createElement('canvas'); v.width = v.height = 320; v.getContext('2d').putImageData(new ImageData(R, 320, 320), 0, 0); URL.revokeObjectURL(url); posEdit(s, M, v, 'w');
+  };
+}
+function posEdit(s, M, pic, turn) {
+  let tool = 'k', add = 'w'; const n = Object.keys(M).length;
+  app.innerHTML = `<div class="bar"><button class="round sm" id="back" aria-label="Retour">${I.back}</button><div class="title"><b>Analyser une position</b><small>Vérifie les pièces</small></div><span style="width:46px"></span></div>${pic ? '<div class="ppic" id="ppic"></div>' : ''}
+    <div class="board" id="board"></div><div class="ptl">${PTL.map(([k, l]) => `<button data-k="${k}"><i>${k === 'c' ? '<u class="half"></u>' : k === 'x' ? '✕' : pieceSVG({ type: k, color: 'w' })}</i><small>${l}</small></button>`).join('')}</div>
+    <p class="stnote" style="margin:0 4px 10px">Choisis une pièce, puis touche ses cases. Une pièce déjà posée garde sa couleur ; « Couleur » l'inverse.</p>
+    <label class="dlab">Pièces ajoutées sur une case vide</label><div class="seg" id="p-add"><button data-v="w">Blanches</button><button data-v="b">Noires</button></div>
+    <label class="dlab">C'est à qui de jouer ?</label><div class="seg" id="p-turn"><button data-v="w">Aux Blancs</button><button data-v="b">Aux Noirs</button></div>
+    <div id="p-msg" style="margin-top:12px"></div><button class="cta" id="p-go">Trouver le meilleur coup</button><div class="acts"><button class="chip" id="p-st">Position de départ</button><button class="chip" id="p-cl" style="margin-left:auto">Tout vider</button></div>`;
+  const q = id => document.getElementById(id); q('back').onclick = posView; if (pic) q('ppic').appendChild(pic);
+  if (pic) q('p-msg').innerHTML = msgHTML('neu', `${n} pièces trouvées. Vérifie-les : l'appli voit les cases et les couleurs, mais elle devine le nom des pièces.`);
+  const bd = new Board(q('board'), null), fake = { get: x => M[x] || null, turn: () => turn, inCheck: () => false, board: () => [Object.entries(M).map(([k, p]) => ({ square: k, ...p }))] }, draw = () => bd.render(fake);
+  bd.onSquare = x => { const p = M[x]; if (tool === 'x') delete M[x]; else if (tool === 'c') { if (p) M[x] = { type: p.type, color: p.color === 'w' ? 'b' : 'w' }; } else M[x] = { type: tool, color: p ? p.color : add }; draw(); };
+  const seg = (id, get, set) => { const B = q(id).querySelectorAll('button'), u = () => B.forEach(b => b.classList.toggle('on', b.dataset.v === get())); B.forEach(b => b.onclick = () => { set(b.dataset.v); u(); }); u(); };
+  seg('p-add', () => add, v => add = v); seg('p-turn', () => turn, v => turn = v);
+  const T = app.querySelectorAll('.ptl button'), ut = () => T.forEach(b => b.classList.toggle('on', b.dataset.k === tool)); T.forEach(b => b.onclick = () => { tool = b.dataset.k; ut(); }); ut(); draw();
+  q('p-cl').onclick = () => { for (const k in M) delete M[k]; draw(); }; q('p-st').onclick = () => { for (const k in M) delete M[k]; for (const f of FILES) { M[f + 1] = { type: HOME_T[f], color: 'w' }; M[f + 2] = { type: 'p', color: 'w' }; M[f + 7] = { type: 'p', color: 'b' }; M[f + 8] = { type: HOME_T[f], color: 'b' }; } draw(); };
+  q('p-go').onclick = () => { const r = posFen(M, turn); if (r.err) { q('p-msg').innerHTML = msgHTML('bad', r.err); return; } posResult(s, M, pic, turn, r.fen); };
+  window.scrollTo(0, 0);
+}
+function posFen(M, turn) {
+  const L = Object.entries(M), K = c => L.filter(([, p]) => p.type === 'k' && p.color === c).length;
+  if (K('w') !== 1) return { err: K('w') ? 'Il ne faut qu\'un seul roi blanc.' : 'Place le roi blanc.' }; if (K('b') !== 1) return { err: K('b') ? 'Il ne faut qu\'un seul roi noir.' : 'Place le roi noir.' };
+  if (L.some(([k, p]) => p.type === 'p' && '18'.includes(k[1]))) return { err: 'Un pion ne peut pas être sur la première ou la dernière rangée.' };
+  for (const c of 'wb') { const C = L.filter(([, p]) => p.color === c); if (C.length > 16 || C.filter(([, p]) => p.type === 'p').length > 8) return { err: c === 'w' ? 'Il y a trop de pièces ou de pions blancs.' : 'Il y a trop de pièces ou de pions noirs.' }; }
+  let b = ''; for (let r = 8; r; r--) { let e = 0; for (const f of FILES) { const p = M[f + r]; if (!p) { e++; continue; } if (e) b += e; e = 0; b += p.color === 'w' ? p.type.toUpperCase() : p.type; } if (e) b += e; if (r > 1) b += '/'; }
+  const is = (k, t, c) => M[k] && M[k].type === t && M[k].color === c, ca = (is('e1', 'k', 'w') ? (is('h1', 'r', 'w') ? 'K' : '') + (is('a1', 'r', 'w') ? 'Q' : '') : '') + (is('e8', 'k', 'b') ? (is('h8', 'r', 'b') ? 'k' : '') + (is('a8', 'r', 'b') ? 'q' : '') : '') || '-';
+  try {
+    if (new Chess(`${b} ${turn === 'w' ? 'b' : 'w'} - - 0 1`).inCheck()) return { err: turn === 'w' ? 'Le roi noir est en échec : c\'est donc aux Noirs de jouer.' : 'Le roi blanc est en échec : c\'est donc aux Blancs de jouer.' };
+    const g = new Chess(`${b} ${turn} ${ca} - 0 1`); if (g.isGameOver()) return { err: g.isCheckmate() ? 'La partie est finie : échec et mat.' : 'La partie est finie : nulle.' }; return { fen: g.fen() };
+  } catch (e) { return { err: 'Position impossible. Vérifie les pièces.' }; }
+}
+// la position figure-t-elle dans une ligne des cours ? (ordre de coups probable)
+function posKnown(fen) {
+  const key = fen.split(' ').slice(0, 2).join(' ');
+  for (const L of Object.values(LINES)) { if (L.goal || L.fen) continue; const g = new Chess(), mv = movesOf(L); for (let i = 0; i < mv.length; i++) { try { if (!g.move(mv[i])) break; } catch (e) { break; } if (g.fen().split(' ').slice(0, 2).join(' ') === key) return { op: openingName(g.history()), sans: g.history() }; } }
+  return null;
+}
+async function posResult(s, M, pic, turn, fen) {
+  app.innerHTML = `<div class="bar"><button class="round sm" id="back" aria-label="Retour">${I.back}</button><div class="title"><b>Analyser une position</b><small>${turn === 'w' ? 'Aux Blancs de jouer' : 'Aux Noirs de jouer'}</small></div><button class="round sm" id="flip" aria-label="Retourner">${I.flip}</button></div><div class="board" id="board"></div><div id="p-res">${msgHTML('neu', 'Je cherche…')}</div>
+    <button class="cta" id="p-pl">Jouer la suite contre l'ordi</button><button class="cta ghost" id="p-ed">Modifier la position</button><button class="cta ghost" id="p-nw">Autre position</button>`;
+  const q = id => document.getElementById(id), g = new Chess(fen), bd = new Board(q('board'), null); bd.locked = true; bd.orient = turn; bd.render(g); window.scrollTo(0, 0);
+  const edit = () => posEdit(s, M, pic, turn); q('back').onclick = q('p-ed').onclick = edit; q('p-nw').onclick = posView; q('flip').onclick = () => { bd.orient = bd.orient === 'w' ? 'b' : 'w'; bd.render(g); }; q('p-pl').onclick = () => { s.dead = true; startFree(turn, fen); };
+  let r = await SF.analyse(fen, { movetime: 1800, multipv: 3 }); let L = r && r.lines.length ? r.lines : null;
+  if (!L) { const m = await think(fen, { depth: 4, noise: 0, time: 1500 }); L = m ? [{ score: null, pv: [m.from + m.to + (m.promotion || '')] }] : []; }
+  if (s.dead || !q('p-res')) return; if (!L.length) { q('p-res').innerHTML = msgHTML('bad', 'Analyse impossible. Réessaie.'); return; }
+  const w = L[0].score ? (L[0].score.mate !== undefined ? (L[0].score.mate > 0 ? 9 : -9) : L[0].score.cp / 100) * (turn === 'w' ? 1 : -1) : null, a = Math.abs(w), who = w > 0 ? 'Les Blancs' : 'Les Noirs';
+  const ver = w === null ? '' : a >= 9 && L[0].score.mate !== undefined ? `${who} matent en ${Math.abs(L[0].score.mate)}.` : a < .5 ? 'La position est équilibrée.' : a < 1.5 ? `${who} sont un peu mieux.` : a < 3 ? `${who} sont nettement mieux.` : `${who} sont gagnants.`, kn = posKnown(fen);
+  q('p-res').innerHTML = `<div class="chap" style="margin-top:12px">${ver ? `<p style="margin:0 0 8px"><b>${ver}</b></p>` : ''}${L.map((l, i) => { const sn = pvSan(fen, l.pv.slice(0, 6)); return `<button class="planr" data-l="${i}"><b>${i + 1}</b><span><strong>${fr(sn[0])}</strong><small>${fr(lineTxt(fen, sn))}</small></span>${l.score ? `<em class="pev">${evalW(l.score, turn)}</em>` : ''}</button>`; }).join('')}<p class="stnote">Touche un coup pour le voir sur l'échiquier. Une évaluation positive est à l'avantage des Blancs.</p></div>
+    ${kn ? `<div class="chap"><h2 class="sth">${esc(kn.op)}</h2><p style="margin:6px 0 0">${fr(lineTxt(new Chess().fen(), kn.sans))}</p><p class="stnote">Position connue de tes cours : voici un ordre de coups possible, pas forcément celui de la partie.</p></div>` : ''}`;
+  const pick = i => { const m = uciMove(L[i].pv[0]); bd.setArrow({ from: m.from, to: m.to, color: 'good' }); q('p-res').querySelectorAll('[data-l]').forEach(b => b.classList.toggle('on', +b.dataset.l === i)); }; q('p-res').querySelectorAll('[data-l]').forEach(b => b.onclick = () => pick(+b.dataset.l)); pick(0);
 }
 // ---------- paramètres ----------
 const GEAR = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.200l1.300 2.500 2.500-.9.800 2.500 2.700.4-.4 2.700 1.900 1.600-1.900 1.600.4 2.700-2.700.4-.8 2.500-2.500-.9L12 20.800l-1.300-2.500-2.500.9-.8-2.500-2.700-.4.400-2.700L3.200 12l1.900-1.600-.4-2.700 2.700-.4.800-2.500 2.500.9z"/></svg>';
